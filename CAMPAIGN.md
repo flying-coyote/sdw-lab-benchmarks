@@ -209,11 +209,15 @@ Added 2026-06-06 from the post-R8 review. Resource-light unless noted; each maps
 - [x] **Broader Parquet-writer encoding comparison — DONE (T2.6, `ocsf-read-scan/writer_read_lever.py`)**:
   one OCSF table (20M) written by DuckDB, PyArrow (default + dict-forced), and pyiceberg at a matched
   codec/row-group, read by the same engine. The writer's encoding **is** a read lever, moving the
-  high-cardinality group-by **~1.65×** (DuckDB-written 629 ms vs pyiceberg-written 381 ms) with everything
-  but the encoding held constant, though the effect is **not size-monotonic**: pyiceberg's RLE-dictionary
-  `src_ip` is smallest (212 MB) *and* fastest, DuckDB's PLAIN is mid-size (228 MB) but slower on the
-  group-by, PyArrow-default is biggest (365 MB) and slowest. So "pick the writer, not just the codec" now
-  rests on read latency, not only bytes; the lever's direction is query/data-shape-dependent. Backs the
+  high-cardinality group-by **~1.13×** (PyArrow-written 708 ms vs DuckDB-written 629 ms) with everything
+  but the encoding held constant, over the three arms that read the full table; the valid
+  comparison is DuckDB's PLAIN (228 MB, 629 ms) against PyArrow-default (365 MB, 708 ms), 1.60× in size
+  and 1.13× in read. *(corrected 2026-12-02: this entry earlier read "pyiceberg's RLE-dictionary `src_ip`
+  is smallest (212 MB) and fastest" and a ~1.65× lever. The pyiceberg arm timed only its largest data file,
+  11M of the 20M rows, 212.4 MB of a 386.1 MB table, so it is not comparable; the dictionary-forced PyArrow
+  arm wrote the same file as the default. See `ocsf-read-scan/results/WRITER-READ-LEVER.md` and
+  `ocsf-read-scan/README.md`.)* So "pick the writer, not just the codec" rests on a modest read effect
+  here, and the lever's direction is query/data-shape-dependent. Backs the
   encoder-is-the-read-lever / same-codec-different-sizes essays.
 - **R9 DWPD on native-Linux / AWS** — the deferred device-measured endurance (true `smartctl -A`
   Data-Units-Written), the only path to promote H-STORAGE-ENDURANCE-01 D→A; not viable under WSL2.

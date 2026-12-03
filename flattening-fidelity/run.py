@@ -82,7 +82,7 @@ def _write_markdown(results):
 
     # --- Mode 1 ---
     a("## 1. Absence-vs-NULL collapse → silent detection miss\n")
-    a("CloudTrail encodes \"no MFA\" as the *absence* of `mfaAuthenticated`. Flattening "
+    a("In events without session context, CloudTrail has no `mfaAuthenticated` key (AWS documents a `\"false\"` value where session context exists); the corpus models that absence. Flattening "
       "lowers that to a column where absent becomes NULL, so the naive translation "
       "`WHERE mfa = 'false'` matches nothing. Planted positives = privilege-escalation "
       "calls made without MFA.\n")

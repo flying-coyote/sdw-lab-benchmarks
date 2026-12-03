@@ -1,8 +1,9 @@
 """Failure mode 1 — absence-vs-NULL collapse, the silent detection miss.
 
 In CloudTrail, ``userIdentity.sessionContext.attributes.mfaAuthenticated`` is
-present with value "true" only when MFA was used. When MFA was NOT used the key
-is *absent* from the JSON, not present-and-false. A flattening ETL that lowers
+documented by AWS with values "true" and "false", but events without session
+context carry no such key. This corpus models that case: the key is "true" when
+MFA was used and *absent* from the JSON when it was not. A flattening ETL that lowers
 that key to a fixed column coerces the absence to NULL, so the natural
 translation of the detection rule (``WHERE mfa = 'false'``) matches nothing and
 the privilege-escalation alert silently returns zero. This module plants a known
@@ -34,7 +35,7 @@ def _gen_corpus(n_events: int, seed: int):
 
         attributes = {"creationDate": "2026-02-10T14:23:01Z"}
         if mfa_used:
-            # present ONLY when MFA was used — the CloudTrail-faithful encoding
+            # present when MFA was used; absent models an event without session context
             attributes["mfaAuthenticated"] = "true"
 
         user_identity = {

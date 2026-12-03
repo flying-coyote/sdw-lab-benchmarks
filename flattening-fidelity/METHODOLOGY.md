@@ -52,8 +52,9 @@ reproducible analog, not the production target.
 **Corpus.** CloudTrail-shaped events. Each is a privilege-escalation API call
 (`AttachUserPolicy`, `PutUserPolicy`, `AddUserToGroup`) or a benign call. MFA is
 encoded the way CloudTrail actually encodes it:
-`userIdentity.sessionContext.attributes.mfaAuthenticated` is present with value
-`"true"` only when MFA was used, and **absent entirely** when it was not.
+`userIdentity.sessionContext.attributes.mfaAuthenticated` is documented by AWS
+with values `"true"` and `"false"`, but events with no session context carry no such key. The corpus
+models the no-session-context case: `"true"` when MFA was used, and **absent entirely** when it was not.
 
 **Ground truth.** A planted positive is a privilege-escalation call made without
 MFA — exactly what the SOC 2 detection is meant to catch.

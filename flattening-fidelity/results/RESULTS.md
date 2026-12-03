@@ -18,7 +18,7 @@ All corpora are synthetic and generated deterministically. These are controlled 
 
 ## 1. Absence-vs-NULL collapse → silent detection miss
 
-CloudTrail encodes "no MFA" as the *absence* of `mfaAuthenticated`. Flattening lowers that to a column where absent becomes NULL, so the naive translation `WHERE mfa = 'false'` matches nothing. Planted positives = privilege-escalation calls made without MFA.
+In events without session context, CloudTrail has no `mfaAuthenticated` key (AWS documents a `"false"` value where session context exists); the corpus models that absence. Flattening lowers that to a column where absent becomes NULL, so the naive translation `WHERE mfa = 'false'` matches nothing. Planted positives = privilege-escalation calls made without MFA.
 
 | corpus events | planted positives | naive-flat recall | NULL-aware-flat recall | preserved-JSON recall | naive silent-miss rate |
 |--:|--:|--:|--:|--:|--:|

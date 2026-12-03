@@ -15,8 +15,9 @@ Three failure modes, each on its own deterministic synthetic corpus, each scored
 against a known ground truth by running the *same* detection logic over a lossy
 schema and a fidelity-preserving schema:
 
-1. **Absence-vs-NULL collapse → silent detection miss.** CloudTrail encodes "no
-   MFA" as the *absence* of `mfaAuthenticated`, not a present-and-false value.
+1. **Absence-vs-NULL collapse → silent detection miss.** For events without
+   session context, CloudTrail has no `mfaAuthenticated` key at all (AWS documents a `"false"` value only
+   where session context exists), and the corpus models that absence.
    Flattening coerces absence to NULL, so the natural translation
    `WHERE mfa = 'false'` matches nothing and the privilege-escalation alert
    returns zero. The preserved store (Variant/JSON) keeps absence queryable.
