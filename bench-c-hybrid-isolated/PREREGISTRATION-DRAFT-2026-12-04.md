@@ -107,3 +107,8 @@ The 70% needle-recall gate from the original prereg applies per query, so for a 
 1. Is this H-CONCEPT-GRAPH-02, -03, or both (section 10)?
 2. Stage 2 on a local model ($0) or the v2 Claude tiers (cost unpriced) for comparability?
 3. Accept that three single-needle queries make a coarse test, or add seeded needle variants (new corpus content, a bigger design)?
+
+## Owner rulings applied 2026-12-04 ("accept recs")
+
+- Row 24 belongs to H-CONCEPT-GRAPH-02, since the confounded result is that hypothesis's.
+- Stage 2 runs on Claude tiers, not the local model, which failed the paraphrase and agreement tests.

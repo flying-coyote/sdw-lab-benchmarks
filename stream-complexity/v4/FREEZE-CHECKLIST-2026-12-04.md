@@ -86,3 +86,8 @@ Build order: (1) clock and cpuset gate wrapper; (2) Dockerfile + smoke the four 
 2. Which R freshness comparator does the downgrade rule use (A6): the pre-chrony 5.441 s as written, or the clean-replication value?
 3. `clock_watch.py` threshold: pass 0.1 s to match the prereg (recommended) or amend the prereg to 0.2 s (A3)?
 4. Plan rank is 5 of 10 and predicted delta is 0; confirm this still beats the v3 replication and DuckDB sweep for the next slot.
+
+## Owner rulings applied 2026-12-04 ("accept recs")
+
+- Spark leg D is amended in later, not frozen now, because the harness does not exist.
+- The downgrade rule's R comparator is the 20x trial median.
