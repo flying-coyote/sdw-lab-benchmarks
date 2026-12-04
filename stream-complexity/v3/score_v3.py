@@ -7,7 +7,7 @@ import os
 import statistics
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V3 = os.path.join(ROOT, "results", "v3")
+V3 = os.path.join(ROOT, "results", os.environ.get("V3_RESULTS_SUBDIR", "v3"))
 ARMS = ["B", "S", "R"]
 V2_STEPS = {"B": 3, "S": 4}  # RESULTS-v2-2026-11-03: B1 1 + B2 0 + B3 2; S1 2 + S2 2
 

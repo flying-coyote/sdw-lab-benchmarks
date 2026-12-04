@@ -11,7 +11,8 @@ LABEL="$1"; RF="${2:-20}"
 # drain-detection only: at 1x a file lands every 60 s, so 6 idle 5 s ticks would end the job early
 IDLE="$(python3 -c "print(6 if float('$RF') >= 20 else 30)")"
 PY="$HERE/../.venv/bin/python3"
-OUT="$HERE/results/v3/$LABEL"
+RSD="${V3_RESULTS_SUBDIR:-v3}"
+OUT="$HERE/results/$RSD/$LABEL"
 B_IN="$HERE/data/v3_b_in"
 rm -rf "$OUT" "$B_IN"; mkdir -p "$OUT" "$B_IN"
 PIDS=()
@@ -40,7 +41,7 @@ log "R up"
 for _ in $(seq 1 90); do [ "$(docker inspect -f '{{.State.Health.Status}}' smx-risingwave 2>/dev/null)" = healthy ] && break; sleep 2; done
 T0=$(date +%s.%N); "$PY" risingwave/deploy.py "$OUT/edition-probe-risingwave.json" > "$OUT/risingwave-deploy.log" 2>&1
 echo "{\"deploy_s\": $(python3 -c "print(round($(date +%s.%N)-$T0,2))")}" > "$OUT/risingwave-deploy.json"
-cp "$OUT/edition-probe-risingwave.json" results/edition-probe-risingwave.json
+[ "$RSD" = v3 ] && cp "$OUT/edition-probe-risingwave.json" results/edition-probe-risingwave.json
 docker logs smx-risingwave 2>&1 | grep -i licen | cut -c1-600 > "$OUT/risingwave-license-log.txt" || true
 docker exec smx-risingwave sh -c 'tr "\0" " " < /proc/1/cmdline' > "$OUT/risingwave-pid1.txt" 2>&1 || true
 
