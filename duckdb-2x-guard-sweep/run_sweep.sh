@@ -4,8 +4,8 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LAB="$(dirname "$HERE")"
-OUT="$HERE/results"; WORK="$OUT/work"; VENVS="$OUT/venvs"
-DUCK="2.0.1"
+OUT="${SWEEP_OUT:-$HERE/results}"; WORK="$OUT/work"; VENVS="$OUT/venvs"
+DUCK="${SWEEP_DUCK:-2.0.1}"   # rerun 2026-12-05: SWEEP_OUT, SWEEP_DUCK and SWEEP_ONLY (space-separated guard names) added
 mkdir -p "$OUT" "$WORK" "$VENVS"
 
 # Refuse to start inside the cron window 06:00-07:30Z.
@@ -32,12 +32,13 @@ errs_in_row=0; last_cause=""
 for entry in "${GUARDS[@]}"; do
   IFS='|' read -r g cmd ref <<<"$entry"
   gd="$OUT/${g:?}"; mkdir -p "$gd"
+  if [ -n "${SWEEP_ONLY:-}" ] && ! [[ " $SWEEP_ONLY " == *" $g "* ]]; then continue; fi
   src="$LAB/${g:?}"
   if [ ! -d "$src" ]; then echo "ERROR(missing dir)" > "$gd/status.txt"; printf '%s\tERROR(missing)\t0\t-\n' "$g" >> "$OUT/SUMMARY.tsv"; continue; fi
 
   # Fresh venv per guard: the guard's own requirements with duckdb swapped to 2.0.1.
   req="$src/requirements.txt"; [ -f "$req" ] || req="$LAB/requirements.txt"
-  sed -E "s/^duckdb==.*/duckdb==$DUCK/" "$req" > "$gd/requirements-2x.txt"
+  sed -E "s/^duckdb==.*/duckdb==$DUCK/; s/^getdaft==/daft==/${SWEEP_SED:+; $SWEEP_SED}" "$req" > "$gd/requirements-2x.txt"
   grep -q "^duckdb==$DUCK" "$gd/requirements-2x.txt" || echo "duckdb==$DUCK" >> "$gd/requirements-2x.txt"
   rm -rf "${VENVS:?}/${g:?}"
   if ! { python3 -m venv "$VENVS/$g" && "$VENVS/$g/bin/pip" install -q -r "$gd/requirements-2x.txt" > "$gd/pip.log" 2>&1; }; then
@@ -51,6 +52,14 @@ for entry in "${GUARDS[@]}"; do
   rm -rf "${WORK:?}/${g:?}"
   cp -r "$src" "$WORK/$g"; [ -d "$WORK/lib" ] || cp -r "$LAB/lib" "$WORK/lib"
   rm -rf "${WORK:?}/${g:?}/results" "${WORK:?}/${g:?}/__pycache__"; mkdir -p "$WORK/$g/results"
+  # Sibling inputs some guards resolve via HERE/../ (sigma: Store F and the ground truth).
+  # SWEEP_PATCH: optional sed expression applied to the work copy of run.py (post-hoc ports only; never the guard source).
+  [ -n "${SWEEP_PATCH:-}" ] && sed -i -E "$SWEEP_PATCH" "$WORK/$g/run.py"
+  if [ "$g" = ocsf-sigma-detection ]; then
+    mkdir -p "$WORK/bench-a-context-collapse/_work" "$WORK/ocsf-semantic-testbed/_work"
+    [ -d "$WORK/bench-a-context-collapse/_work/store_f" ] || cp -r "$LAB/bench-a-context-collapse/_work/store_f" "$WORK/bench-a-context-collapse/_work/store_f"
+    [ -f "$WORK/ocsf-semantic-testbed/_work/ground_truth.json" ] || cp "$LAB/ocsf-semantic-testbed/_work/ground_truth.json" "$WORK/ocsf-semantic-testbed/_work/ground_truth.json"
+  fi
 
   py="$VENVS/$g/bin/python"
   {
@@ -76,8 +85,8 @@ for entry in "${GUARDS[@]}"; do
   else
     errs_in_row=0; last_cause=""
     if [ -n "$ref" ] && [ -f "$WORK/$g/results/results.json" ]; then
-      cp "$WORK/$g/results/results.json" "$gd/results-2.0.1.json"
-      if python3 "$HERE/compare.py" "$src/$ref" "$gd/results-2.0.1.json" > "$gd/compare.txt" 2>&1; then status="PASS"; else status="FLIP"; fi
+      cp "$WORK/$g/results/results.json" "$gd/results-$DUCK.json"
+      if python3 "$HERE/compare.py" "$src/$ref" "$gd/results-$DUCK.json" > "$gd/compare.txt" 2>&1; then status="PASS"; else status="FLIP"; fi
     else
       status="RAN(compare by hand against the guard RESULTS.md; see run.log)"
     fi
