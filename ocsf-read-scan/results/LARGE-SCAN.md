@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, billion-rows, large-scan, ocsf-read-scan, tier-b]
 
 # BENCH-E large-scan arm — DuckLake vs Iceberg at 1,000,000,000 rows (results)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-05, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B · single machine.** 1,000,000,000 rows ingested in 20 batches of
 50,000,000 (peak memory = one batch), materialized in both formats and read by the same
 engine (DuckDB, memory_limit 28GB, spilling to native ext4). Latencies are medians

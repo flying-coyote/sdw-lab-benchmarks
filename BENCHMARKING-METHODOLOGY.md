@@ -129,7 +129,7 @@ Pre-run check from now on: `chronyc tracking` should report a small `System time
 less, not seconds) before a timed run starts. If chrony is not running, or the offset is large, fix the
 clock first and treat any absolute timing from that run as suspect.
 
-### 7b. Rig stamp on latency-bearing RESULTS files — ADOPTED 2026-11-08; back-stamping of existing files pending
+### 7b. Rig stamp on latency-bearing RESULTS files — ADOPTED 2026-11-08; pre-chrony back-stamp done 2026-12-06, post-chrony files still open
 Every RESULTS file that reports an absolute duration (latency, throughput, wall time, load time) carries a
 rig stamp near the top: host (for example the Beelink, Ryzen 7 5800H, WSL2), Windows power plan, the date
 of the run, engine versions, and the clock state at the time, meaning either "chrony, `chronyc tracking`
@@ -141,7 +141,7 @@ one (rule adopted 2026-11-08). Back-stamping applies to the existing latency-bea
 RESULTS files, with `ocsf-read-scan/` and the other pre-chrony timings done in the same pass; until a file
 is stamped, treat its absolute durations under §7a.
 
-*(Counted 2026-11-17: back-stamping has not happened yet. Of the 127 `RESULTS*.md` files outside the
+*(Back-stamp pass 2026-12-06, triage R8: 27 of the 45 files listed below, plus the 8 `ocsf-read-scan/results/*.md` files, now carry a clock-only stamp at the top that names the pre-2026-11-07 timesyncd state of §7a. The 27 are the files dated before the chrony fix, and the other 18 are four that turned out not to report a measured duration plus the 14 from later runs. Those four are `ocsf-sigma-detection` (three files, whose only unit-bearing numbers are rule windows and a planted-event gap) and `deterministic-routing-sim` (latencies quoted from other benches). The stamp names only the clock state and the host; Windows power plan and engine versions are left to each file or folder, so a file whose run record lacks them is clock-stamped and not fully stamped. The 14 files from runs after the fix (2026-11-09 to 2026-11-16) are unstamped, because five of them mention the clock and the rest do not, none was checked against its run logs, and I did not want to assert a clock state I had not seen; the open list is in [`docs/AUDIT-2026-11-17-open-items.md`](docs/AUDIT-2026-11-17-open-items.md). No measured number was changed.)* *(Counted 2026-11-17: back-stamping had not happened yet. Of the 127 `RESULTS*.md` files outside the
 frozen `ontology-vs-schema-gate/` and the five copies kept under `verification/` or `verify/` subfolders,
 58 report at least one absolute duration or rate with a unit (ms, seconds, minutes, rows/s and the like),
 13 of those carry a rig stamp or record both the clock state and the power plan, and 45 carry neither.

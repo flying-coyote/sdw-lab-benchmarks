@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, reproducibility, validation, ocsf-read-scan, tier-b]
 
 # BENCH-E large-scan arm — cross-run validation
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-05, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine.** Each scale run twice with frozen code; the corpus is seeded so
 it is identical across runs and formats. Latencies are medians (warmup 1, 2 trials) and drift
 run-to-run; the validated claim is that the Iceberg/DuckLake relative shape reproduces and that

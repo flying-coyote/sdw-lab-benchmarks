@@ -7,6 +7,8 @@ tags: [clickhouse, opensearch, iceberg, zeek, two-regime, performance]
 
 # RESULTS — the flagship, re-measured: the index wins the lookups, loses the hunt
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-10, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 *(corrected 2026-11-17: two points. The Conditions section says engine-cold "is within noise of hot on every query", but the single engine-cold pass in `raw_opensearch.json` ran long_duration_connections at 0.0573 s against a 0.0108 s hot median (5.3×) and count_all at 0.0076 s against 0.0028 s (2.7×); the ClickHouse arms were within 0.93× to 1.26× of hot. Engine-cold is one ungated run per query, so these are not claims either way, but "within noise on every query" overstates it. Separately, `starrocks_trino_arms.json` in this folder (StarRocks 8.3×, Trino 3.6×) is not part of this result: it was a later single-session arm on a different stack that divides by this draw's 2.854 s OpenSearch time and records no CV or answer-equality check; see the README.)*
 
 **Tier B · single host (Beelink 5800H, WSL2, High Performance plan) · 10M-row synthetic Zeek

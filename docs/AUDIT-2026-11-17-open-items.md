@@ -26,6 +26,8 @@ stamped, each a copy or re-run of the bench's main RESULTS file) are left out, a
 listed here because its only unit-bearing number is incidental, so each one is confirmed before a stamp
 is added.
 
+*Status 2026-12-06 (triage R8 back-stamp pass): the pre-2026-11-07 files in this list were given a clock-only stamp, except `ocsf-sigma-detection/RESULTS-evidenceforge-arm-2026-07-04.md`, `ocsf-sigma-detection/RESULTS-temporal-execution-2026-06-16.md`, `ocsf-sigma-detection/RESULTS-value-count-2026-06-16.md` and `deterministic-routing-sim/RESULTS-2026-06-15.md`, which report no measured duration of their own. Still unstamped are the files from runs on 2026-11-09 or later (the `t3`, `t5`, `t6`, `t8b`, `t8c` and `t9` folders, `agent-toolcall-schemas`, `deterministic-routing-noncircular`, `duckdb-edge-floor` QUIET, `iceberg-compaction`, `mcp-manifest-drift`, `ocsf-1.9-rescore` and `parquet-checksum-integrity`), which need the run's `chronyc tracking` reading from its logs, and which of them report a measured duration has not been checked.*
+
 These 45 files carry neither a rig stamp nor both clock state and power plan:
 
 - `agent-toolcall-schemas/RESULTS-EX2-POSTHOC-2026-11-16.md`

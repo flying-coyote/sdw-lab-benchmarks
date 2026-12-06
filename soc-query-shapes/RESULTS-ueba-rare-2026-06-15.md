@@ -7,6 +7,8 @@ tags: [ueba, soc-query-shapes, clickhouse, starrocks, trino, h-arch-02]
 
 # SOC query-shape bench #2+3 — UEBA Z-score + rare-value (2026-06-15)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-15, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 The other two external-review P4 backlog shapes, run across the 4 Iceberg-reading engines on the
 shared `soc.conn` (10.3M, structured flow; aggregate output only). Each shape timed vs a flat
 aggregation baseline to test P4's question: do these regimes reorder the engines the flagship ranked?

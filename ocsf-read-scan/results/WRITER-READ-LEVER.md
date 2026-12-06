@@ -7,6 +7,8 @@ tags: [parquet-writer, encoding, read-performance, ocsf, duckdb, tier-b]
 
 # The Parquet writer as a read lever (T2.6) — size AND read latency across writers
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-06, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine, hot/warm.** One logical OCSF table (20,000,000 rows) written by each writer
 at a **matched** codec (zstd-3), row-group (122,880), then read by the **same** engine
 (DuckDB `read_parquet`). The only variable is the writer's encoding; reader and logical data are constant.

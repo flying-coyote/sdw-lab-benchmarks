@@ -7,6 +7,8 @@ tags: [clickhouse, duckdb, ocsf, performance-benchmark, parquet, answer-equivale
 
 # Results — ClickHouse vs DuckDB on OCSF-shaped event data (C3)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-01, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 - DuckDB: `1.5.3`  ·  ClickHouse engine: `chDB (embedded ClickHouse)` (`chdb 4.1.8`)  
 - Host: 14 vCPU, `Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39`  
 - Corpus reproducible (fingerprint matches on re-generation): **True**  

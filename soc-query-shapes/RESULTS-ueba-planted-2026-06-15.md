@@ -7,6 +7,8 @@ tags: [ueba, soc-query-shapes, planted-ground-truth, answer-equality, h-arch-02,
 
 # UEBA + rare-value on PLANTED ground truth — detection correctness + answer-equality (2026-06-15)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-15, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 The 2026-06-15 SOC-shape bench (`RESULTS-ueba-rare-2026-06-15.md`) measured the UEBA two-level-agg and
 rare-value shapes' latency/ranking on `soc.conn`, but both detections returned **0 rows** (the corpus has
 no volume-spike hosts and no single-source dests), so detection-correctness and cross-engine

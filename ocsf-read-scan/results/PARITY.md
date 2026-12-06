@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, codec, format-effect, ocsf-read-scan, tier-b]
 
 # BENCH-E parity arm — codec x format at fixed row-group (100,000,000 rows)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-05, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine, hot/warm only.** Row-group fixed at 122,880 rows across every arm; codec varied; read by the same engine (DuckDB, memory_limit 28GB). Each latency is the median of 5 trials with its coefficient of variation; a delta below the CV is not a real difference. Footer codec is verified per arm.
 
 | arm | codec | size GB | files | filtered ms (cv) | topn_src ms (cv) | byte_rollup ms (cv) | subnet_rollup ms (cv) |

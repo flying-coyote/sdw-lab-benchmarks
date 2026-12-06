@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, same-files, format-neutrality, billion-rows, tier-b]
 
 # BENCH-E same-files arm — byte-identical data, two catalogs (1,000,000,000 rows)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-05, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine, hot/warm only.** The data files are written ONCE (DuckDB, ZSTD-3,
 122,880-row groups) and the SAME bytes registered into both an Iceberg table
 (pyiceberg `add_files`) and a DuckLake table (`ducklake_add_data_files`), read by the same engine

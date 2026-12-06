@@ -7,6 +7,8 @@ tags: [bench-d, tiered-realization, ducklake, iceberg, h-tiered-realization-01, 
 
 # BENCH-D integrating run — RESULTS: the null wins at lab scale (H-TIERED-REALIZATION-01, 2026-06-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-16, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 *(corrected 2026-11-17: four points to read beside this file, none of which changes the three null-wins verdicts.)*
 
 - The verdict paragraph's planning figures (47 ms, 541 ms, 4,090 ms) are the independent first pass quoted in the Window 3 section; the scored JSON, `results/bench_d_integrating_sweep.json`, holds 43.6, 480.9 and 4,083.3 ms, which is what the Window 3 table shows.

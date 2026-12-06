@@ -7,6 +7,8 @@ tags: [bm25, full-text, opensearch, clickhouse, iceberg, zeek, two-regime, needl
 
 # NEEDLE-BM25 — the index's OTHER home turf, measured (2026-07-07)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-07-07, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 `needle.py` (2026-06-14) closed the point-lookup half of the two-regime symmetry and flagged the
 BM25 fuzzy-full-text half as future work, since the Zeek `conn` corpus has no text field. This arm
 closes that gap: a **synthetic** text field (HTTP-URI / user-agent / DNS-query-style strings, no

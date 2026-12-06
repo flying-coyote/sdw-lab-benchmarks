@@ -1,5 +1,7 @@
 # STREAM-FRESHNESS sweep: results against the frozen pre-registration (2026-11-06)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-11-06, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Where both arms' timers ran on the same kind of clock, ratios between arms in one run are unaffected; the stream-complexity batch-lander exception in §7a (corrected 2026-11-16) applies to the real-clock latency baselines in this file. Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Binding plan: `../PRE-REG-stream-freshness-2026-11-06.md`. It was frozen before any harness change or run, at `80c81fc`, which documents written before 2026-11-06 cite as `1ae54f1` (see `../HASH-MAP-2026-11-06.md`). Deviations D1–D4 were dated and recorded before the scored runs. Raw outputs are in `fresh/trial1/` and `fresh/trial2/`, and the run log is `fresh/scored-run.log`.
 
 ## Verdict: SUPPORTED

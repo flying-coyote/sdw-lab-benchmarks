@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, large-scan, read-performance, ocsf-read-scan, tier-b]
 
 # BENCH-E — DuckLake vs Iceberg large-scan reads (results)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-05, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B.** 10,000,000-row OCSF corpus materialized in both formats and read by the same
 engine (DuckDB). Latencies are medians with coefficient of variation. **This is the default-config
 comparison and is confounded**: the two writers differ in codec and per-column encoding (pyiceberg

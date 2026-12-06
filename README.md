@@ -189,9 +189,8 @@ deterministic result (a recall over planted cases, an F1, an answer set), re-run
 number, and several `run.py` files assert that the second scoring pass is identical to the first. Where a
 bench produces a wall-clock latency, the number is a median with its coefficient of variation on a named
 host, and RESULTS files that report absolute durations carry a rig stamp (host, power plan, engine
-versions and the clock state), a rule adopted on 2026-11-08 that 45 files, 14 of them first committed
-after that date, do not yet meet; the count of unstamped files is kept in principle 7b of the
-methodology.
+versions and the clock state), a rule adopted on 2026-11-08. The 2026-12-06 back-stamp pass gave a clock-only stamp to the files from before the 2026-11-07 chrony fix; the
+files from later runs are still open, and the account is kept in principle 7b of the methodology.
 
 *Pre-registration where a bench has one.* 27 of the 80 bench folders carry a file named as a
 pre-registration, which fixes hypotheses, thresholds and the analysis plan before the scored run, and

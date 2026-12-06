@@ -7,6 +7,8 @@ tags: [cold-cache, ducklake, iceberg, read-performance, ocsf-read-scan, tier-b]
 
 # BENCH-E cold-cache arm — posix_fadvise(DONTNEED) cold reads (20,000,000 rows)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-07, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine.** Every other BENCH-E arm is hot/warm only, which structurally favours
 whatever fits in the OS page cache. Forensic and incident queries run cold — the analyst fires a
 retroactive search over data ingested hours or days ago, so the OS holds none of it in cache.

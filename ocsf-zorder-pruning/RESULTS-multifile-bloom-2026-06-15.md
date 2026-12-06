@@ -7,6 +7,8 @@ tags: [z-order, parquet, bloom-filter, iceberg, h-lakehouse-zorder-01, cross-fil
 
 # Z-order owed legs: multi-file cross-file pruning + Bloom/page-index (2026-06-15)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-15, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 The within-file leg (`run.py` / canonical RESULTS) + the row-group-sensitivity leg
 (`RESULTS-rowgroup-sensitivity-2026-06-15.md`) left two registered legs owed before
 H-LAKEHOUSE-ZORDER-01 could move past the narrow within-file claim: **(1) multi-file cross-file

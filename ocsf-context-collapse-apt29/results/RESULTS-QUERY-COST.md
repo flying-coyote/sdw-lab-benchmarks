@@ -7,6 +7,8 @@ tags: [ocsf-context-collapse, query-latency, duckdb, h-ocsf-context-collapse-01,
 
 # Context-collapse cost curve — the COMPUTE half (query latency, fidelity vs coarsened)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-07, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B · single host · DuckDB-on-local-Parquet · one public dataset (APT29 evals, ~143k events).** This is
 the third leg of H-OCSF-CONTEXT-COLLAPSE-01's cost curve. The storage leg is priced (Store F is
 **1.799x** the bytes of Store N: 1,888,601 vs 1,049,655) and

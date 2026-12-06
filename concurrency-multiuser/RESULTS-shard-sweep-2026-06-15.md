@@ -7,6 +7,8 @@ tags: [concurrency, opensearch, shard-count, throughput-ceiling, h3-concurrency]
 
 # OpenSearch shard-count concurrency — is the foil's 6.73× scaling a single-shard artifact? (2026-06-15)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-15, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 The `concurrency-multiuser` bench (RESULTS-2026-06-15.md) ran the OpenSearch foil on `zeek_conn`
 (**1 shard**) and found it scaled **6.73×** to N=16 while the columnar Iceberg engines had ~no
 concurrency headroom, with the foil p50 *tying* ClickHouse-Iceberg/StarRocks at N=16. The open

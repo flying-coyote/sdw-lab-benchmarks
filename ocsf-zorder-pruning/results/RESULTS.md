@@ -7,6 +7,8 @@ tags: [parquet, z-order, row-group-pruning, ocsf, duckdb, data-layout]
 
 # Z-order pruning vs single-sort vs unordered (OCSF Network Activity)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-08, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B.** 2,000,000-row seeded OCSF Network Activity corpus written three ways to Parquet
 (50,000-row row groups → ~40 row groups per file), then queried with four
 multi-predicate selective queries. Z-order key: (src_ip_int, dst_port, time_bucket_1h), bit-interleaved to a 48-bit

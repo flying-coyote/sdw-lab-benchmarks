@@ -7,6 +7,8 @@ tags: [bench-d, mdr-0026, reproduction, ducklake, iceberg, write-contract, commi
 
 # BENCH-D — file-write + SQL-transaction arm reproduction (2026-06-28)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-28, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Re-ran the two owner-input-free arms of the BENCH-D write/commit-freshness core (`bench_d.py`) to move
 the **MDR-0026** file-write and SQL-transaction arms from HOLD toward partial-DONE. These are the two
 arms the MDR owner brief (2026-06-23) named as the autonomous fallback when Streambased ISK access can't

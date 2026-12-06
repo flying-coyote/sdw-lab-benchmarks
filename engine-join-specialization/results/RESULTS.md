@@ -7,6 +7,8 @@ tags: [starrocks, clickhouse, trino, iceberg, join-specialization, soc-analytics
 
 # RESULTS — joins on shared Iceberg: StarRocks wins the deep joins, the spread is small, and ClickHouse's one DNF is its own native table
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-10, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B · single host (WSL2, 48 GB / 14 threads, High Performance power plan verified
 pre-run) · 2026-06-10 · one engine timed at a time, 1 discarded warmup + 7 trials per
 query, all claims gated on gap % > max(CV_a, CV_b) · every reported answer identical to

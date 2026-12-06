@@ -7,6 +7,8 @@ tags: [ingest-throughput, pipeline-engines, vector, tenzir, otelcol, zeek]
 
 # SDPP ingest-throughput — consolidated OSS-engine matrix
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-08, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 _Run 2026-06-08T16:01:11Z · B (single WSL2 host; wall-clock medians; Cribl + Splunk-UF rows are Tier-C docs-only)_
 
 Corpus: **1,000,000 events**, 0.397 GB (396.9 bytes/event), Zeek conn.log NDJSON. Filter drops `conn_state` in `['S0', 'REJ', 'RSTO']` (EXACT selectivity 0.3802, expected survivors 619,777).

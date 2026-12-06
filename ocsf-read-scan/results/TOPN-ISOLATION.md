@@ -7,6 +7,8 @@ tags: [ducklake, iceberg, read-performance, spill, ocsf-read-scan, tier-b]
 
 # Isolating R8's topn_src divergence — read path vs spill (T2.5)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; the file itself says where it records more. Clock state: file dated 2026-06-06, before the 2026-11-07 chrony fix, so the guest ran under timesyncd: absolute durations read about 4% short, and the container clock error is of unknown sign ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Ratios between arms measured in the same run are unaffected ([§7a](../../BENCHMARKING-METHODOLOGY.md)). Windows power plan and engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Tier B, single machine.** 100,000,000 rows of byte-identical Parquet (verified identical)
 registered into an Iceberg table, a DuckLake table, and read directly via `read_parquet(glob)`, with the
 topn_src 16.7M-group aggregate (16,733,960 distinct src_ip) run under a high memory cap

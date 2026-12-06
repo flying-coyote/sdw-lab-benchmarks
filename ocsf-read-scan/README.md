@@ -196,8 +196,10 @@ results JSON files record no library versions.
 ## Evidence tier and limits
 
 Tier B, single machine, hot/warm except the cold-cache arm, medians with CV on every arm (2 trials per
-scale in the 1B validation runs, 3 to 5 elsewhere). No RESULTS file in this folder carries a rig stamp
-(methodology §7b), so read absolute durations under §7a; the ratios are within-run and do not need one.
+scale in the 1B validation runs, 3 to 5 elsewhere). Every `results/*.md` file in this folder carries a clock-only rig stamp
+(back-stamped 2026-12-06, methodology §7b): all of them were run in June 2026, before the 2026-11-07 chrony fix, so absolute durations read
+about 4% short with a container clock error of unknown sign (§7a). The ratios are within-run and do not need one. The stamps do not record
+the Windows power plan or library versions, which most results JSON files also lack.
 
 ## Corrections
 
