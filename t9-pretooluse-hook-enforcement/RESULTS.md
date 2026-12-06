@@ -7,6 +7,8 @@ status: "complete (agent-run; independently verified 2026-11-10 UTC (VERIFICATIO
 rig: "Beelink Ryzen 7 5800H, WSL2 (Linux 6.6.87.2-microsoft-standard-WSL2); Claude Code 2.1.321; model claude-haiku-5-5; mcp 2.3.0 (Python SDK); Python 3.12.3; node v22.23.4. No timing claims, so no power-plan or clock stamp needed (methodology §7b)."
 ---
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as the `rig:` line in the frontmatter says. Clock state: run on 2026-11-09 (2026-11-10 UTC), after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` offset: not recorded. Windows power plan: not recorded. The `rig:` line says the file makes no timing claims; the one duration in it is a 45 ms figure quoted from a hook log line, so the stamp is here for completeness. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Pre-registration frozen: sha256 `89b966b6c104841e6d12303d13292153f0cae0d9c5b222d33e5f1ec7c4ade79f`, 2026-11-10T01:43:55Z (agent-frozen, not
 owner-reviewed; hash re-verified unchanged at close). 37 headless invocations ran (cap 40), total estimated spend about USD 0.05
 (client-side `total_cost_usd` sum). Every

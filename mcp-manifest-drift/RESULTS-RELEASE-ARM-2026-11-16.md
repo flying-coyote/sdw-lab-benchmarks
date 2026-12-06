@@ -7,6 +7,8 @@ evidence_tier: B (first-party, single host, agent-run; post-hoc relative to the 
 
 # R5 H5: the real-release arm (run 2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as this file's run paragraph says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` System time: 0.80 s slow at start, as the same paragraph records, which is above the milliseconds target of §7a. That paragraph also says no timings are reported from this arm, so the offset bears on no number in this file and the stamp is here for completeness. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **What this is.** The arm `RESULTS.md` lists as "H5 real releases: not run". The versions, the five rules, the
 detector functions and the metric are the ones frozen in `PREREGISTRATION.md` (sha256 `d88271c0…a2dcc1`,
 2026-11-09T22:59:06Z, agent-frozen, not owner-reviewed). Two things are post-hoc and stated as such: the arm ran a

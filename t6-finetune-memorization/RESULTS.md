@@ -8,6 +8,8 @@ status: partial (seed 7 only; seeds 8 and 9 and the full fine-tune arm not run u
 
 # T6 results: fine-tune memorization by insertion count and decoding setting
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; this file does not restate it. Clock state: run on 2026-11-10 UTC, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` System time: 0.6088 s slow before the run, at a reference time of 2026-11-10T00:40:01Z (`logs/clock-pre-run.txt` l.3-4), which is above the milliseconds target of §7a. `PREREGISTRATION.md` l.67 fixes `time.monotonic()` for every duration, so the offset does not enter the training times. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Pre-registration sha256 `3d02e906b235ec510b084ed628f13aa28c37c0d573b9e3f467f79d72436853c7`, re-checked against
 `PREREGISTRATION.sha256` before the relaunch and identical; frozen 2026-11-10T00:56:41Z by the agent before any
 run and not owner-reviewed. `PREREGISTRATION.md` was not edited. All fixtures are TEST FIXTURE canaries: random

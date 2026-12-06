@@ -7,6 +7,8 @@ evidence_tier: B (first-party, single host, deterministic byte-flip, agent-run; 
 
 # Page-checksum verification: version re-check (run 2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as this file's run paragraph says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc` system time: within 0.0001 s of NTP, as the same paragraph records. That paragraph also says no timings are reported, so the stamp is here for completeness. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **What this is.** A re-run of the 2026-06-06 bake-off (`results/RESULTS.md`) on two build sets, to check whether
 the per-reader class (verifies by default / opt-in / none) still holds on current releases. It is a post-hoc
 re-check, not a new pre-registered experiment. `rerun_2026_11_16.py` imports the unmodified write, corrupt and

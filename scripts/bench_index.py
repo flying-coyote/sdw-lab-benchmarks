@@ -38,6 +38,7 @@ FROZEN = {
         "status": "frozen-design",
         "tier": "B (design)",
         "claim_kind": "none",
+        "canon": "exploratory",
         "prereg": "PREREGISTRATION.md; HARNESS-ADDENDUM.md",
         "results": "results/step-r-reproduction.json",
     }
@@ -53,8 +54,10 @@ CLUSTERS = [
 CLUSTER_KEYS = {k for k, _ in CLUSTERS}
 STATUSES = {"published", "first-pass", "scaffold", "spec", "foundation", "superseded", "frozen-design"}
 CLAIM_KINDS = {"measured", "demonstration", "mixed", "none"}
+# canonical: the folder is named in the book or on the site; exploratory: it is not (docs/BENCH-LAYOUT.md).
+CANON = {"canonical", "exploratory"}
 VERDICTS = {"SOUND", "CAVEAT", "DEMONSTRATION", "CANNOT-FAIL", "DRIFTED", "SUPERSEDED", "SCAFFOLD"}
-REQUIRED = ["name", "cluster", "title", "status", "tier", "claim_kind", "prereg", "results"]
+REQUIRED = ["name", "cluster", "title", "status", "tier", "claim_kind", "canon", "prereg", "results"]
 
 NOT_DESCRIBED = "*not yet described (no valid `bench.yaml`)*"
 
@@ -141,6 +144,8 @@ def collect():
             problems.append(f"{name}/bench.yaml: status '{d['status']}' is not one of {sorted(STATUSES)}")
         if d.get("claim_kind") and d["claim_kind"] not in CLAIM_KINDS:
             problems.append(f"{name}/bench.yaml: claim_kind '{d['claim_kind']}' is not one of {sorted(CLAIM_KINDS)}")
+        if d.get("canon") and d["canon"] not in CANON:
+            problems.append(f"{name}/bench.yaml: canon '{d['canon']}' is not one of {sorted(CANON)}")
         if d.get("verdict") and d["verdict"] not in VERDICTS:
             problems.append(f"{name}/bench.yaml: verdict '{d['verdict']}' is not one of {sorted(VERDICTS)}")
         for key in ("prereg", "results"):
@@ -164,7 +169,7 @@ def collect():
 
 
 def render(rows, undescribed):
-    header = "| bench | what it measures | status | tier | claim kind | pre-registration | results |\n|---|---|---|---|---|---|---|"
+    header = "| bench | what it measures | status | label | tier | claim kind | pre-registration | results |\n|---|---|---|---|---|---|---|---|"
     total = len(rows) + len(undescribed)
     status_counts = {}
     for r in rows:
@@ -181,7 +186,7 @@ def render(rows, undescribed):
         for r in group:
             n = r["name"]
             lines.append(
-                f"| [`{n}/`]({n}/) | {cell(r.get('title', ''))} | {cell(r.get('status', ''))} | "
+                f"| [`{n}/`]({n}/) | {cell(r.get('title', ''))} | {cell(r.get('status', ''))} | {cell(r.get('canon', '?'))} | "
                 f"{cell(norm_tier(r.get('tier', '')))} | {cell(r.get('claim_kind', ''))} | "
                 f"{link_list(n, r.get('prereg', 'none'))} | {link_list(n, r.get('results', 'none'))} |"
             )
@@ -191,7 +196,7 @@ def render(rows, undescribed):
                   "These folders have no valid `bench.yaml` yet, so the index cannot say what they measure or how far to trust them. Read the folder itself before citing anything in it.", "",
                   header]
         for n in sorted(undescribed):
-            lines.append(f"| [`{n}/`]({n}/) | {NOT_DESCRIBED} | ? | ? | ? | ? | ? |")
+            lines.append(f"| [`{n}/`]({n}/) | {NOT_DESCRIBED} | ? | ? | ? | ? | ? | ? |")
         lines.append("")
     lines.append(END)
     return "\n".join(lines), total

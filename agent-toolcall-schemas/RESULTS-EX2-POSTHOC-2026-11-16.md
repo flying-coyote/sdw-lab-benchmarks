@@ -8,6 +8,8 @@ status: post-hoc, not pre-registered, not independently verified
 
 # R2 post-hoc: timing the AOS example-2 shape
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as this file's Versions paragraph says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` offset: not recorded for this run (the 0.32 s reading in `RESULTS.md` belongs to the 2026-11-09 run, not to this one). The latencies come from `time.perf_counter` through `lib/common.py` `time_trials` (l.137-139), which is monotonic, so a realtime offset would not enter them. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Post-hoc rerun, not pre-registered.** Added on 2026-11-16 after an external review of the draft essay that cites R2. The review found that R2's query-time layout L3 follows AOS example 1, while R2's loss-table primary column and its validator run use AOS example 2 (deviation 4 in `RESULTS.md` says so, but the essay did not). This run adds an example-2-shaped layout, L3b, so both AOS examples can be priced on the same corpus. It is a single-agent run, and no second agent has re-run it yet.
 
 ## What ran

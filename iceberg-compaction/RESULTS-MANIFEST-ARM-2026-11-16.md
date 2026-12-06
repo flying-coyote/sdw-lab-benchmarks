@@ -7,6 +7,8 @@ tags: [iceberg, compaction, manifests, pyiceberg, planning, tier-b, post-hoc]
 
 # Manifest arm (POST-HOC, 2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (WSL2), as the line below says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` offset: not recorded. The planning and scan times come from `time.perf_counter` (`manifest_arm.py` l.79-81), which is monotonic, while the table-build and rewrite wall times come from `time.time()` (`manifest_arm.py` l.98-103 and l.149-151), so those build and rewrite times would carry any realtime clock step that happened during them, and no reading exists to say whether one did. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Post hoc, not pre-registered. Tier B: single host (Beelink, WSL2), warm cache, synthetic corpora.**
 Run 2026-11-16 13:55-14:16 UTC by `manifest_arm.py --skip-3000`; raw output
 `results/manifest_arm_2026-11-16.json`, console log `results/manifest_arm_2026-11-16.log`, tables

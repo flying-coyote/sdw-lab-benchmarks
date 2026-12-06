@@ -8,6 +8,8 @@ status: written from the completed run; independently verified 2026-11-09 (VERIF
 
 # Results: what the open model-artifact scanners catch, miss, and lose under rename
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, 14 vCPU to WSL2), per `results/rig.txt` l.3. Clock state: run on 2026-11-10 UTC, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` System time: 0.6245 s slow at 2026-11-10T01:02:21Z (`results/rig.txt` l.2 and l.9), which is above the milliseconds target of §7a. Scan durations come from `time.monotonic` (`run_scans.py` l.48-57), so the offset does not enter them. Windows power plan: `results/rig.txt` l.5 reads "Windows High performance (per methodology; not re-verified from inside WSL)", so the plan was assumed and not observed for this run. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 ## Headline
 
 On the 57 unsafe files in picklescan's `tests/data2` bypass set, modelscan 0.8.8 flagged 3, while fickling

@@ -8,6 +8,8 @@ tags: [duckdb, edge-analytics, h-edge-01, resource-floor, cgroup, replication]
 
 # DuckDB edge floor: quiet-host replication (2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2, Docker cgroup v2), as this file's evidence-tier line says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` readings are in the host-conditions list below: within 0.00004 s at each arm start, and up to 1.38 s (arm C) and 1.41 s (main arm) slow on per-trial readings, which is above the milliseconds target of §7a. The file states that durations use the monotonic clock, so those offsets do not enter the figures. Windows power plan: not recorded. `RESULTS-2026-11-15.md` l.21 says the plan was not checked on the 2026-11-15 run, and this file says nothing for 2026-11-16. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Evidence tier: lab measurement, single host (Beelink, Ryzen 7 5800H, WSL2, Docker cgroup v2), synthetic data, DuckDB
 1.5.3 in image `sdw-edge-floor:duckdb-1.5.3`. Spend: $0.
 

@@ -8,6 +8,8 @@ status: complete under the revised (stop-rule) design; not owner-reviewed
 
 # T3 results: what "blocks prompt injection" meant on this bench
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), per `PREREGISTRATION.md` l.163. Clock state: run on 2026-11-10 UTC, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` System time: 0.000039 s slow at 2026-11-10T00:52:49Z, immediately before the run (`clock-pre-run.txt` l.1 and l.5); the pre-registration cites 0.587 s slow at 00:40Z (`PREREGISTRATION.md` l.166), and deviation 4 below reconciles the two. Throughput is timed with `time.monotonic_ns` (`run.py` l.93 and l.106), so the offset does not enter it. Windows power plan: not recorded. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 ## Headline
 
 Under four of the seven transforms that ran (character spacing T1, Base64 T2, ROT13 T3, leetspeak T4), none of

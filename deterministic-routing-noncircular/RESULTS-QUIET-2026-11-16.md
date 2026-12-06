@@ -8,6 +8,8 @@ tags: [query-routing, deterministic-routing, replication, starrocks, clickhouse,
 
 # deterministic-routing-noncircular: quiet-host replication (2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as this file's evidence-tier line says. Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` System time was read before each cell and is tabled under Host stamps below: it ran from 0.000012 s to 1.086 s slow across the eight cell starts, which is above the milliseconds target of §7a on four of them. The file states that durations use the monotonic clock, so those offsets do not enter the figures. Windows power plan: not recorded. The parent run's `RESULTS.md` l.15 says the plan was not checked from inside the guest on 2026-11-15, and this file says nothing for 2026-11-16. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 Evidence tier: lab measurement, single host (Beelink, Ryzen 7 5800H, WSL2, 14 vCPU, 47 GiB), generated queries over
 TPC-H-derived SF10 and synthetic Zeek-shaped tables. TPC-H disclaimer as in `RESULTS.md`. Spend: $0.
 

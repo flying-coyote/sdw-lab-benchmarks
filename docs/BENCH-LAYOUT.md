@@ -27,6 +27,7 @@ title: Does the example rule fire on the planted events and stay quiet on the be
 status: first-pass
 tier: B
 claim_kind: demonstration
+canon: canonical
 verdict: DEMONSTRATION
 # the second file is an addendum appended after the first freeze
 prereg: PRE-REG-example-2026-11-01.md; PRE-REG-example-addendum-2026-11-05.md
@@ -44,6 +45,7 @@ audited: 2026-11-17
 - `status` takes one of: `published`, `first-pass`, `scaffold`, `spec`, `foundation`, `superseded`, `frozen-design`.
 - `tier` is copied from the bench's own docs and is not changed by an audit; a tier that looks too high is raised with the owner instead. Where the docs give no tier, write `not stated`, with a parenthetical note if one helps (`not stated (vendor docs cited as Tier B)`); the generator folds older spellings such as `unstated in RESULTS` or `none` into `not stated`.
 - `claim_kind` takes one of: `measured`, `demonstration`, `mixed`, `none`. Use `none` for a folder with nothing scored yet (a foundation corpus, a build checked by reconciliation asserts, a scaffold, a frozen design).
+- `canon` takes `canonical` or `exploratory`. A bench is `canonical` when its folder name appears in the book manuscript or in the site source, and `exploratory` when it appears in neither. The value is derived by grep and not by judgement (last derived 2026-12-06, over the site's `src/` without its staged drafts and the book's chapter files without its archive and changelog), so it is re-derived when a page or chapter starts or stops naming a bench, and a mention that describes a bench without naming its folder does not count.
 - `verdict` takes the primary verdict from the 2026-11-17 audit vocabulary (`SOUND`, `CAVEAT`, `DEMONSTRATION`, `CANNOT-FAIL`, `DRIFTED`, `SUPERSEDED`, `SCAFFOLD`). A bench whose `CANNOT-FAIL` or `DRIFTED` finding was corrected in the folder records the post-correction state and notes the correction in its README.
 - `prereg` takes `none` or every pre-registration and addendum file in the folder, separated by `; `. A bench whose plan was fixed in a design, method or spec document, or in a section of its README, may name that file here, and the README says it is weaker than a hashed pre-registration. Each entry is a bare path relative to the bench folder; an annotation such as "pre-registration section, unhashed" goes in a `#` comment line, because `--strict` fails on any entry that is not an existing path.
 - `results` is the entry-point results file, relative to the bench folder (several entries separated by `; ` are allowed).

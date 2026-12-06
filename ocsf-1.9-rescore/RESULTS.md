@@ -8,6 +8,8 @@ prereg: PREREGISTRATION.md (sha256 938eb121a7d41986dc01ef1d109c7aa8899aa8f0238d9
 
 # OCSF 1.9.0 re-score: results
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as this file's single-host line says. Clock state: run on 2026-11-15, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` offset: not recorded. Windows power plan: not recorded. The file says no timing claims are made, and `PREREGISTRATION.md` l.171 says the same; the unit-bearing numbers in it are one incidental 22 s wall time for a load step and a 1 ms tolerance on a field check, so the stamp is here for completeness. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 ## Headline
 
 Of the 11 pre-registered hypotheses and sub-hypotheses (H1 to H9, with H8 split into a, b and c), 8 held outright: H2, H3, H4, H5, H6, H8a, H8c and H9, and 3 were falsified (H1, H7, H8b). H1 failed only on its reference-mapper percentage and H7 only on its field clause; every tool clause of H1 and H7's activity clause held.

@@ -8,6 +8,8 @@ evidence_tier: B (deterministic, single machine)
 
 # Mixed-case probe of the T8c rules (2026-11-16)
 
+> **Rig stamp (back-stamped 2026-12-06, methodology [§7b](../BENCHMARKING-METHODOLOGY.md)).** Host: the lab Beelink (Ryzen 7 5800H, WSL2), as named in §7a; this file says only "single machine". Clock state: run on 2026-11-16, after the 2026-11-07 chrony fix ([§7a](../BENCHMARKING-METHODOLOGY.md)), so the guest ran under chrony. `chronyc tracking` offset: not recorded. Windows power plan: not recorded. I found no measured duration in this file (the 60 s figure is the planted gap between two events in the corpus), so the stamp is here for completeness. Engine versions are not restated here; where this file or its folder records them they stand. No measured number was changed by this stamp.
+
 **Why.** R1 (`../atlas-ocsf-observables/RESULTS.md` l.125-132, 2026-11-09) found that pySigma-backend-sqlite
 compiles Sigma `contains` to `LIKE '%…%'`, which SQLite evaluates case-insensitively (ASCII only) and DuckDB
 case-sensitively, and the 2026-11-16 check on the `ocsf-attack-coverage` rules
