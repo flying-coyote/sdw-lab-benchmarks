@@ -1,9 +1,9 @@
 ---
 type: benchmark-preregistration
 title: "UNFROZEN DRAFT: BENCH-C isolated hybrid-retrieval re-run (2026-12-04)"
-status: UNFROZEN DRAFT, agent-written, not owner-reviewed; nothing run
+status: UNFROZEN DRAFT, agent-written, not owner-reviewed; nothing run; NOT freeze-ready as of 2026-12-06 (see "Freeze review 2026-12-06" at the end)
 parent: ../ocsf-semantic-query/ (BENCH-C v2, v2.1) , unedited by this file
-hypotheses: [H-CONCEPT-GRAPH-02 (as named in the overnight plan, see open question 1), H-CONCEPT-GRAPH-03 (the probabilistic arm this actually tests)]
+hypotheses: [H-CONCEPT-GRAPH-02 (owner ruling 2026-12-04, row 24 belongs to it), H-CONCEPT-GRAPH-03 (context only)]
 ---
 
 # UNFROZEN DRAFT: BENCH-C isolated hybrid-retrieval re-run
@@ -56,7 +56,7 @@ Each is a point value with a band; a miss outside the band is reported as a miss
 | P7 | A1/A5 exploratory mean recall, hybrid vs vector-only | hybrid at least 0.20 higher on A5, no meaningful change on A1 (60 uids exceeds the 150-node budget at about 7 events per seed). Low confidence. |
 | P8 | Stage 2, if run | H1 correct rate on the lookup class at or above 2/3 mean trial rate; H0 and H2 at 0 correct. Text-to-SQL control stays at 1.0 as in v2. |
 
-Predicted confidence delta: **H-CONCEPT-GRAPH-02: 0, HOLD 2.5/5**, under every outcome here; it concerns OBDA safety and this bench does not measure OBDA. **H-CONCEPT-GRAPH-03: HOLD 3.5/5, context block only.** Any move is a gate and owner decision, not an outcome of this file.
+Predicted confidence delta: **H-CONCEPT-GRAPH-02: 0, HOLD 2.5/5**, under every outcome here. The owner ruled on 2026-12-04 that this row belongs to -02 because the confounded v2 result is that hypothesis's (see rulings below); the bench measures retrieval recall and not OBDA, so the predicted delta stays 0. **H-CONCEPT-GRAPH-03: HOLD 3.5/5, context block only.** Any move is a gate and owner decision, not an outcome of this file.
 
 ## 6. Thresholds and decision rules
 
@@ -112,3 +112,27 @@ The 70% needle-recall gate from the original prereg applies per query, so for a 
 
 - Row 24 belongs to H-CONCEPT-GRAPH-02, since the confounded result is that hypothesis's.
 - Stage 2 runs on Claude tiers, not the local model, which failed the paraphrase and agreement tests.
+
+## Freeze review 2026-12-06 (agent; verdict: NOT freeze-ready, no final file and no hash written)
+
+I traced the wiring that section 10 left untraced, reading code and file dates only. I did not open any v2 context dump under `_frontier/` or any retrieval output, so sections 5 and 6 are still blind to results. Four things block a freeze, and the first two change what the bench is.
+
+1. **The v2 GraphRAG arm did not read the enlarged asset table, on the code as shipped.** `../ocsf-semantic-query/run_graphrag.py:99-103` (`connect()`) registers `asset` from `{STORE_F}/asset.parquet`, the shared 2-asset store, and no line of that file refers to the 12-asset overlay (`bench_c_v2_config.py:28`, `STORE_F_V2_ASSET`). The v2 dump built its GraphRAG graph through `R.connect()` and `R.build_or_load_embeddings` (`dump_benchc_v2.py:60-66`). The cached embeddings in `_work/graphrag/` carry `n: 2504` with files dated 2026-06-08, and the overlay `_work/v2/asset_v2.parquet` is dated 2026-06-17, so the cache predates the overlay and was not rebuilt for it. If that reading is right, the corpus the GraphRAG arm saw did not change between v1 and v2, arm H1 of this draft is the condition v2 already ran, and the sentence in `RESULTS-v2-2026-06-17.md:35` that the enlargement "crowded the lookup needles out" has no mechanism behind it. I could be wrong if another entry point patched `connect()` at run time. A grep of `ocsf-semantic-query/*.py` on 2026-12-06 for `STORE_F_V2_ASSET`, `asset_v2`, `R.STORE_F` and a replaced `asset` view found the overlay read only into `f_asset` views on the SQL side (`bench_c_v2_headtohead.py:225`, `run_metrics_layer.py:42`, `agentic_exec_sql.py:38`, `run_self_consistency.py:99`, `bench_c_v2_1_agentic_score.py:41`) and never into the graph; `gen_a9_assets_v2.py:132` carries a comment that the overlay keeps the v1 columns "so run_graphrag.build_graph reads it", which reads as intent that was not wired; and `_work/v2/` holds no second embedding cache. So I found no override, and the main session should confirm before anything is published on it. This is a finding about a shipped result and it needs its own correction note whatever happens to this bench.
+2. **P2's reason does not match the code.** `run_graphrag.py:292-297` builds the BM25 index over `node_documents(g)`, which covers entity nodes only (`ENTITY_NTYPES`: host, ip, instance, user, domain, resource, role). The A2 command line and the A6 event UID live on event nodes (`RESULTS-headtohead-2026-06-16.md:36` names `proc:proc-needle-1`), so BM25 cannot match them by token overlap however the corpus is sized. Only A8's needle, a domain, is an entity. P2 (H1 = 3/3) and the "exact substrings that BM25 matches" reasoning therefore rest on a retrieval path that does not exist, and the honest prior for H1 on the shipped code is 0/3 or 1/3.
+3. **Arms H2 and H3 cannot be built by the harness section 8 describes.** An enlarged-corpus graph needs a `connect()` that reads the overlay, which is new graph-construction code and a new embedding build, where the draft assumed "a corpus switch is cheap" and "no edit to the existing files". That is a design change to register, with its hours.
+4. **Stage 2 is unpriced.** The 12-04 ruling puts stage 2 on Claude tiers, the draft says "96 calls, and I have not priced it", and the overnight plan's default is $0 with no paid model calls. Stage 2 and P8 have to leave this freeze and come back as a priced amendment, or the freeze has to carry a dollar cap.
+
+Smaller defects, fixed above or to fix in the rewrite: the frontmatter and section 5 still carried the pre-ruling wording on -02 (fixed 2026-12-06); stop rule 6 caps the driver with `taskset -c 0-6`, which does not cap the Ollama daemon that computes the embeddings, so the rewrite must say how the daemon is held to 7 threads (a `num_thread` option on the embedding call, or the daemon started under `taskset`); section 10's last three items are answered (embedding model `nomic-embed-text`, the argparse default, local digest prefix `0a109f422b47`; v2 logged no lookup-class retrieval recall).
+
+Verified and fine as written: `LOOKUP_CLASS = {"A2","A6","A8"}` (`run_graphrag.py:47`); K_SEED 20, HOPS 1, NODE_BUDGET 150, EDGE_BUDGET 300 (`:51-59`); BM25 k1 1.5, b 0.75 (`:297`, `bm25_lite.py:43`); the v1 baseline of 0 of 1 on each of A2, A6 and A8 (`RESULTS-headtohead-2026-06-16.md:27-34`); the v2 prediction text (`BENCH-C-PREREGISTRATION-v2-rerun.md:46-50`); the tracker line for -02 at HOLD 2.5/5 (`MASTER-HYPOTHESIS-TRACKER.md:187`).
+
+### Proposed shape for the rewrite (a proposal, not registered; predictions to be written fresh)
+
+| Arm | Retrieval | Corpus | Status |
+|---|---|---|---|
+| H0 | vector only, entity docs | shared store, 2 assets | v1 condition, replication |
+| H1 | vector + BM25 over entity docs | shared store | the v2 condition as it ran, if blocker 1 is confirmed; replication with recall logged |
+| H1e | vector + BM25 over entity and event docs | shared store | the fix the v2 addendum described in intent; it changes addendum section 4 and needs an owner ruling, since it is a new retrieval design |
+| H2, H3 | as H0 and H1 (or H1e) | 12-asset overlay through an overlay-aware `connect()` | only after that build exists; this is the first time the enlargement would be tested |
+
+What unblocks a freeze: the main session confirms or refutes blocker 1; the owner rules on H1e (a new arm) and on whether stage 2 is dropped or priced; then the predictions are rewritten against the code as it is, by someone who has still not read the v2 context dumps.

@@ -1,10 +1,10 @@
 ---
 type: benchmark-spec
 title: "PRE-REG: STREAM-COMPLEXITY v4, a Spark 4.3.0 Real-Time Mode arm on the v2 detection (batch vs Kafka+Flink vs Kafka+Spark RTM)"
-status: pre-registered
+status: freeze-ready
 created: 2026-11-25
-frozen-at: "owed: the main session's commit of this file is the freeze; no frozen-at stamp, commit hash or .sha256 exists yet"
-frozen-by: "agent-drafted on owner ruling 2026-11-25; NOT owner-reviewed line by line"
+frozen-at: "pending main-session freeze commit"
+frozen-by: "agent-drafted on owner ruling 2026-11-25, freeze edits by an agent on 2026-12-06 (checklist A1 to A9, owner rulings 2026-12-04); NOT owner-reviewed line by line; owner reviewed: no"
 hypotheses: [H-STREAMING-02, H-IMPL-01]
 evidence-tier: B
 depends_on:
@@ -17,13 +17,15 @@ tags: [h-streaming-02, h-impl-01, stream-complexity, spark, real-time-mode, pre-
 
 # PRE-REG: STREAM-COMPLEXITY v4, a Spark 4.3.0 Real-Time Mode arm (2026-11-25)
 
-**Status: PRE-REGISTERED, not frozen-run, not run.** Written on the owner ruling of 2026-11-25 ("pre-register a Spark 4.3 Real-Time Mode arm of the STREAM-COMPLEXITY bench"). No container has been pulled, no harness file written and nothing run. Under methodology §12 the freeze is the commit that adds this file, before any scored run; that commit, a `frozen-at` stamp and a `PRE-REG-stream-complexity-spark-rtm-2026-11-25.sha256` beside it are owed by the main session, and the hash file gains the harness files once they exist and before the first scored run. The design was drafted by an agent and has not been reviewed line by line by the owner, which affects how much weight this pre-registration carries. Every number under Frozen predictions and every decision rule is fixed at that commit; a change afterwards is a dated amendment appended below the original text, recorded before the scored run it affects.
+**Status: FREEZE-READY, not run.** Written on the owner ruling of 2026-11-25 ("pre-register a Spark 4.3 Real-Time Mode arm of the STREAM-COMPLEXITY bench") and edited once on 2026-12-06, before any freeze, to apply `v4/FREEZE-CHECKLIST-2026-12-04.md` items A1 to A9 and the two owner rulings of 2026-12-04 recorded there (leg D held out, R comparator). No container has been pulled, no harness file written and nothing run. Under methodology §12 the freeze is the main session's commit of this text with `PRE-REG-stream-complexity-spark-rtm-2026-11-25.md.sha256` beside it; the hash was computed over this text with `frozen-at` reading "pending main-session freeze commit", so the commit hash is recorded in the commit message and the ledger row, as the Vortex freeze did (lab `0b14a00`), and editing the `frozen-at` line afterwards would break the hash. The hash file gains the harness files once they exist and before the first scored run. The design was drafted by an agent and has not been reviewed line by line by the owner, which affects how much weight this pre-registration carries. Every number under Frozen predictions and every decision rule is fixed at that commit; a change afterwards is a dated amendment appended below the original text, recorded before the scored run it affects.
 
-## Blocker (as of 2026-11-25, subject to change)
+## Blocker (as of 2026-11-25, re-checked 2026-12-06, subject to change)
+
+Re-check on 2026-12-06: `iceberg-spark-runtime-4.2_2.13` and `iceberg-spark-runtime-4.3_2.13` metadata still return 404 on `repo1.maven.org`, `iceberg-spark-runtime-4.1_2.13` is still at 1.12.0, and Spark's latest release on Central is still 4.3.0, so the paragraph below stands unchanged.
 
 As of 2026-11-25 Maven Central has no Iceberg Spark runtime for Spark 4.3. The `org/apache/iceberg/` metadata on `repo1.maven.org` lists `iceberg-spark-runtime-4.0_2.13` and `iceberg-spark-runtime-4.1_2.13` at 1.12.0 (lastUpdated 2026-09-30), and the `iceberg-spark-runtime-4.2_2.13` and `iceberg-spark-runtime-4.3_2.13` metadata paths return 404; the Iceberg source tree carries a `spark/v4.2` module but no published jar, and nothing targets Spark 4.3.0. So a Spark 4.3.0 Real-Time Mode job can't write to an Iceberg table through a released runtime today, and this may change any week. Re-check before the build session with `curl -s https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-4.3_2.13/maven-metadata.xml`.
 
-**The design does not wait for the runtime, and the choice is made for comparability.** None of the existing arms writes to Iceberg: B lands Parquet files and appends JSONL, S writes alerts to the Kafka topic `smx-alerts` and a drain consumer writes JSONL, and R served a subscription cursor. A Kafka alert sink drained to JSONL is therefore the like-for-like design, and an Iceberg sink would add a write path no other arm pays for. There is a second reason the blocker does not bind: the Spark 4.3.0 Real-Time Mode documentation allows only the Kafka, Foreach (`ForeachWriter`), Console and memory sinks, says `foreachBatch` is not supported, and fails other sinks with `STREAMING_REAL_TIME_MODE.SINK_NOT_SUPPORTED`. A 4.3 Iceberg runtime would not by itself give an RTM query an Iceberg sink. An Iceberg leg, RTM to Kafka followed by a separate micro-batch Iceberg writer, would test a different question (end-to-end freshness into the lake) and gets its own pre-registration once a runtime ships. If a runtime ships before this arm runs, nothing in this design changes.
+**The design does not wait for the runtime, and the choice is made for comparability.** None of the existing arms writes to Iceberg: B lands Parquet files and appends JSONL, S writes alerts to the Kafka topic `smx-alerts` and a drain consumer writes JSONL, and R served a subscription cursor. A Kafka alert sink drained to JSONL is therefore the like-for-like design, and an Iceberg sink would add a write path no other arm pays for. There is a second reason the blocker does not bind: the Spark 4.3.0 Real-Time Mode documentation allows only the Kafka, Foreach (`ForeachWriter`), Console and memory sinks, says `foreachBatch` is not supported, and fails other sinks with a `STREAMING_REAL_TIME_MODE.*` error (the 4.3.0 Real-Time Mode page prints `STREAMING_REAL_TIME_MODE.OPERATOR_OR_SINK_NOT_IN_ALLOWLIST`, read 2026-12-04 per `v4/FREEZE-CHECKLIST-2026-12-04.md` section 1; the name this file carried before, `SINK_NOT_SUPPORTED`, is not on that page). A 4.3 Iceberg runtime would not by itself give an RTM query an Iceberg sink. An Iceberg leg, RTM to Kafka followed by a separate micro-batch Iceberg writer, would test a different question (end-to-end freshness into the lake) and gets its own pre-registration once a runtime ships. If a runtime ships before this arm runs, nothing in this design changes.
 
 ## Why this bench, and why now
 
@@ -31,14 +33,14 @@ Spark 4.3.0 (release page sidebar dates it 2026-10-30) says "Real-Time Mode now 
 
 ## Question
 
-For the v2 detection outcome on the v2 events ("≥5 failed logins per (user, src_ip) within a 60-second epoch-aligned event-time tumbling window → alert" over the seed-20260719, 500,000-event synthetic OCSF-shaped auth corpus, 30 ground-truth alerts), what does a Kafka 4.3.1 + Spark 4.3.0 Real-Time Mode arm cost in moving parts, config surface, recovery effort and correctness, and platform dependence, against the freshness it buys, measured with the v2/v3 harness against freshly re-run batch and Kafka+Flink arms? A separately labelled dedup leg asks whether RTM's `dropDuplicates` suppresses injected duplicate deliveries.
+For the v2 detection outcome on the v2 events ("≥5 failed logins per (user, src_ip) within a 60-second epoch-aligned event-time tumbling window → alert" over the seed-20260719, 500,000-event synthetic OCSF-shaped auth corpus, 30 ground-truth alerts), what does a Kafka 4.3.1 + Spark 4.3.0 Real-Time Mode arm cost in moving parts, config surface, recovery effort and correctness, and platform dependence, against the freshness it buys, measured with the v2/v3 harness against freshly re-run batch and Kafka+Flink arms? A separately labelled dedup leg D, held out of this freeze, would ask whether RTM's `dropDuplicates` suppresses injected duplicate deliveries.
 
 ## Arms
 
 - **B, batch (unchanged from v2/v3)**: `batch/land_microbatches.py` + `batch/batch_job.py`, bare host Python, DuckDB 1.5.3. Re-run in every v4 trial.
 - **S, streaming (unchanged from v2/v3)**: `apache/kafka:4.3.1` + `smx-flink-kafka:2.2.1` (Flink 2.2.1, connector 5.0.0-2.2), the v2 compose, SQL job and sink consumer; Flink checkpoint interval 10,000 ms (`streaming/docker-compose.yml:28`). Re-run in every v4 trial. The B and S code, compose and SQL are not edited, and RESULTS must confirm B 131 and S 197 LOC reproduce.
 - **P, Kafka + Spark RTM (new)**:
-  - **Image**: one container `smx-spark` built from `apache/spark:4.3.0-scala2.13-java21-python3-ubuntu` (Docker Hub, pushed 2026-11-05, compressed 808,736,627 bytes, amd64 digest prefix `sha256:19e80b60d4f4`, read 2026-11-25; the full index digest is recorded at pull and pinned in `spark/Dockerfile`, never a floating tag) plus `org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0` (confirmed on Maven Central 2026-11-25) and its transitive jars, fetched at build time and baked into a local image `smx-spark-kafka:4.3.0` exactly as S bakes its connector. Java 21, PySpark.
+  - **Image**: one container `smx-spark` built from `apache/spark:4.3.0-scala2.13-java21-python3-ubuntu` (Docker Hub, pushed 2026-11-05, compressed 808,736,627 bytes, amd64 digest prefix `sha256:19e80b60d4f4`, read 2026-11-25; the full index digest is in the Versions table and is pinned in `spark/Dockerfile`, never a floating tag) plus `org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0` (confirmed on Maven Central 2026-11-25) and its transitive jars, fetched at build time and baked into a local image `smx-spark-kafka:4.3.0` exactly as S bakes its connector. Java 21, PySpark.
   - **Deploy**: Spark local mode (`--master local[4]`) in the one container, which is the smallest Spark there is, the same way R ran standalone. The RTM docs require cores equal to source reader tasks (one per Kafka partition; `smx-auth` has 1 partition, `streaming/init-topics.sh`) plus `spark.sql.shuffle.partitions` for a stateful query, and the default of 200 shuffle partitions cannot be scheduled here, so P sets `spark.sql.shuffle.partitions=2`; that line is counted in P's config LOC. AQE is off (the docs say RTM does not support it).
   - **Input**: P reads the S arm's broker and topic `smx-auth` with its own Spark-managed offsets (no shared consumer group), so B, S and P share one replay clock and one producer, which keeps the freshness comparison clean. Because the broker is shared at runtime, P's moving parts and config LOC count the Kafka service as P's own (below).
   - **Detection**: `withWatermark("event_time", "2 seconds")` (matching Flink's 2 s bounded out-of-orderness), `groupBy(window("event_time", "60 seconds"), "user", "src_ip").agg(count("*"))`, filter `count >= 5`, `outputMode("update")` (the only output mode RTM accepts), `.trigger(realTime="10 seconds")` so the RTM checkpoint interval matches Flink's 10 s, `checkpointLocation` on the named volume `smx-spark-checkpoints`. RocksDB state store and checkpoint format v2 are RTM's automatic defaults and are recorded, not set.
@@ -52,7 +54,9 @@ For the v2 detection outcome on the v2 events ("≥5 failed logins per (user, sr
 
 **Answer-equality gate (three arms, unchanged in kind):** on every clean scored trial B, S and P each produce 30/30 distinct alerts matching the independent ground truth (missing 0, extra 0, duplicates 0 in the file) and are pairwise identical. No number is quoted from a trial whose answers diverge, until the divergence is explained and fixed.
 
-## Dedup leg D (separately labelled, P only, a demonstration)
+## Dedup leg D (separately labelled, P only, a demonstration; HELD OUT of this freeze)
+
+**Owner ruling 2026-12-04 (`v4/FREEZE-CHECKLIST-2026-12-04.md`, "Owner rulings applied"): leg D is amended in later, not frozen now, because its harness does not exist.** The text of this section is kept as the design a dated amendment will register before any D run. No D trial runs under this freeze, the "Leg D" line under Frozen predictions is not frozen, and the D items in the build, smoke and scored-run rows of the budget are out.
 
 The harness has no dedup-shaped *detection*; dedup exists only in the drain adapters and the batch job. Rather than invent one silently, this leg is scoped as a separate, labelled demonstration of RTM's `dropDuplicates`, and it is never pooled with the W results.
 
@@ -82,16 +86,18 @@ Not verified, carried as open items (each settled at smoke, and a change to the 
 
 ## Hardware and clock
 
-The Beelink (Ryzen 7 5800H, Docker Desktop on WSL2), the same host as July, v2, v3 and the freshness sweep. The WSL2 memory and thread allocation, Docker Desktop version and Windows power plan are recorded at run time by `../env_characterize.py`, not restated from memory. RESULTS carries a §7b rig stamp. Clock gate: chrony running, `chronyc tracking` `System time` offset under 10 ms before every scored trial, and `v3/clock_watch.py` running for the whole trial.
+The Beelink (Ryzen 7 5800H, Docker Desktop on WSL2), the same host as July, v2, v3 and the freshness sweep. The WSL2 memory and thread allocation, Docker Desktop version and Windows power plan are recorded at run time by `../env_characterize.py`, not restated from memory. RESULTS carries a §7b rig stamp. Clock rule, as amended by the owner ruling in `PREREGISTRATION-2026-12-04-ADDENDUM-2-VOID-RULE.md`: chrony running, a 2-second wall-clock probe (`../ocsf-vortex-format/clockprobe.py`, output `clockprobe-2s.tsv`) and `v3/clock_watch.py --threshold 0.1` running for the whole trial, and `chronyc tracking` logged every 5 minutes. A trial is void if a consecutive probe delta differs from the sampling interval (2 s plus loop time) by more than 50 ms, or the probe has a gap longer than 10 s inside the trial. The 10 ms `System time` offset reading is reported per trial as a second view and does not gate a start or void a trial, because PHC0 and the NTP server at 23.155.72.147 disagree by about 0.785 s and the flag fires on about half of samples with no step (same addendum). This replaces checklist item A3, which was written before that ruling.
+
+Thread cap (overnight plan 2026-12-03, section 5; the box hard-hung under a 12-thread bench on 2026-11-25 and WSL exposes 14 processors): every `smx-*` container is held to cpuset 0-6 by `docker update --cpuset-cpus 0-6` after bring-up, re-applied every 5 s by the wrapper as the 12-04 rerun did, and every host process (B, replayers, drains, sampler, scorer) runs under `taskset -c 0-6`. The cap lives in the wrapper, outside the scored config files, so no arm's config LOC changes. B, S and P share those 7 CPUs; P's `local[4]` needs 3 cores (1 Kafka partition plus 2 shuffle partitions), so 4 fits, and v4 re-runs B and S under the same cap in every trial, so the comparison is within one condition.
 
 ## Versions
 
 | Component | Version | Pin |
 |---|---|---|
-| Spark | 4.3.0, Scala 2.13, Java 21, Python 3 | `apache/spark:4.3.0-scala2.13-java21-python3-ubuntu`, digest recorded at pull |
+| Spark | 4.3.0, Scala 2.13, Java 21, Python 3 | `apache/spark:4.3.0-scala2.13-java21-python3-ubuntu@sha256:3dedc5c8665a6f472e2f0a3a828207a79a30785090ef325d3af219cb90a73d63` (index digest, Docker Hub registry API 2026-12-06, pushed 2026-11-05; amd64 prefix `sha256:19e80b60d4f4`) |
 | Spark Kafka connector | `spark-sql-kafka-0-10_2.13:4.3.0` | baked at build |
-| Kafka | 4.3.1 (shared with S) | as v2 |
-| Flink | 2.2.1, connector 5.0.0-2.2 | as v2 |
+| Kafka | 4.3.1 (shared with S) | as v2; `apache/kafka:4.3.1` index digest `sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837` (registry API 2026-12-06, equal to the image on disk) |
+| Flink | 2.2.1, connector 5.0.0-2.2 | as v2: the built image on disk, `smx-flink-kafka:2.2.1`, is reused and not rebuilt, because the `flink:2.2.1` tag was re-pushed on 2026-12-02 (index `sha256:c60ed0008fad...`) and a rebuild would change S |
 | DuckDB | 1.5.3 | `requirements.txt` |
 | Host Python deps | as `requirements.txt` | pinned 2026-07-19 |
 
@@ -119,7 +125,7 @@ Freshness is scored at **1× only**, three trials (median and CV of trial median
 
 ## Frozen predictions
 
-Baselines from `results/RESULTS-v3-risingwave-2026-11-07.md` (pre-chrony): engine + sink units B 1, S 4, R 2; containers B 0, S 3, R 1; config LOC B 131, S 197, R 76; recovery steps S1 2, S2 2 (S total 4), R1 3; S2 kill to first new correct alert 39.05 s; window-close p50 at 1× S 2.167 s, R 5.441 s. From the freshness sweep (2026-11-06, also pre-chrony): S IOC event-to-alert p50 0.01 s.
+Baselines from `results/RESULTS-v3-risingwave-2026-11-07.md` (pre-chrony): engine + sink units B 1, S 4, R 2; containers B 0, S 3, R 1; config LOC B 131, S 197, R 76; recovery steps S1 2, S2 2 (S total 4), R1 3; S2 kill to first new correct alert 39.05 s; window-close p50 at 1× S 2.167 s, R 5.441 s. From the freshness sweep (2026-11-06, also pre-chrony): S IOC event-to-alert p50 0.01 s. B, S and R also have chrony-era replications (`results/v3-rep-2026-12-03/`, `results/v3-rep2-2026-12-04/`); in the 12-04 one S's 1× p50 was 2.1925 s and R's 5.1162 s (`results/v3-rep2-2026-12-04/SCORING-2026-12-05.md:36,42`). v4 re-runs B and S in every trial, so the v4 trial values govern and every figure in this paragraph is history. The Kafka slice was re-derived on 2026-12-06 against the current `streaming/docker-compose.yml` and `results/v2/complexity-v2.json` (61 compose LOC plus 7) and still equals 68. The own-file ranges in P2 are written before any P file exists.
 
 - **P1 moving parts.** P runs **2 containers** (Kafka, Spark), **2 engine-only units** and **3 engine + sink units**, with **2 to 3 processes** inside `smx-spark` (the JVM and the Python driver). The Spark image's `.Size` is **1.3 to 2.5 GB**.
 - **P2 config surface.** P lands at **115 to 150 LOC**: the fixed 68-LOC Kafka slice plus 47 to 82 LOC of P's own files (Spark compose service 12 to 18, Dockerfile 5 to 8, P's `init-topics.sh` about 6, PySpark job 25 to 50). Below S's 197, above R's 76.
@@ -131,7 +137,7 @@ Baselines from `results/RESULTS-v3-risingwave-2026-11-07.md` (pre-chrony): engin
   - S window-close-to-alert p50 **1.8 to 2.6 s** (v3 2.167 s, freshness sweep 2.16 to 2.18 s).
 - **P5 equality.** 30/30, pairwise identical across B, S and P, on all three 20× and all three 1× trials.
 - **P6 platform dependence.** P scores **0**: no single-vendor-controlled component (Spark and Kafka are ASF projects) and no paid-gated feature needed for recovery parity (RTM and RocksDB state are in open-source Spark 4.3.0). Engine-specific detection lines **at least 3** (`trigger(realTime=…)`, `withWatermark`, `outputMode("update")`).
-- **Leg D.** **30 of 30** injected duplicates suppressed (0 duplicate IOC alerts out of the engine), 30/30 IOC alerts, event-to-alert p50 at 1× **0.05 to 0.5 s**.
+- **Leg D (not frozen, held out; kept for the later amendment).** **30 of 30** injected duplicates suppressed (0 duplicate IOC alerts out of the engine), 30/30 IOC alerts, event-to-alert p50 at 1× **0.05 to 0.5 s**.
 - **Update re-emissions** on W are reported, not predicted.
 
 ## Predicted confidence delta (frozen; the v3 block froze none and the ledger requires one)
@@ -146,7 +152,7 @@ Baselines from `results/RESULTS-v3-risingwave-2026-11-07.md` (pre-chrony): engin
 
 - **H-STREAMING-02, downgrade candidate (−0.5, to 3.0/5, at the gate).** All of these hold:
   - P is at or below 1.25× R on at least two of the three complexity axes;
-  - P's 1× knowable-to-alert p50 is at or below R's 1× window-close p50 (5.441 s, pre-chrony, which is the only R freshness figure there is, and the comparison says so);
+  - P's 1× knowable-to-alert p50 is at or below R's 20× trial median, **3.3006 s**, by owner ruling 2026-12-04 (`v4/FREEZE-CHECKLIST-2026-12-04.md`, "the downgrade rule's R comparator is the 20x trial median"). The number is the median of the three 20× trial medians in the 12-04 chrony-era replication (3.7534, 3.3006, 3.2644 s; `results/v3-rep2-2026-12-04/SCORING-2026-12-05.md:35`), which is how I read the ruling; the pooled 20× p50 of that run is 3.2921 s and of the 12-03 run 3.2887 s (same line), and the earlier text used R's pre-chrony 1× figure of 5.441 s. Of those three trials only 20×-3 (3.2644 s) was both probe-covered and clean; 20×-2 is void on the literal clock rule and 20×-1 untestable (`SCORING-2026-12-05.md:13,48`), so 3.2644 s is the clean-only alternative, and the three candidates differ by under 0.04 s against a predicted P value of 0.05 to 0.5 s. It is a cross-run, cross-speed comparator and the result says so;
   - P1 reaches 30/30 with 0 missing and 0 extra.
 
   That would mean the simplification is not specific to RisingWave or to single-system design, and the hypothesis text gets rescoped to "against Kafka + Flink". The move happens only after the karen → hypothesis-validator → contradiction-detector gate and the owner's ruling.
@@ -157,12 +163,13 @@ Baselines from `results/RESULTS-v3-risingwave-2026-11-07.md` (pre-chrony): engin
 
 ## Stop rules
 
-1. **Clock.** A `chronyc tracking` offset of 10 ms or more before a trial, or any wall-clock step over 100 ms logged by `clock_watch.py` during it, voids that trial. Two voided re-runs in a row stop the run until the clock is fixed.
+1. **Clock.** A trial is void under the step test in "Hardware and clock" (a consecutive 2-second probe delta off by more than 50 ms, or a probe gap over 10 s); a step over 100 ms logged by `clock_watch.py` is reported beside it and would also show in the probe. A voided trial is re-run once. Two voided re-runs in a row stop the run until the clock is fixed. A 10 ms offset flag alone voids nothing.
 2. **RTM refuses the query.** If Spark rejects the detection with any `STREAMING_REAL_TIME_MODE.*` error, the run stops and the error is recorded verbatim. Fixes inside the documented RTM surface (shuffle partitions, trigger duration at or above 5 s, checkpoint settings) are allowed with a dated amendment. There is no silent fallback to a micro-batch trigger; a micro-batch Spark arm is a new pre-registration.
 3. **Equality in smoke.** If smoke trials fail answer equality, at most three harness-fix iterations, each a dated note, then stop and report.
 4. **Client and broker compatibility.** If the connector's bundled `kafka-clients` cannot read from Kafka 4.3.1, stop; no broker change, because S's broker is fixed.
-5. **Host contention.** If the 10 s sampler shows host CPU above 90% at the median during a 20× trial with B, S and P concurrent, the remaining trials run P and S in alternating trials on the same replay schedule, declared as a deviation, and freshness comparisons are then labelled cross-trial.
-6. **Budget.** If the build exceeds four sessions, stop and report what is blocking.
+5. **Threads.** No step runs wider than cpuset 0-6. If the wrapper's 5-second check finds an `smx-*` container outside cpuset 0-6 during a trial, that trial is void.
+6. **Host contention.** If CPU use across the 7 capped CPUs (cpuset 0-6) is above 90% at the median of the 10 s samples during a 20× trial with B, S and P concurrent (about 45% of the 14-processor host, which is the figure a host-wide reading would show; `v2/sampler.py` has no CPU measure today, so this reading is one of the harness additions), the remaining trials run P and S in alternating trials on the same replay schedule, declared as a deviation, and freshness comparisons are then labelled cross-trial.
+7. **Budget.** If the build exceeds four sessions, stop and report what is blocking.
 
 ## Run budget and cost
 
@@ -170,11 +177,11 @@ Cloud cost **$0** (one host, open images). Disk: about 0.8 GB compressed Spark p
 
 | Phase | What | Estimate |
 |---|---|---|
-| Freeze | commit this file, `frozen-at`, `.sha256` (main session) | under 1 session |
-| Build P | Dockerfile with baked connector, compose service, init-topics, PySpark job, drain copy, `recover_p1.sh`, the D-leg replayer flag and second app | 2 to 3 sessions |
-| Harness additions | v4 trial runner, sampler patterns, LOC file list plus Kafka slice, P1 in `faults_v2.py`, knowable-to-alert in the scorer | 1 session |
-| Smoke | one throwaway 100× trial, one P1 smoke confirming the output file exists and grows after recovery, one D smoke | 1 session |
-| Scored runs | three 20× trials at about 8 min each, P1 at about 10 min, three 1× trials at about 2 h 15 min each unattended, two D trials at 1× | about 1.5 h attended + about 11 h unattended |
+| Freeze | commit this file and its `.sha256` (main session) | under 1 session |
+| Build P | Dockerfile with baked connector, compose service, init-topics, PySpark job, drain copy, `recover_p1.sh`, (D-leg replayer flag and second app out, see leg D) | 2 to 3 sessions |
+| Harness additions | v4 trial runner, sampler patterns, LOC file list plus Kafka slice, P1 in `faults_v2.py`, knowable-to-alert in the scorer, a CPU reading over cpuset 0-6 in the sampler | 1 session |
+| Smoke | one throwaway 100× trial, one P1 smoke confirming the output file exists and grows after recovery | 1 session |
+| Scored runs | three 20× trials (about 8.7 min each for the R chain at 7 threads on 2026-12-04, `results/v3-rep2-2026-12-04/SCORING-2026-12-05.md:7-14`; three arms may run slower), P1 at about 10 min, three 1× trials at about 2 h 05 to 2 h 15 min each unattended (wall-clock bound; the 12-04 1× trial ran 20:37:47 to 22:42:26Z). No arm starts between 06:00 and 07:30Z (overnight plan section 5), so three 1× trials need one night with the first started by 22:30Z or two nights | about 1 h attended + about 7 h unattended |
 | Score and write | RESULTS with rig stamp, ledger row, gate pass, then site and book wording only after the gate | 1 to 2 sessions |
 
 ## Threats to validity
@@ -182,7 +189,7 @@ Cloud cost **$0** (one host, open images). Disk: about 0.8 GB compressed Spark p
 - **Single host, single node, everything.** Spark local mode is the smallest Spark there is and flatters P on moving parts the way standalone mode flattered R and the containerless design flatters B; RESULTS says so beside the P1 table. A production Spark cluster (driver, executors, a cluster manager) is not what runs here.
 - **Shared broker.** P and S read one Kafka broker at runtime. That keeps the input clock identical but means a broker fault would hit both, so no broker fault is run for P, and P's broker LOC is the slice of S's compose, not an independent deployment.
 - **Update versus emit-on-close semantics.** P alerts before the window closes; S and R alert at close. That is a real behavioural difference a SOC would care about (an alert that can still grow), and the knowable-to-alert baseline is there so it isn't scored as raw speed alone.
-- **Synthetic seeded corpus, one detection shape plus one demonstration leg.** No joins (RTM in 4.3.0 does not support stream-stream joins), no sessionization, no Python `transformWithState` (Scala/Java only in 4.3.0).
+- **Synthetic seeded corpus, one detection shape (the demonstration leg D is held out).** No joins (RTM in 4.3.0 does not support stream-stream joins), no sessionization, no Python `transformWithState` (Scala/Java only in 4.3.0).
 - **Mixed-date and mixed-clock comparison.** R and F are pre-chrony and are cited, not re-run; every cross-run comparison names its source run.
 - **Edition and vendor framing.** This arm tests the Apache Spark 4.3.0 release only and says nothing about any vendor's managed Spark.
 - **Author runs and scores the bench**, on a page (streaming-decision) whose recommendation branch is being rewritten in the same week. The pre-registration is the main protection.
@@ -190,4 +197,4 @@ Cloud cost **$0** (one host, open images). Disk: about 0.8 GB compressed Spark p
 
 ## Honesty boundaries (carried into any RESULTS.md verbatim)
 
-Single host, Docker Desktop/WSL2, synthetic seeded corpus (injection-surface boundary: no real telemetry), ONE detection shape plus one labelled dedup demonstration, single-node every arm. Kafka 4.3.1 + Flink 2.2.1 as the canonical streaming stack and Kafka 4.3.1 + Apache Spark 4.3.0 Real-Time Mode in local mode as the Spark arm, which is the smallest Spark deployment and not a production cluster. No arm writes to Iceberg, and no Iceberg Spark runtime for 4.3 existed when this was written. Complexity and dependence proxies are not dollars, headcount, or on-call burden. Assumption under test: open-source Spark's stateful Real-Time Mode gives a Spark team aggregation-shaped detection at Flink-class latency with less configuration than Kafka + Flink and without a paid-gated feature.
+Single host, Docker Desktop/WSL2, synthetic seeded corpus (injection-surface boundary: no real telemetry), ONE detection shape (the labelled dedup demonstration, leg D, is held out of this freeze), single-node every arm. Kafka 4.3.1 + Flink 2.2.1 as the canonical streaming stack and Kafka 4.3.1 + Apache Spark 4.3.0 Real-Time Mode in local mode as the Spark arm, which is the smallest Spark deployment and not a production cluster. No arm writes to Iceberg, and no Iceberg Spark runtime for 4.3 existed when this was written. Complexity and dependence proxies are not dollars, headcount, or on-call burden. Assumption under test: open-source Spark's stateful Real-Time Mode gives a Spark team aggregation-shaped detection at Flink-class latency with less configuration than Kafka + Flink and without a paid-gated feature.
