@@ -13,8 +13,12 @@ if [ "$HM" -ge 0600 ] && [ "$HM" -lt 0730 ]; then echo "REFUSE: $(date -u +%H:%M
 OFF="$(chronyc tracking 2>/dev/null | awk '/^System time/ {print $4}')"
 echo "chrony System time offset at start: '${OFF:-unreadable}' s ($(chronyc tracking 2>/dev/null | awk -F': ' '/^System time/ {print $2}')); reported, not gated"
 cap_all() { for c in $(docker ps -q --filter 'name=smx-'); do
-    [ "$(docker inspect -f '{{.HostConfig.CpusetCpus}}' "$c" 2>/dev/null)" = "$CPUSET" ] \
-      || docker update --cpuset-cpus "$CPUSET" "$c" >/dev/null 2>&1; done; }
+    cur="$(docker inspect -f '{{.HostConfig.CpusetCpus}}' "$c" 2>/dev/null)"
+    [ "$cur" = "$CPUSET" ] && continue
+    # Stop rule 5 evidence (harness fix 2026-12-07, before the 1x trials): every container found outside the set is
+    # logged with a UTC timestamp and its name, so a correction inside a measured window can be shown or ruled out.
+    echo "CPUSET-CORRECTION $(date -u +%FT%TZ) $(docker inspect -f '{{.Name}}' "$c" 2>/dev/null) was '${cur:-unset}' -> $CPUSET" >&2
+    docker update --cpuset-cpus "$CPUSET" "$c" >/dev/null 2>&1; done; }
 export SMX_AFTER_UP="cap_all"; export -f cap_all; export CPUSET
 ( while :; do cap_all; sleep 5; done ) & EN=$!
 trap 'kill $EN 2>/dev/null' EXIT
