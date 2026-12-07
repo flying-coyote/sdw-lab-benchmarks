@@ -1,0 +1,38 @@
+# P arm (STREAM-COMPLEXITY v4): one Spark 4.3.0 container (local mode) reading the S arm's broker.
+# Joins S's network as external, so streaming/docker-compose.yml (broker) must be up first.
+name: smx-spark
+
+networks:
+  smx:
+    name: smx-stream-net
+    external: true
+
+volumes:
+  smx-spark-checkpoints:
+    name: smx-spark-checkpoints
+
+services:
+  smx-spark-topic-init:
+    image: apache/kafka:4.3.1
+    container_name: smx-spark-topic-init
+    networks: [smx]
+    volumes:
+      - ./init-topics.sh:/init-topics.sh:ro
+    entrypoint: ["/bin/bash", "/init-topics.sh"]
+    restart: "no"
+
+  smx-spark:
+    build: .
+    image: smx-spark-kafka:4.3.0
+    container_name: smx-spark
+    hostname: smx-spark
+    networks: [smx]
+    depends_on:
+      smx-spark-topic-init:
+        condition: service_completed_successfully
+    volumes:
+      - smx-spark-checkpoints:/checkpoints
+      - ./rtm_detect.py:/opt/job/rtm_detect.py:ro
+    environment:
+      HOME: /tmp
+    command: ["/opt/spark/bin/spark-submit", "--master", "local[4]", "/opt/job/rtm_detect.py"]

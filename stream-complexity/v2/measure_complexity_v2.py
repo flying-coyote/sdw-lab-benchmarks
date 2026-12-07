@@ -56,14 +56,14 @@ CONSTRUCT_RE = re.compile(r"WATERMARK\s+FOR|TUMBLE|LATENESS|emit_final|append_on
                           re.IGNORECASE)
 
 
-def image_bytes():
+def image_bytes(images=None):
     df = json.loads(subprocess.run(["docker", "system", "df", "-v", "--format", "{{json .Images}}"],
                                    capture_output=True, text=True).stdout)
     by_id = {}
     for i in df:
         by_id.setdefault(i["ID"], i)
     out = {}
-    for arm, imgs in IMAGES.items():
+    for arm, imgs in (images or IMAGES).items():
         rows = []
         for img in imgs:
             ins = subprocess.run(["docker", "image", "inspect", img, "--format", "{{.Id}} {{.Size}}"],
@@ -74,6 +74,52 @@ def image_bytes():
         out[arm] = {"images": rows, "n_distinct_images": len(rows),
                     "total_inspect_size_bytes_july_basis": sum(r["inspect_size_bytes_july_basis"] for r in rows)}
     return out
+
+
+# v4 (2026-12-06, PRE-REG-stream-complexity-spark-rtm-2026-11-25): arm P files, Kafka slice, P images,
+# P engine-specific lines. Additive: B/S/F/BC/R tables above are untouched.
+P_FILES = {
+    "compose_orchestration": ["spark/docker-compose.yml", "spark/Dockerfile"],
+    "engine_config": ["spark/init-topics.sh"],
+    "job_and_scheduler": ["spark/rtm_detect.py"],
+}
+P_IMAGES = {"P": ["smx-spark-kafka:4.3.0"]}
+P_CONSTRUCT_RE = re.compile(r"trigger\(realTime|withWatermark|outputMode\(\"update\"\)")
+# pre-reg Harness paragraph: the frozen Kafka slice of S's deployment (constant 68 = 61 compose + 7)
+SLICE_COMPOSE_LINES = [(10, 18), (36, 36), (42, 101)]  # 1-indexed inclusive; line 36 is `services:`
+KAFKA_SLICE_FROZEN = 68
+
+
+def kafka_slice():
+    from measure_complexity import COMMENT_PREFIXES
+    lines = open(os.path.join(ROOT, "streaming", "docker-compose.yml")).read().splitlines()
+    chosen = [ln for a, b in SLICE_COMPOSE_LINES for ln in lines[a - 1:b]]
+    compose = sum(1 for ln in chosen if ln.strip() and not ln.strip().startswith(COMMENT_PREFIXES))
+    init = count_loc(os.path.join(ROOT, "streaming", "init-topics.sh"))
+    return {"compose_loc": compose, "init_topics_loc": init, "kafka_slice_loc": compose + init,
+            "frozen_constant": KAFKA_SLICE_FROZEN, "matches_frozen": compose + init == KAFKA_SLICE_FROZEN}
+
+
+def add_p(rep):
+    own = config_surface(ROOT, P_FILES)
+    sl = kafka_slice()
+    rep["config_surface"]["P_own"] = own
+    rep["kafka_slice"] = sl
+    rep["p_total_loc"] = {"own": own["total_loc"], "kafka_slice_recounted": sl["kafka_slice_loc"],
+                          "kafka_slice_frozen": KAFKA_SLICE_FROZEN,
+                          "total_with_recounted_slice": own["total_loc"] + sl["kafka_slice_loc"],
+                          "total_with_frozen_slice": own["total_loc"] + KAFKA_SLICE_FROZEN,
+                          "prereg_band": [115, 150]}
+    rep["p_own_file_loc"] = {f: count_loc(os.path.join(ROOT, f)) for fs in P_FILES.values() for f in fs}
+    try:
+        rep["images"].update(image_bytes(P_IMAGES))
+    except (IndexError, ValueError):
+        rep["images"]["P"] = "smx-spark-kafka:4.3.0 not built"
+    code = [ln for ln in open(os.path.join(ROOT, "spark", "rtm_detect.py")).read().splitlines()
+            if ln.strip() and not ln.strip().startswith("#")]
+    hits = [ln.strip() for ln in code if P_CONSTRUCT_RE.search(ln)]
+    rep["engine_specific_p"] = {"rule": "lines containing trigger(realTime, withWatermark or outputMode(\"update\") (pre-reg P6)",
+                                "lines": hits, "engine_specific_lines": len(hits)}
 
 
 def detection_lines(path, sql_only_block=None):
@@ -107,6 +153,7 @@ def main():
         "F": detection_lines(os.path.join(ROOT, "feldera", "detection.sql")),
         "R": detection_lines(os.path.join(ROOT, "risingwave", "detection.sql")),
     }
+    add_p(rep)
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "results", "v2", "complexity-v2.json")
     json.dump(rep, open(out, "w"), indent=2)
     for a in ("B", "S", "F", "BC", "R"):
@@ -114,6 +161,9 @@ def main():
               "images", rep["images"][a]["total_inspect_size_bytes_july_basis"],
               "eng-specific", rep["engine_specific_sql"][a]["engine_specific_lines"], "/",
               rep["engine_specific_sql"][a]["detection_sql_loc"])
+    print("P own LOC", rep["p_total_loc"]["own"], "Kafka slice", rep["kafka_slice"]["kafka_slice_loc"],
+          "(frozen 68)", "total", rep["p_total_loc"]["total_with_recounted_slice"], "band 115-150",
+          "engine-specific", rep["engine_specific_p"]["engine_specific_lines"])
 
 
 if __name__ == "__main__":

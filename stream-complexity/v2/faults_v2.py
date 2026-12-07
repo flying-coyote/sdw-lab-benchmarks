@@ -9,7 +9,9 @@ duplicates separately). n=1 per fault.
 Faults: S1 S2 (S arm), B1 B2 B3 (B arm), F1 F2 (F arm, EDITION-BOUND), BC1 (BC arm).
 v3 (2026-11-07, PRE-REG-stream-complexity-risingwave-2026-11-07): R1 (R arm, docker kill of the
 single-process RisingWave cluster). R2 is dropped because RisingWave is PID 1 in its container.
-Exploratory, NOT pre-registered, reported separately: B2x / B3x = B2 / B3 on the
+v4 (2026-12-06, PRE-REG-stream-complexity-spark-rtm-2026-11-25): P1 (P arm, docker kill of the single-container
+Spark RTM job). Broker comes up without Flink; P's raw topic is dumped and split into update re-emissions and raw
+duplicates by v4/score_v4.py. Exploratory, NOT pre-registered, reported separately: B2x / B3x = B2 / B3 on the
 minute-44 window (base + 2,640 s), which holds a ground-truth alert.
 
 Step counts: parsed from `# Step N:` markers in the recover script (July convention); for
@@ -36,7 +38,7 @@ from common import BASE_EPOCH  # noqa: E402
 PY = os.path.join(ROOT, "..", ".venv", "bin", "python3")
 FAULTS = os.path.join(ROOT, "faults")
 GT = os.path.join(ROOT, "data", "ground_truth.json")
-RF = 20.0
+RF = float(os.environ.get("SMX_RF", 20.0))  # v4 smoke only: SMX_RF=100; scored faults leave it unset (20)
 KILL_EVENT_OFFSET = 2700
 HOLD_S = 30.0
 STEP_RE = re.compile(r"^\s*#\s*Step\s+\d+\s*:", re.IGNORECASE)
@@ -526,9 +528,103 @@ def fault_r(fid, d):
     return score("R", out, kill_wall, rec_start, rec_done, n_at, extra)
 
 
+# ---------------------------------------------------------------- P arm (v4, 2026-12-06)
+def fault_p(fid, d):
+    """P1 only: docker kill smx-spark (the whole single-container Spark RTM job). The broker (S's compose,
+    topic-init only, no Flink) keeps the input, so recover_p1.sh has no rewind step."""
+    assert fid == "P1"
+    sys.path.insert(0, os.path.join(ROOT, "v4"))
+    import score_v4
+    sd, pd = os.path.join(ROOT, "streaming"), os.path.join(ROOT, "spark")
+    cpuset = os.environ.get("SMX_CPUSET")
+
+    def cap():
+        if cpuset:
+            for c in run(["docker", "ps", "-q", "--filter", "name=smx-"]).stdout.split():
+                run(["docker", "update", "--cpuset-cpus", cpuset, c])
+    run(["docker", "compose", "down", "-v"], cwd=pd)
+    run(["docker", "compose", "down", "-v"], cwd=sd)
+    run(["docker", "compose", "up", "-d", "smx-topic-init"], cwd=sd)
+    for _ in range(90):
+        if run(["docker", "inspect", "-f", "{{.State.Health.Status}}", "smx-kafka"]).stdout.strip() == "healthy":
+            break
+        time.sleep(2)
+    cap()
+    with open(os.path.join(d, "spark-up.log"), "w") as f:
+        subprocess.run(["docker", "compose", "up", "-d"], cwd=pd, stdout=f, stderr=subprocess.STDOUT)
+    cap()
+    for _ in range(120):
+        if run(["docker", "exec", "smx-spark", "test", "-e", "/checkpoints/rtm/offsets/0"]).returncode == 0:
+            break
+        time.sleep(1)
+    out = os.path.join(d, "alerts-spark.jsonl")
+    stop = os.path.join(d, ".p-stop")
+    cons = subprocess.Popen([PY, os.path.join(ROOT, "spark", "consume_alerts_spark.py"), "--out-file", out,
+                             "--state-file", os.path.join(d, ".spark_state.json"), "--idle-timeout", "100000",
+                             "--stop-file", stop], stdout=open(os.path.join(d, "consumer.log"), "w"),
+                            stderr=subprocess.STDOUT)
+    rs = time.time() + 5
+    open(os.path.join(d, "replay_start_epoch"), "w").write(str(rs))
+    prod = subprocess.Popen([PY, os.path.join(ROOT, "streaming", "producer.py"), "--replay-factor", str(RF),
+                             "--replay-start-epoch", str(rs), "--quiet"],
+                            stdout=open(os.path.join(d, "producer.log"), "w"), stderr=subprocess.STDOUT)
+    kill_wall = rs + KILL_EVENT_OFFSET / RF
+    wait_until(kill_wall)
+    kill_wall = time.time()
+    k = run(["docker", "kill", "smx-spark"])
+    kill_txt = "docker kill smx-spark: " + k.stdout.strip() + k.stderr.strip()
+    log(f"{fid} {kill_txt}")
+    trace = []
+    t_end = time.time() + HOLD_S
+    while time.time() < t_end:
+        trace.append([round(time.time() - kill_wall, 2),
+                      run(["docker", "inspect", "-f", "{{.State.Status}} {{.RestartCount}}", "smx-spark"]).stdout.strip()])
+        time.sleep(1)
+    rec_start = time.time()
+    r = run(["bash", os.path.join(FAULTS, "recover_p1.sh")])
+    rec_done = time.time()
+    cap()
+    n_at = len(rows(out))
+    log(f"{fid} recovered rc={r.returncode}: {r.stdout.strip()} {r.stderr.strip()[-300:]}")
+    prod.wait()
+
+    def topic_end():
+        o = run(["docker", "exec", "smx-kafka", "/opt/kafka/bin/kafka-get-offsets.sh", "--bootstrap-server",
+                 "localhost:9092", "--topic", "smx-alerts-spark"]).stdout
+        return sum(int(x.rsplit(":", 1)[1]) for x in o.split() if ":" in x)
+    prev, stable = -1, 0
+    while stable < 3:
+        time.sleep(15)
+        cur = topic_end()
+        stable = stable + 1 if cur == prev else 0
+        prev = cur
+    open(stop, "w").close()
+    cons.wait()
+    raw_path = os.path.join(d, "alerts-spark-raw.jsonl")
+    with open(raw_path, "w") as f:
+        subprocess.run(["docker", "exec", "smx-kafka", "/opt/kafka/bin/kafka-console-consumer.sh", "--bootstrap-server",
+                        "localhost:9092", "--topic", "smx-alerts-spark", "--from-beginning", "--timeout-ms", "8000",
+                        "--group", f"smx-rawdump-{os.getpid()}"], stdout=f, stderr=subprocess.DEVNULL)
+    cls = score_v4.classify_raw(score_v4.load_raw(raw_path))
+    logs = run(["docker", "logs", "smx-spark"])
+    slog = logs.stdout + logs.stderr
+    restore = [ln[:300] for ln in slog.splitlines()
+               if re.search(r"STREAMING_REAL_TIME_MODE|Resuming at batch|restor|Recovered|Committed offsets", ln, re.I)][:40]
+    run(["docker", "compose", "down", "-v"], cwd=pd)   # P first: it joins S's network as external
+    run(["docker", "compose", "down", "-v"], cwd=sd)
+    return score("P", out, kill_wall, rec_start, rec_done, n_at, {
+        "n_recovery_steps": count_steps(os.path.join(FAULTS, "recover_p1.sh")), "step_count_method": "markers",
+        "recover_rc": r.returncode, "recover_stdout": r.stdout.strip(), "recover_stderr": r.stderr.strip()[-500:],
+        "kill": kill_txt, "status_trace_during_hold": trace[::5], "replay_factor": RF,
+        "raw_sink_records": prev, "p_raw_topic": cls,
+        "raw_engine_duplicates": cls["n_raw_duplicates"], "update_reemissions": cls["n_update_reemissions"],
+        "restart_count_and_policy": "see status_trace (docker kill does not trigger a restart policy; none is set)",
+        "engine_log_restore_lines": restore})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--only", required=True, help="comma list: S1,S2,B1,B2,B3,F1,F2,BC1,B2x,B3x")
+    ap.add_argument("--only", required=True, help="comma list: P1,S1,S2,B1,B2,B3,F1,F2,BC1,B2x,B3x")
     ap.add_argument("--tag", default="scored")
     ap.add_argument("--results-dir", default="v2", help="results/<dir>/faults-<tag>/ (v3 for the R arm)")
     args = ap.parse_args()
@@ -537,7 +633,7 @@ def main():
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
         log(f"=== {fid} start ===")
-        fn = {"S": fault_s, "B": fault_b, "F": fault_f, "R": fault_r}.get(fid[0]) if not fid.startswith("BC") else fault_bc
+        fn = {"S": fault_s, "B": fault_b, "F": fault_f, "R": fault_r, "P": fault_p}.get(fid[0]) if not fid.startswith("BC") else fault_bc
         res = fn(fid, d)
         res["fault"] = fid
         res["date"] = time.strftime("%Y-%m-%d")

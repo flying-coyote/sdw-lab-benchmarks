@@ -17,6 +17,9 @@ Units:
   engine_plus_sink   engine_only + the sink adapter that moves alerts to a file
                      (S: streaming/consume_alerts.py, F: feldera/drain_alerts.py, R: risingwave/drain_alerts.py;
                      B and BC write their own file, so they have none)
+  v4 (2026-12-06, PRE-REG-stream-complexity-spark-rtm-2026-11-25): arm P = Kafka + Spark 4.3.0 RTM; its drain is
+                     spark/consume_alerts_spark.py. Optional --cpu-set N-M adds a CPU reading over those host
+                     CPUs (/proc/stat delta between samples) to each sample as "cpu_set"; absent without the flag.
 """
 
 import argparse
@@ -37,6 +40,9 @@ ARMS = {
     # v3 (2026-11-07): RisingWave standalone, one container; its subscription-cursor drain is the sink
     "R": {"containers": ["smx-risingwave"], "engine_host": [],
           "sink_host": ["risingwave/drain_alerts.py"]},
+    # v4 (2026-12-06): Kafka + Spark RTM in local mode, one Spark container; Kafka counted as P's own
+    "P": {"containers": ["smx-kafka", "smx-spark"], "engine_host": [],
+          "sink_host": ["spark/consume_alerts_spark.py"]},
 }
 
 
@@ -47,10 +53,37 @@ def sh(cmd):
         return ""
 
 
-def sample(arms, b_in):
+def cpu_ticks(cpus):
+    """(busy, total) jiffies summed over the given CPU ids, from /proc/stat."""
+    busy = total = 0
+    for line in open("/proc/stat"):
+        f = line.split()
+        if f and f[0].startswith("cpu") and f[0][3:].isdigit() and int(f[0][3:]) in cpus:
+            v = [int(x) for x in f[1:9]]
+            idle = v[3] + v[4]
+            busy += sum(v) - idle
+            total += sum(v)
+    return busy, total
+
+
+def parse_cpus(spec):
+    ids = set()
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        ids.update(range(int(a), int(b or a) + 1))
+    return ids
+
+
+def sample(arms, b_in, cpus=None, prev=None):
     running = set(sh(["docker", "ps", "--format", "{{.Names}}"]).split())
     ps = sh(["ps", "-eo", "pid,args"]).splitlines()[1:]
     out = {"wall": time.time()}
+    if cpus:
+        now = cpu_ticks(cpus)
+        if now[1] > prev[1]:
+            out["cpu_set"] = {"cpus": sorted(cpus),
+                              "busy_pct": round(100.0 * (now[0] - prev[0]) / (now[1] - prev[1]), 2)}
+        prev[:] = now
     for arm in arms:
         spec = ARMS[arm]
         conts = [c for c in spec["containers"] if c in running]
@@ -83,6 +116,10 @@ def sample(arms, b_in):
 def summarise(path, arms):
     rows = [json.loads(line) for line in open(path) if line.strip()]
     res = {"n_samples": len(rows)}
+    cpu = [r["cpu_set"]["busy_pct"] for r in rows if "cpu_set" in r]
+    if cpu:
+        res["cpu_set_busy_pct"] = {"cpus": next(r["cpu_set"]["cpus"] for r in rows if "cpu_set" in r),
+                                    "median": statistics.median(cpu), "max": max(cpu), "n": len(cpu)}
     for arm in arms:
         a = {}
         for k in ("n_containers", "n_in_container_processes", "engine_only", "engine_plus_sink"):
@@ -106,12 +143,15 @@ def main():
     ap.add_argument("--b-in", required=True, help="B arm's --in-dir, to tell it apart from BC")
     ap.add_argument("--interval", type=float, default=10.0)
     ap.add_argument("--summarise-only", action="store_true")
+    ap.add_argument("--cpu-set", default=None, help="v4: host CPU ids to read busy%% over, e.g. 0-6")
     args = ap.parse_args()
     arms = args.arms.split(",")
     if not args.summarise_only:
+        cpus = parse_cpus(args.cpu_set) if args.cpu_set else None
+        prev = list(cpu_ticks(cpus)) if cpus else None
         with open(args.out, "a") as f:
             while not os.path.exists(args.stop_file):
-                f.write(json.dumps(sample(arms, args.b_in)) + "\n")
+                f.write(json.dumps(sample(arms, args.b_in, cpus, prev)) + "\n")
                 f.flush()
                 time.sleep(args.interval)
     summ = summarise(args.out, arms)
@@ -119,6 +159,8 @@ def main():
         json.dump(summ, f, indent=2)
     print(json.dumps({a: {k: v for k, v in summ[a].items() if k != "in_container_comms_seen"}
                       for a in arms}))
+    if "cpu_set_busy_pct" in summ:
+        print(json.dumps({"cpu_set_busy_pct": summ["cpu_set_busy_pct"]}))
 
 
 if __name__ == "__main__":
