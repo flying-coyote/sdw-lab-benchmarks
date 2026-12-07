@@ -30,11 +30,11 @@ Start offsets (`chronyc`, reported, not gated): 20×-1 0.923 s slow, 20×-2 0.95
 
 All three 20× trials pass the gate and none is void under this pre-registration's clock rule. Two of the three (20×-2 and 20×-3) carry a wall-versus-monotonic step between 10 and 13 ms, which would void them under the 10 ms common-engine threshold but sits well inside this run's 50 ms rule; `clock_watch.py` (100 ms threshold) logged nothing in any of them (1,085 to 1,086 checks). The highest cpuset 0-6 busy median was 20.82 %, far below stop rule 6's 90 %.
 
-P1 scored 1 operator step, a 0.26 s recovery script, 31.49 s from kill to infrastructure restored and 41.44 s from kill to the first new correct alert; the output file grew from 13 rows to 30.
+P1 scored 1 operator step, a 0.26 s recovery script, 31.49 s from kill to infrastructure restored and 41.44 s from kill to the first new correct alert; the output file grew from 13 rows to 30. P1's raw topic carried 86 records for the 30 keys, 52 of them update re-emissions and 4 exact duplicates written around the restart, so the raw topic is at-least-once across a kill; the deduplicated output had no duplicate keys. In the three 20× trials P's raw topic carried 82 records (52 re-emissions, 0 duplicates).
 
 ## Disclosures
 
 - **P1 clock window.** The driver logged P1 as untestable because its check ran before a probe sample existed after the trial end (the `sleep 5` sat before the end timestamp; fixed in the driver before the 20× phase). The check was re-run offline against the same probe file with the end set to the last probe sample, 1.7 s before the recorded end; the P1 runner's done line (03:48:01Z) falls before that sample, so the measured window is covered. P1 does not run `clock_watch.py`.
 - **Outside-cpuset void (stop rule 5).** The wrapper re-applies `docker update --cpuset-cpus 0-6` every 5 s but logs nothing when it finds a container outside the set, so this run can neither show nor rule out a void under rule 5. A log line for that case is owed before the 1× night, with a re-hash.
 - **The 06:00 to 07:30Z window.** The wrapper refuses to start inside it, but no cron job on the box runs in that window (checked 2026-12-07). The window is left frozen as written; an amendment would be needed to drop it.
-- **Still to run.** The three 1× trials (about 2 h 10 min each) need a night where the first starts by about 03:50Z or after 07:30Z.
+- **Still to run.** The three 1× trials (about 2 h 10 min each) need a night where the first starts by about 22:30Z, so that all three finish before the 06:00Z refusal window (a 03:50Z start fits only one trial before it).
