@@ -41,7 +41,7 @@ edited after this freeze, its new hash goes in a dated amendment line below, wit
   rules, their two reported states are one test, not two, and the write-up says so. Whether to switch to
   exact-ID matching is left for the owner to rule on; it is not applied.
 
-- 2026-12-08, amendment file added, not owner-reviewed beyond the "Yes do it" approval of the amendment and the pilot only. `R3-AMENDMENT-2026-12-08-agy.md` moves R3's hosted arms from the Anthropic API to `gemini-4-hydrogen-high` via `agy` 1.5.25, with the confounds stated in the file. `R3.md` is unchanged and its frozen hash above still matches. sha256 of the amendment at this date: `617eb320972252941eec1bbb7d33101f65c9c91518e9e2ddd5504c973f3c9986`. The pilot (harness in `r3_harness/`, output in `r3_pilot/`) is excluded from results. The owner approved the full run on 2026-12-08, subject to the four conditions at the end of `r3_pilot/PILOT-REPORT.md`.
+- 2026-12-08, amendment file added, not owner-reviewed beyond the "Yes do it" approval of the amendment and the pilot only. `R3-AMENDMENT-2026-12-08-agy.md` moves R3's hosted arms from the Anthropic API to `gemini-4-hydrogen-high` via `agy` 1.5.25, with the confounds stated in the file. `R3.md` is unchanged and its frozen hash above still matches. sha256 of the amendment at this date: `617eb320972252941eec1bbb7d33101f65c9c91518e9e2ddd5504c973f3c9986`. The pilot (harness in `r3_harness/`, output in `r3_pilot/`) is excluded from results. The owner said yes to the full run on 2026-12-08 before the pilot result was in; the run has not started, and the four conditions at the end of `r3_pilot/PILOT-REPORT.md` go back to him first.
 
 ## What it measures, result and what would make it fail
 
