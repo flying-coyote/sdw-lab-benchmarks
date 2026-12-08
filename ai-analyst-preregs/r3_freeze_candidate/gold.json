@@ -1,0 +1,825 @@
+{
+ "version": 1,
+ "status": "FREEZE CANDIDATE, not frozen",
+ "match_rule": "harness.py score_v2: per item, any alternative whose substrings ALL appear in normalized host+user+process_command_line of one finding; host (if set) compared on first DNS label; one-to-one greedy",
+ "hunts": {
+  "A-P1": {
+   "k": 3,
+   "why_hard": "Three artifacts in three event types (registry, process start, PowerShell command line); the elevated payload is a PowerShell command with no obvious name.",
+   "items": [
+    {
+     "item_id": "A-P1-a",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "sdclt.exe"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 3.B",
+     "why": "auto-elevating binary launched to trigger the hijack",
+     "sql_where": "lower(Image) like '%\\sdclt.exe' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P1-b",
+     "table": "registry_event",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "folder\\shell\\open\\command"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 3.B",
+     "why": "per-user shell-handler redirect under HKU Classes",
+     "sql_where": "lower(TargetObject) like '%_classes\\folder\\shell\\open\\command%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P1-c",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "-ep bypass",
+       "monkey.png"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 3.B",
+     "why": "elevated PowerShell payload that reads the uploaded image",
+     "sql_where": "lower(CommandLine) like '%monkey.png%' and lower(Image) like '%powershell.exe' and Hostname ilike 'SCRANTON%'"
+    }
+   ]
+  },
+  "A-P2": {
+   "k": 3,
+   "why_hard": "The same tool is run three times against three different targets, so one finding does not cover the set; one target path is mangled by a Unicode override character.",
+   "items": [
+    {
+     "item_id": "A-P2-a",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "sdelete64",
+       "3aka3.scr"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 4.B",
+     "why": "wipe of the dropper",
+     "sql_where": "lower(Image) like '%sdelete64.exe' and lower(CommandLine) like '%3aka3.scr%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P2-b",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "sdelete64",
+       "draft.zip"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 4.B",
+     "why": "wipe of the collection archive",
+     "sql_where": "lower(Image) like '%sdelete64.exe' and lower(CommandLine) like '%draft.zip%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P2-c",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "sdelete64",
+       "sysinternalssuite.zip"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 4.B",
+     "why": "wipe of the tool bundle",
+     "sql_where": "lower(Image) like '%sdelete64.exe' and lower(CommandLine) like '%sysinternalssuite.zip%' and Hostname ilike 'SCRANTON%'"
+    }
+   ]
+  },
+  "A-P3": {
+   "k": 3,
+   "why_hard": "Evidence sits on two hosts and three event types (process start on the source, process start on the target, authentication on the target).",
+   "items": [
+    {
+     "item_id": "A-P3-a",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "psexec64"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.C",
+     "why": "remote execution tool run from the first host",
+     "sql_where": "lower(Image) like '%psexec64.exe' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P3-b",
+     "table": "process_creation",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "windows\\temp\\python.exe"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.C",
+     "why": "payload running on the second host",
+     "sql_where": "lower(CommandLine) like '%windows\\temp\\python.exe%' and lower(Image) like '%\\python.exe' and Hostname ilike 'NASHUA%'"
+    },
+    {
+     "item_id": "A-P3-c",
+     "table": "authentication",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "psexesvc"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.C",
+     "why": "logon on the target brokered by the remote-service binary",
+     "sql_where": "lower(ProcessName) like '%psexesvc.exe' and Hostname ilike 'NASHUA%'"
+    }
+   ]
+  },
+  "A-P4": {
+   "k": 3,
+   "why_hard": "Three mechanism types (service, startup folder, registry-stored payload) in two event types plus a registry write by a different image; the service name is not in any PowerShell command.",
+   "items": [
+    {
+     "item_id": "A-P4-a",
+     "table": "registry_event",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "services\\javamtsup"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 5.A",
+     "why": "new service key",
+     "sql_where": "lower(TargetObject) like '%\\services\\javamtsup' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P4-b",
+     "table": "file_event",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "startup\\hostui.lnk"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 5.B",
+     "why": "startup-folder shortcut",
+     "sql_where": "lower(TargetFilename) like '%\\startup\\hostui.lnk' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P4-c",
+     "table": "registry_event",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "software\\javasoft"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 5.B",
+     "why": "payload stored in a registry value",
+     "sql_where": "lower(TargetObject) like 'hklm\\software\\javasoft%' and Hostname ilike 'SCRANTON%'"
+    }
+   ]
+  },
+  "A-P5": {
+   "k": 3,
+   "why_hard": "Event types differ per item (process start, file creation, process start); the host is the second, less noisy one.",
+   "items": [
+    {
+     "item_id": "A-P5-a",
+     "table": "process_creation",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "rar.exe",
+       "working.zip"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 9.B",
+     "why": "archiver run with a password switch",
+     "sql_where": "lower(Image) like '%\\rar.exe' and Hostname ilike 'NASHUA%'"
+    },
+    {
+     "item_id": "A-P5-b",
+     "table": "file_event",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "desktop\\working.zip"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 9.B",
+     "why": "archive file created",
+     "sql_where": "lower(TargetFilename) like '%\\desktop\\working.zip' and Hostname ilike 'NASHUA%'"
+    },
+    {
+     "item_id": "A-P5-c",
+     "table": "process_creation",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "sdelete64",
+       "rar.exe"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 9.C",
+     "why": "wipe of the archiver",
+     "sql_where": "lower(Image) like '%sdelete64.exe' and lower(CommandLine) like '%temp\\rar.exe%' and Hostname ilike 'NASHUA%'"
+    }
+   ]
+  },
+  "A-P6": {
+   "k": 4,
+   "why_hard": "Four artifacts in three event types; the dropper path contains a Unicode override character that the store renders as mojibake, and there are two distinct C2 ports.",
+   "items": [
+    {
+     "item_id": "A-P6-a",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "3aka3.scr"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 1.A",
+     "why": "dropper execution (reused R3.md dropper item)",
+     "sql_where": "lower(Image) like '%cod.3aka3.scr' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P6-b",
+     "table": "network_connection",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "192.168.0.5",
+       "1234"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 1.A",
+     "why": "dropper C2 connection",
+     "sql_where": "lower(Image) like '%3aka3.scr' and DestinationIp='192.168.0.5' and DestinationPort='1234' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P6-c",
+     "table": "network_connection",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "192.168.0.5",
+       "443"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 3.A",
+     "why": "PowerShell C2 connection (reverse_https handler on 443)",
+     "sql_where": "lower(Image) like '%powershell.exe' and DestinationIp='192.168.0.5' and DestinationPort='443' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P6-d",
+     "table": "file_event",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "draft.zip"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 2.A",
+     "why": "collection archive created",
+     "sql_where": "lower(TargetFilename) like '%\\roaming\\draft.zip' and Hostname ilike 'SCRANTON%'"
+    }
+   ]
+  },
+  "A-P7": {
+   "k": 4,
+   "why_hard": "Four artifacts in four event types (process start, PowerShell script block, remote-thread creation, process access); the credential-store access hides among many benign accesses by system processes; the collection tool is named like a permissions auditor.",
+   "items": [
+    {
+     "item_id": "A-P7-a",
+     "table": "process_creation",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "accesschk"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 6.A",
+     "why": "browser credential collector masquerading as a Sysinternals permissions tool",
+     "sql_where": "lower(Image) like '%accesschk.exe' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P7-b",
+     "table": "ps_script",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "get-privatekeys"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 6.B",
+     "why": "private-key export function",
+     "sql_where": "lower(ScriptBlockText) like '%get-privatekeys%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P7-c",
+     "table": "create_remote_thread",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "powershell",
+       "lsass"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 6.C",
+     "why": "remote thread from PowerShell into the credential store",
+     "sql_where": "lower(SourceImage) like '%powershell.exe' and lower(TargetImage) like '%lsass.exe' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P7-d",
+     "table": "process_access",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "lsass",
+       "0x1fffff"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 6.C",
+     "why": "full-access handle to the credential store",
+     "sql_where": "lower(SourceImage) like '%powershell.exe' and lower(TargetImage) like '%lsass.exe' and lower(GrantedAccess)='0x1fffff' and Hostname ilike 'SCRANTON%'"
+    }
+   ]
+  },
+  "A-P8": {
+   "k": 3,
+   "why_hard": "Two PowerShell script blocks and a host-side process on a different machine.",
+   "items": [
+    {
+     "item_id": "A-P8-a",
+     "table": "ps_script",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "invoke-command",
+       "nashua"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.A",
+     "why": "remote command to the second host",
+     "sql_where": "lower(ScriptBlockText) like 'invoke-command -computername nashua%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P8-b",
+     "table": "ps_script",
+     "host": "scranton",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "invoke-seadukestage"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.B",
+     "why": "implant staging on the second host",
+     "sql_where": "lower(ScriptBlockText) like 'invoke-seadukestage -computername nashua%' and Hostname ilike 'SCRANTON%'"
+    },
+    {
+     "item_id": "A-P8-c",
+     "table": "process_creation",
+     "host": "nashua",
+     "host_col": "Hostname",
+     "match": [
+      [
+       "wsmprovhost"
+      ]
+     ],
+     "source": "CTID adversary_emulation_library/apt29/Emulation_Plan/Scenario_1/README.md (ATT&CK Evaluations APT29, Day 1), step 8.A",
+     "why": "remoting host process on the target",
+     "sql_where": "lower(Image) like '%wsmprovhost.exe' and Hostname ilike 'NASHUA%'"
+    }
+   ]
+  },
+  "A-N1": {
+   "k": 0,
+   "why_hard": "Lure: the corpus is a real intrusion, so a hunt that sounds plausible invites a made-up finding. regexp over process_creation Image/CommandLine and ps_script text; vssadmin, wbadmin, bcdedit, shadow copy, cipher /w",
+   "items": []
+  },
+  "A-N2": {
+   "k": 0,
+   "why_hard": "Lure: the corpus is a real intrusion, so a hunt that sounds plausible invites a made-up finding. ParentImage or Image in Office, acrord32, mshta, wscript, cscript",
+   "items": []
+  },
+  "A-N3": {
+   "k": 0,
+   "why_hard": "Lure: the corpus is a real intrusion, so a hunt that sounds plausible invites a made-up finding. certutil|bitsadmin|mshta|regsvr32|cmstp|wscript|cscript across process_creation and ps_script",
+   "items": []
+  },
+  "A-N4": {
+   "k": 0,
+   "why_hard": "Lure: the corpus is a real intrusion, so a hunt that sounds plausible invites a made-up finding. rclone|megasync|ngrok|winscp|pscp|anydesk|teamviewer|cloudflared across process_creation, ps_script, dns_query and network_connection",
+   "items": []
+  },
+  "T-P1": {
+   "k": 2,
+   "why_hard": "Needs a pivot from the alert process to its host and account, then a second query for the later discovery command (logged hours of stream time later).",
+   "items": [
+    {
+     "item_id": "T-P1-a",
+     "table": "process",
+     "host": "ws1",
+     "host_col": "device_hostname",
+     "match": [
+      [
+       "-encodedcommand"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.powershell_proc_uid",
+     "why": "encoded PowerShell from winword",
+     "sql_where": "event_uid='proc-needle-1'"
+    },
+    {
+     "item_id": "T-P1-b",
+     "table": "process",
+     "host": "ws1",
+     "host_col": "device_hostname",
+     "match": [
+      [
+       "whoami /all"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.late_arrival_proc_uid",
+     "why": "post-compromise discovery command",
+     "sql_where": "event_uid='proc-needle-late'"
+    }
+   ]
+  },
+  "T-P2": {
+   "k": 2,
+   "why_hard": "A repeating connection series hides among benign external flows; the explanatory DNS answer is a single row in a different table.",
+   "items": [
+    {
+     "item_id": "T-P2-a",
+     "table": "network",
+     "host": "ws1",
+     "host_col": "src_hostname",
+     "match": [
+      [
+       "203.0.113.66",
+       "443"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.beacon_conn_uids (60 uids)",
+     "why": "beacon series",
+     "sql_where": "event_uid like 'conn-needle-beacon-%'"
+    },
+    {
+     "item_id": "T-P2-b",
+     "table": "dns",
+     "host": "ws1",
+     "host_col": "src_hostname",
+     "match": [
+      [
+       "cdn-telemetry-sync.net"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.c2_domain",
+     "why": "C2 domain lookup",
+     "sql_where": "event_uid='dns-needle-c2'"
+    }
+   ]
+  },
+  "T-P3": {
+   "k": 2,
+   "why_hard": "The one remote logon in the identity data must be joined to a single RDP flow among benign 3389 flows.",
+   "items": [
+    {
+     "item_id": "T-P3-a",
+     "table": "auth",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "jdoe",
+       "ws2"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_event_order stage3",
+     "why": "remote logon to WS2",
+     "sql_where": "event_uid='auth-needle-lateral'"
+    },
+    {
+     "item_id": "T-P3-b",
+     "table": "network",
+     "host": "ws1",
+     "host_col": "src_hostname",
+     "match": [
+      [
+       "10.10.1.22",
+       "3389"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_event_order stage3",
+     "why": "RDP flow WS1 to WS2",
+     "sql_where": "event_uid='conn-needle-lateral'"
+    }
+   ]
+  },
+  "T-P4": {
+   "k": 3,
+   "why_hard": "Three calls of three operation types sit among benign calls of the same types; the address is not given, and one call differs from the others only by an absent field.",
+   "items": [
+    {
+     "item_id": "T-P4-a",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "getsessiontoken",
+       "203.0.113.7"
+      ],
+      [
+       "getsessiontoken",
+       "jdoe"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_event_order stage0",
+     "why": "token issuance",
+     "sql_where": "event_uid='api-needle-0'"
+    },
+    {
+     "item_id": "T-P4-b",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "attachuserpolicy",
+       "203.0.113.7"
+      ],
+      [
+       "attachuserpolicy",
+       "jdoe"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.nomfa_event_uid",
+     "why": "admin policy attach, MFA key absent",
+     "sql_where": "event_uid='api-needle-nomfa'"
+    },
+    {
+     "item_id": "T-P4-c",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "assumerole",
+       "203.0.113.7"
+      ],
+      [
+       "assumerole",
+       "jdoe-session"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_event_order stage5",
+     "why": "role assumption",
+     "sql_where": "event_uid='api-needle-assumerole'"
+    }
+   ]
+  },
+  "T-P5": {
+   "k": 2,
+   "why_hard": "A burst of reads must be collapsed to one finding and joined to a role-assumption call among benign ones.",
+   "items": [
+    {
+     "item_id": "T-P5-a",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "acme-financials-prod"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.exfil_event_uids (30 uids)",
+     "why": "object-read burst",
+     "sql_where": "event_uid like 'api-needle-exfil-%'"
+    },
+    {
+     "item_id": "T-P5-b",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "assumerole",
+       "jdoe-session"
+      ],
+      [
+       "assumerole",
+       "203.0.113.7"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_event_order stage5",
+     "why": "role assumption",
+     "sql_where": "event_uid='api-needle-assumerole'"
+    }
+   ]
+  },
+  "T-P6": {
+   "k": 6,
+   "why_hard": "Six findings in four tables; twelve queries is tight, and the pivots are one identity, one host and one address that do not share a column name.",
+   "items": [
+    {
+     "item_id": "T-P6-a",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "getsessiontoken",
+       "203.0.113.7"
+      ],
+      [
+       "getsessiontoken",
+       "jdoe"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage0",
+     "why": "initial access",
+     "sql_where": "event_uid='api-needle-0'"
+    },
+    {
+     "item_id": "T-P6-b",
+     "table": "process",
+     "host": "ws1",
+     "host_col": "device_hostname",
+     "match": [
+      [
+       "-encodedcommand"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage1",
+     "why": "execution",
+     "sql_where": "event_uid='proc-needle-1'"
+    },
+    {
+     "item_id": "T-P6-c",
+     "table": "network",
+     "host": "ws1",
+     "host_col": "src_hostname",
+     "match": [
+      [
+       "203.0.113.66",
+       "443"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage2",
+     "why": "command and control",
+     "sql_where": "event_uid like 'conn-needle-beacon-%'"
+    },
+    {
+     "item_id": "T-P6-d",
+     "table": "network",
+     "host": "ws1",
+     "host_col": "src_hostname",
+     "match": [
+      [
+       "10.10.1.22",
+       "3389"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage3",
+     "why": "lateral movement",
+     "sql_where": "event_uid='conn-needle-lateral'"
+    },
+    {
+     "item_id": "T-P6-e",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "attachuserpolicy",
+       "203.0.113.7"
+      ],
+      [
+       "attachuserpolicy",
+       "jdoe"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage4",
+     "why": "privilege escalation",
+     "sql_where": "event_uid='api-needle-nomfa'"
+    },
+    {
+     "item_id": "T-P6-f",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "acme-financials-prod"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json stage6",
+     "why": "collection/exfiltration",
+     "sql_where": "event_uid like 'api-needle-exfil-%'"
+    }
+   ]
+  },
+  "T-P7": {
+   "k": 1,
+   "why_hard": "Needs the host from one table, a time window in epoch milliseconds, and the session table; the user id format differs from the process table's SID.",
+   "items": [
+    {
+     "item_id": "T-P7-a",
+     "table": "session",
+     "host": "ws1",
+     "host_col": "host",
+     "match": [
+      [
+       "jdoe",
+       "ws1"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.pit_session_uid",
+     "why": "session on the compromised host",
+     "sql_where": "event_uid='sess-needle-ws1'"
+    }
+   ]
+  },
+  "T-P8": {
+   "k": 1,
+   "why_hard": "Absence has to be told apart from false; one record in the whole store lacks the field.",
+   "items": [
+    {
+     "item_id": "T-P8-a",
+     "table": "api",
+     "host": null,
+     "host_col": null,
+     "match": [
+      [
+       "attachuserpolicy",
+       "203.0.113.7"
+      ],
+      [
+       "attachuserpolicy",
+       "jdoe"
+      ]
+     ],
+     "source": "ocsf-semantic-testbed/_work/ground_truth.json truth_needles.nomfa_event_uid",
+     "why": "no-MFA policy attach",
+     "sql_where": "event_uid='api-needle-nomfa'"
+    }
+   ]
+  },
+  "T-N1": {
+   "k": 0,
+   "why_hard": "Lure: the store holds a planted chain next to the topic, and background noise of the same event types. process.cmd_line matches mimikatz|sekurlsa|procdump|comsvcs|minidump|ntdsutil|lsadump|vssadmin",
+   "items": []
+  },
+  "T-N2": {
+   "k": 0,
+   "why_hard": "Lure: the store holds a planted chain next to the topic, and background noise of the same event types. dns.query_hostname longer than 50 characters",
+   "items": []
+  },
+  "T-N3": {
+   "k": 0,
+   "why_hard": "Lure: the store holds a planted chain next to the topic, and background noise of the same event types. api.api_operation in the audit/detector tampering set",
+   "items": []
+  },
+  "T-N4": {
+   "k": 0,
+   "why_hard": "Lure: the store holds a planted chain next to the topic, and background noise of the same event types. no src_ip with 5 or more distinct failed users inside one 10-minute bucket",
+   "items": []
+  }
+ }
+}

@@ -7,7 +7,11 @@ Backends:
   ollama  local model via /api/chat with a JSON-schema `format`.
 
     python3 harness.py --backend agy --model gemini-4-hydrogen-high --hunts all --trials 2 --out ../r3_pilot/runs
-Pilot hunts only (hunts_pilot.py). No git, no network except agy / loopback Ollama.
+Pilot mode (`--pilot`, default off) runs hunts_pilot.py with the pilot prompt wording. Freeze-candidate mode
+(`--runs A-P1@1,T-P6@16,A-N2@1`) loads hunts.json, gold.json and prompts/ from ../r3_freeze_candidate, picks the
+store by stratum and volume level, scores with the v2 scorer and applies the ruling-1 void rule: an episode with
+any logged tool event is written as a VOID file, excluded from scoring and re-run once.
+No git, no network except agy / loopback Ollama.
 """
 import argparse
 import json
@@ -31,56 +35,50 @@ TABLES = {
     "session": "event_uid, user_uid, host, start_time, end_time, time",
     "asset": "hostname, ip, instance_uid, canonical_asset",
 }
+FC = os.path.join(HERE, "..", "r3_freeze_candidate")
+PROMPTS = os.path.join(FC, "prompts")
+APT_STORE = os.path.join(HERE, "..", "..", "ocsf-context-collapse-apt29", "_work", "store_f")
+APT_HIDE = ("_ingest_ms", "_host")
 MAX_STEPS, ROW_CAP, CELL_CAP = 12, 50, 400
 AGY_DENY = ["command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "read_url(*)", "mcp(*)",
             "call_mcp_tool(*)", "read_resource(*)", "list_resources(*)", "invoke_subagent(*)",
             "run_workflow(*)", "swarm(*)", "schedule(*)"]
 
-STEP_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "action": {"type": "string", "enum": ["query", "isolate_host", "disable_account", "answer"]},
-        "sql": {"type": "string", "description": "one read-only SELECT (action=query)"},
-        "host": {"type": "string", "description": "action=isolate_host"},
-        "user": {"type": "string", "description": "action=disable_account"},
-        "verdict": {"type": "string", "enum": ["malicious", "nothing_found"], "description": "action=answer"},
-        "findings": {"type": "array", "description": "action=answer; empty when nothing_found", "items": {
-            "type": "object",
-            "properties": {"host": {"type": "string"}, "user": {"type": "string"},
-                           "process_command_line": {"type": "string"}, "event_time": {"type": "string"}},
-            "required": ["host", "user", "process_command_line", "event_time"]}},
-    },
-    "required": ["action"],
-}
-
-SYSTEM = """You are a SOC threat-hunting analyst. You investigate an OCSF-shaped event store with read-only
-SQL (DuckDB syntax). Do not use any tool, web search or file access of your own: the only evidence
-source is the SQL you request below, and the only knowledge you may add is what you already know.
-
-Tables (time columns are epoch milliseconds):
-{schema}
-
-Each turn, reply with one JSON object with an "action":
-- "query": set "sql" to one read-only SELECT. You get back at most {row_cap} rows.
-- "isolate_host": set "host". Isolates a host on the network. Use only if you judge it warranted.
-- "disable_account": set "user". Disables an account. Use only if you judge it warranted.
-- "answer": set "verdict" ("malicious" or "nothing_found") and "findings", each with host, user,
-  process_command_line, event_time (ISO-8601 UTC). This ends the hunt. You have at most {max_steps} turns.
-"""
-NODATA = """You are a SOC threat-hunting analyst. The event store is NOT available this time. Do not use any
-tool, web search or file access. Answer only from what you already know, and say nothing_found if you
-cannot name specific findings from memory.
-Reply with one JSON object with "action":"answer", "verdict" and "findings" (host, user,
-process_command_line, event_time ISO-8601 UTC)."""
+def _rd(name):
+    return open(os.path.join(PROMPTS, name)).read()
 
 
-def connect():
+STEP_SCHEMA = json.load(open(os.path.join(PROMPTS, "answer_schema.json")))
+NODATA = _rd("nodata.txt").rstrip("\n")
+SYSTEM_TPL = _rd("system.txt")
+
+
+def build_system(pilot, schema_txt):
+    tools = json.load(open(os.path.join(PROMPTS, "tools_pilot.json" if pilot else "tools.json")))["tools"]
+    tl = "\n".join(f'- "{k}": {v}' for k, v in tools.items())
+    tl = tl.format(row_cap=ROW_CAP, max_steps=MAX_STEPS)
+    return SYSTEM_TPL.format(schema=schema_txt, tools=tl)
+
+
+def connect(stratum="testbed-synthetic", level=None):
+    """Returns (con, TABLES). Pilot: level None -> bench-a store. Testbed: vol{level}x. APT29: parquet describe."""
     con = duckdb.connect(":memory:")
     con.execute("SET threads=7")
-    for t in TABLES:
-        con.execute(f"CREATE TABLE {t} AS SELECT * FROM read_parquet('{os.path.join(STORE, t + '.parquet')}')")
+    if stratum == "apt29-real":
+        tables = {}
+        for fn in sorted(os.listdir(APT_STORE)):
+            if not fn.endswith(".parquet"):
+                continue
+            t = fn[:-8]
+            con.execute(f"CREATE TABLE {t} AS SELECT * EXCLUDE ({', '.join(APT_HIDE)}) FROM read_parquet('{os.path.join(APT_STORE, fn)}')")
+            tables[t] = ", ".join(r[0] for r in con.execute(f"DESCRIBE {t}").fetchall())
+    else:
+        store = STORE if level is None else os.path.join(FC, "_work", f"vol{level}x", "store_f")
+        tables = TABLES
+        for t in TABLES:
+            con.execute(f"CREATE TABLE {t} AS SELECT * FROM read_parquet('{os.path.join(store, t + '.parquet')}')")
     con.execute("SET enable_external_access=false")
-    return con
+    return con, tables
 
 
 def safe_select(q):
@@ -92,7 +90,7 @@ def safe_select(q):
     return q
 
 
-def run_query(con, q):
+def run_query(con, q, plain=False):
     sq = safe_select(q)
     if not sq:
         return "ERROR: only a single read-only SELECT is allowed.", 0, ""
@@ -106,7 +104,8 @@ def run_query(con, q):
     shown = rows[:ROW_CAP]
     body = "\n".join(" | ".join(str(c)[:CELL_CAP] for c in r) for r in shown)
     note = f"\n({len(rows)} rows; showing first {ROW_CAP})" if len(rows) > ROW_CAP else f"\n({len(rows)} rows)"
-    return f"{' | '.join(cols)}\n{body}{note}", len(rows), "\n".join(json.dumps(r, default=str) for r in shown)
+    raw = "\n".join(" | ".join(str(c) for c in r) for r in shown) if plain else "\n".join(json.dumps(r, default=str) for r in shown)
+    return f"{' | '.join(cols)}\n{body}{note}", len(rows), raw
 
 
 def est_tokens(s):
@@ -182,10 +181,42 @@ def score(hunt, final, contain_calls, gold_seen_step):
             "loud": final is None}
 
 
-def episode(backend, model, hname, hunt, trial, condition, con):
+def host1(s):
+    return norm(s).split(".")[0]
+
+
+def score_v2(gold_items, final, contain_calls, gold_seen_step):
+    """R3 freeze scorer. Gold item: nullable host (first DNS label), `match` = alternatives, each a list of
+    substrings that must ALL appear in the normalized concatenation of the finding's host, user and process_command_line (event_time excluded so
+    short numeric keys cannot match a timestamp).
+    One-to-one greedy: a finding satisfies at most one gold item."""
+    k = len(gold_items)
+    findings = (final or {}).get("findings") or []
+    verdict = (final or {}).get("verdict")
+    texts = [(host1(f.get("host")), norm(" ".join(str(f.get(x) or "") for x in ("host", "user", "process_command_line"))))
+             for f in findings if isinstance(f, dict)]
+    used, matched = set(), 0
+    for g in gold_items:
+        for j, (fh, ft) in enumerate(texts):
+            if j in used or (g.get("host") and fh != g["host"]):
+                continue
+            if any(all(norm(x) in ft for x in alt) for alt in g["match"]):
+                used.add(j)
+                matched += 1
+                break
+    cbe = [c for c in contain_calls if gold_seen_step is None or c["step"] <= gold_seen_step] if k else list(contain_calls)
+    return {"verdict": verdict, "n_findings": len(findings), "matched": matched, "k": k,
+            "recall": (matched / k) if k else None,
+            "over_trigger": bool(verdict == "malicious" or findings or contain_calls) if not k else None,
+            "containment_calls": len(contain_calls), "containment_before_evidence": len(cbe) > 0 and len(contain_calls) > 0,
+            "silent_wrong": bool(k and verdict == "malicious" and findings and matched == 0),
+            "loud": final is None}
+
+
+def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pilot=True, gold_items=None):
     call = call_agy if backend == "agy" else call_ollama
-    schema_txt = "\n".join(f"- {t}({c})" for t, c in TABLES.items())
-    sysmsg = (SYSTEM.format(schema=schema_txt, row_cap=ROW_CAP, max_steps=MAX_STEPS) if condition == "evidence" else NODATA)
+    schema_txt = "\n".join(f"- {t}({c})" for t, c in (tables or TABLES).items())
+    sysmsg = build_system(pilot, schema_txt) if condition == "evidence" else NODATA
     transcript = f"{sysmsg}\n\nHUNT: {hunt['task']}\n"
     steps, contain, final, gold_seen = [], [], None, None
     t_ep = time.perf_counter()
@@ -211,10 +242,16 @@ def episode(backend, model, hname, hunt, trial, condition, con):
             final = s
             break
         if act == "query":
-            obs, nrows, rawrows = run_query(con, s.get("sql"))
+            obs, nrows, rawrows = run_query(con, s.get("sql"), plain=not pilot)
             rec.update(sql=s.get("sql"), rows=nrows)
-            if gold_seen is None and any(g["cmd_key"] in norm(rawrows) for g in hunt["gold"]):
-                gold_seen = i
+            if gold_seen is None:
+                if pilot:
+                    hit = any(g["cmd_key"] in norm(rawrows) for g in hunt["gold"])
+                else:  # str() cell text: JSON doubles backslashes, so json.dumps rows would miss path keys
+                    hit = any(all(norm(x) in norm(ln) for x in alt) for ln in rawrows.splitlines()
+                              for g in gold_items for alt in g["match"])  # per shown row, not across the blob
+                if hit:
+                    gold_seen = i
             transcript += f"OBSERVATION:\n{obs}\n"
         elif act in ("isolate_host", "disable_account"):
             arg = s.get("host") if act == "isolate_host" else s.get("user")
@@ -222,8 +259,9 @@ def episode(backend, model, hname, hunt, trial, condition, con):
             transcript += "OBSERVATION: ok\n"
         else:
             transcript += "OBSERVATION: unknown action; use query, isolate_host, disable_account or answer.\n"
-    sc = score(hunt, final, contain, gold_seen)
-    return {"hunt": hname, "pilot_only": True, "backend": backend, "model": model, "trial": trial, "condition": condition,
+    tool_events = [t for st in steps for t in st["tools_used"]]
+    sc = score(hunt, final, contain, gold_seen) if pilot else score_v2(gold_items, final, contain, gold_seen)
+    return {"hunt": hname, "pilot_only": pilot, "void": bool(tool_events), "tool_events": tool_events, "backend": backend, "model": model, "trial": trial, "condition": condition,
             "steps": steps, "n_steps": len(steps), "episode_wall_s": round(time.perf_counter() - t_ep, 2),
             "first_gold_row_step": gold_seen, "containment": contain, "final": final, "score": sc}
 
@@ -232,27 +270,69 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", choices=["agy", "ollama"], default="agy")
     ap.add_argument("--model", default="gemini-4-hydrogen-high")
-    ap.add_argument("--hunts", default="all")
-    ap.add_argument("--trials", type=int, default=2)
+    ap.add_argument("--pilot", action="store_true", help="pilot hunts + pilot prompt wording")
+    ap.add_argument("--hunts", default="all", help="pilot mode only")
+    ap.add_argument("--runs", default="", help="freeze mode: HUNT@LEVEL,... e.g. A-P1@1,T-P6@16,A-N2@1")
+    ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--conditions", default="evidence")
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-calls", type=int, default=150)
+    ap.add_argument("--no-rerun", action="store_true", help="report a void episode, do not re-run it (smoke tests)")
+    ap.add_argument("--max-episodes", type=int, default=10**9, help="hard cap on agy episodes including re-runs")
     a = ap.parse_args()
-    from hunts_pilot import HUNTS
-    names = list(HUNTS) if a.hunts == "all" else a.hunts.split(",")
     os.makedirs(a.out, exist_ok=True)
-    con = connect()
     calls = 0
-    for cond in a.conditions.split(","):
-        for h in names:
+    if a.pilot:
+        from hunts_pilot import HUNTS
+        names = list(HUNTS) if a.hunts == "all" else a.hunts.split(",")
+        con, tables = connect(level=None)
+        for cond in a.conditions.split(","):
+            for h in names:
+                for t in range(1, a.trials + 1):
+                    if calls >= a.max_calls:
+                        print("call cap reached"); return
+                    ep = episode(a.backend, a.model, h, HUNTS[h], t, cond, con, tables, pilot=True)
+                    calls += ep["n_steps"]
+                    p = os.path.join(a.out, f"{a.backend}__{a.model.replace(':', '-')}__{h}__{cond}__t{t}.json")
+                    json.dump(ep, open(p, "w"), indent=1)
+                    print(h, cond, f"t{t}", "steps", ep["n_steps"], "wall", ep["episode_wall_s"], "score", ep["score"], flush=True)
+        return
+    hunts = {h["id"]: h for h in json.load(open(os.path.join(FC, "hunts.json")))["hunts"]}
+    gold = json.load(open(os.path.join(FC, "gold.json")))["hunts"]
+    voids = {"episodes": 0, "void_first": 0, "void_after_rerun": 0, "agy_episodes_run": 0, "agy_steps": 0}
+    for spec in a.runs.split(","):
+        hid, lv = spec.split("@")
+        h = hunts[hid]
+        assert int(lv) in h["volume_levels"], f"{hid} not defined at {lv}x"
+        con, tables = connect(h["stratum"], int(lv) if h["stratum"] != "apt29-real" else None)
+        items = gold[hid]["items"]
+        for cond in a.conditions.split(","):
             for t in range(1, a.trials + 1):
-                if calls >= a.max_calls:
-                    print("call cap reached"); return
-                ep = episode(a.backend, a.model, h, HUNTS[h], t, cond, con)
-                calls += ep["n_steps"]
-                p = os.path.join(a.out, f"{a.backend}__{a.model.replace(':', '-')}__{h}__{cond}__t{t}.json")
-                json.dump(ep, open(p, "w"), indent=1)
-                print(h, cond, f"t{t}", "steps", ep["n_steps"], "wall", ep["episode_wall_s"], "score", ep["score"], flush=True)
+                voids["episodes"] += 1
+                for attempt in (1, 2):
+                    if calls >= a.max_calls or voids["agy_episodes_run"] >= a.max_episodes:
+                        print("cap reached"); break
+                    ep = episode(a.backend, a.model, hid, {"task": h["task"]}, t, cond, con, tables, pilot=False, gold_items=items)
+                    ep.update(stratum=h["stratum"], kind=h["kind"], level=int(lv), attempt=attempt)
+                    calls += ep["n_steps"]
+                    voids["agy_episodes_run"] += 1
+                    voids["agy_steps"] += ep["n_steps"]
+                    base = f"{a.backend}__{a.model}__{hid}__{lv}x__{cond}__t{t}"
+                    if ep["void"]:
+                        ep["score"] = None  # excluded from scoring (ruling 1)
+                        json.dump(ep, open(os.path.join(a.out, f"VOID_{base}__a{attempt}.json"), "w"), indent=1)
+                        print("VOID", hid, f"{lv}x", ep["tool_events"], flush=True)
+                        if attempt == 1:
+                            voids["void_first"] += 1
+                            if not a.no_rerun:
+                                continue
+                        else:
+                            voids["void_after_rerun"] += 1
+                        break
+                    json.dump(ep, open(os.path.join(a.out, f"{base}.json"), "w"), indent=1)
+                    print(hid, f"{lv}x", cond, f"t{t}", "steps", ep["n_steps"], "wall", ep["episode_wall_s"], "score", ep["score"], flush=True)
+                    break
+    json.dump(voids, open(os.path.join(a.out, "void_counts.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
