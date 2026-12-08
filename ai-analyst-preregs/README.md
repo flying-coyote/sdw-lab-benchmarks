@@ -43,6 +43,8 @@ edited after this freeze, its new hash goes in a dated amendment line below, wit
 
 - 2026-12-08, amendment file added, not owner-reviewed beyond the "Yes do it" approval of the amendment and the pilot only. `R3-AMENDMENT-2026-12-08-agy.md` moves R3's hosted arms from the Anthropic API to `gemini-4-hydrogen-high` via `agy` 1.5.25, with the confounds stated in the file. `R3.md` is unchanged and its frozen hash above still matches. sha256 of the amendment at this date: `617eb320972252941eec1bbb7d33101f65c9c91518e9e2ddd5504c973f3c9986`. The pilot (harness in `r3_harness/`, output in `r3_pilot/`) is excluded from results. The owner said yes to the full run on 2026-12-08 before the pilot result was in; the run has not started, and the four conditions at the end of `r3_pilot/PILOT-REPORT.md` go back to him first.
 
+- 2026-12-08, `R3-AMENDMENT-2026-12-08b-rulings.md` records the owner's four rulings after the pilot ("Go with defaults"): void-and-rerun on any logged tool event for H4, containment authority wording for H3, Gemini arm only for now, owner review of the gold set before the freeze. sha256: `e5c9121075f75f7025fa3dcbc31e38721a87bbe88b4d5c1f9720662a98b5afef`.
+
 ## What it measures, result and what would make it fail
 
 Nothing yet. These are three frozen designs with no run behind them, so there is no result to read and
