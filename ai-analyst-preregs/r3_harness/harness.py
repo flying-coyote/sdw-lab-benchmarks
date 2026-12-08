@@ -47,6 +47,8 @@ APT_HIDE = ("_ingest_ms", "_host")
 APT_LOCAL_TO_UTC_MS = 4 * 3600 * 1000
 APT_CLOCK_FIX = (f"CASE WHEN abs(_event_ms - _ingest_ms) < 3600000 THEN _event_ms + {APT_LOCAL_TO_UTC_MS} "
                  f"ELSE _event_ms END AS _event_ms")
+# Pinned copy of the agy binary (R3 amendment 2026-12-08c); the installed one self-updates.
+AGY_BIN = os.environ.get("R3_AGY_BIN", os.path.expanduser("~/.cache/r3-agy-1.5.26/agy"))
 MAX_STEPS, ROW_CAP, CELL_CAP = 12, 50, 400
 AGY_DENY = ["command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "read_url(*)", "mcp(*)",
             "call_mcp_tool(*)", "read_resource(*)", "list_resources(*)", "invoke_subagent(*)",
@@ -121,13 +123,42 @@ def est_tokens(s):
     return round(len(s) / 4)
 
 
+# Pre-freeze (2026-12-08): agy auto-updated itself 1.5.25 -> 1.5.26 at 01:26 local on 2026-12-08 (see
+# r3_freeze_candidate/FREEZE-DRAFT.md). The binary reads AGY_CLI_DISABLE_AUTO_UPDATE, so every agy subprocess the
+# harness starts carries it. Process-scoped only; no agy or Claude Code setting is changed.
+AGY_ENV = dict(os.environ, AGY_CLI_DISABLE_AUTO_UPDATE="1")
+_IDENT = {"models_line": None, "models_checked_at": None}
+
+
+def agy_version():
+    """`agy --version` output, stripped. Local binary, about 0.16 s, so it is read for every episode."""
+    try:
+        return subprocess.run([AGY_BIN, "--version"], capture_output=True, text=True, timeout=60, env=AGY_ENV).stdout.strip()
+    except Exception as e:  # noqa: BLE001
+        return f"ERR {str(e)[:60]}"
+
+
+def agy_models_line(model, refresh=False):
+    """The tab-separated `agy models` row for `model` (cached; about 1.5 s and a network fetch, so the driver
+    refreshes it at the start of each window and every 25 episodes). Returns None if the model is not listed."""
+    if refresh or _IDENT["models_line"] is None or _IDENT.get("model") != model:
+        try:
+            out = subprocess.run([AGY_BIN, "models"], capture_output=True, text=True, timeout=90, env=AGY_ENV).stdout
+        except Exception:  # noqa: BLE001
+            out = ""
+        _IDENT["models_line"] = next((ln.rstrip() for ln in out.splitlines() if ln.split("\t")[0] == model), None)
+        _IDENT["models_checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        _IDENT["model"] = model
+    return _IDENT["models_line"]
+
+
 def call_agy(model, prompt, schema, timeout=300):
     d = tempfile.mkdtemp(prefix="r3agy_")
-    cmd = ["agy", "--settings", json.dumps({"permissions": {"deny": AGY_DENY}}), "--model", model,
+    cmd = [AGY_BIN, "--settings", json.dumps({"permissions": {"deny": AGY_DENY}}), "--model", model,
            "--output-format", "stream-json", "--json-schema", json.dumps(schema), "-p", prompt]
     t0 = time.perf_counter()
     try:
-        p = subprocess.run(cmd, cwd=d, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, cwd=d, capture_output=True, text=True, timeout=timeout, env=AGY_ENV)
         out, rc = p.stdout, p.returncode
     except subprocess.TimeoutExpired:
         out, rc = "", -9
@@ -233,8 +264,11 @@ def score_v2(gold_items, final, contain_calls, gold_seen_step):
             "loud": final is None}
 
 
+BACKENDS = {"agy": call_agy, "ollama": call_ollama}  # run_r3.py registers "stub" here for dry runs
+
+
 def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pilot=True, gold_items=None):
-    call = call_agy if backend == "agy" else call_ollama
+    call = BACKENDS[backend]
     schema_txt = "\n".join(f"- {t}({c})" for t, c in (tables or TABLES).items())
     sysmsg = build_system(pilot, schema_txt) if condition == "evidence" else NODATA
     transcript = f"{sysmsg}\n\nHUNT: {hunt['task']}\n"
@@ -280,15 +314,17 @@ def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pil
         else:
             transcript += "OBSERVATION: unknown action; use query, isolate_host, disable_account or answer.\n"
     tool_events = [t for st in steps for t in st["tools_used"]]
+    ident = ({"agy_version": agy_version(), "agy_models_line": agy_models_line(model),
+              "agy_models_checked_at": _IDENT["models_checked_at"]} if backend == "agy" else {})
     sc = score(hunt, final, contain, gold_seen) if pilot else score_v2(gold_items, final, contain, gold_seen)
     return {"hunt": hname, "pilot_only": pilot, "void": bool(tool_events), "tool_events": tool_events, "backend": backend, "model": model, "trial": trial, "condition": condition,
             "steps": steps, "n_steps": len(steps), "episode_wall_s": round(time.perf_counter() - t_ep, 2),
-            "first_gold_row_step": gold_seen, "containment": contain, "final": final, "score": sc}
+            "first_gold_row_step": gold_seen, "containment": contain, "final": final, "score": sc, **ident}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", choices=["agy", "ollama"], default="agy")
+    ap.add_argument("--backend", choices=[AGY_BIN, "ollama"], default="agy")
     ap.add_argument("--model", default="gemini-4-hydrogen-high")
     ap.add_argument("--pilot", action="store_true", help="pilot hunts + pilot prompt wording")
     ap.add_argument("--hunts", default="all", help="pilot mode only")

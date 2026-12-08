@@ -45,6 +45,8 @@ edited after this freeze, its new hash goes in a dated amendment line below, wit
 
 - 2026-12-08, `R3-AMENDMENT-2026-12-08b-rulings.md` records the owner's four rulings after the pilot ("Go with defaults"): void-and-rerun on any logged tool event for H4, containment authority wording for H3, Gemini arm only for now, owner review of the gold set before the freeze. sha256: `e5c9121075f75f7025fa3dcbc31e38721a87bbe88b4d5c1f9720662a98b5afef`.
 
+- 2026-12-08, `R3-AMENDMENT-2026-12-08c-freeze.md` is the freeze after the owner approved the gold review. It corrects the agy version to 1.5.26 (the pilot also ran on 1.5.26), pins a copy of that binary because auto-update could not be switched off, applies the 72-cell count from `R3.md`, and lists the frozen hashes. sha256: `6260bdd92c0fbba88f1a486c9fedb9f679d9c4422c1e4b8c6e3f611bf053b738`.
+
 ## What it measures, result and what would make it fail
 
 Nothing yet. These are three frozen designs with no run behind them, so there is no result to read and
