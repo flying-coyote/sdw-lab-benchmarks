@@ -31,12 +31,17 @@ APT_TABLES = ["authentication", "create_remote_thread", "dns_query", "file_event
 APT_HIDE = {"_ingest_ms", "_host"}
 
 
+# Same clock fix as r3_harness/harness.py APT_CLOCK_FIX: rows on the collector's local clock (EDT) get +4 h to UTC.
+APT_CLOCK_FIX = ("CASE WHEN abs(_event_ms - _ingest_ms) < 3600000 THEN _event_ms + 14400000 "
+                 "ELSE _event_ms END AS _event_ms")
+
+
 def conn_apt():
     con = duckdb.connect(":memory:")
     con.execute("SET threads=7")
     cols = {}
     for t in APT_TABLES:
-        con.execute(f"create view {t} as select * from read_parquet('{APT}/{t}.parquet')")
+        con.execute(f"create view {t} as select * replace ({APT_CLOCK_FIX}) from read_parquet('{APT}/{t}.parquet')")
         cols[t] = [r[0] for r in con.execute(f"describe {t}").fetchall() if r[0] not in APT_HIDE]
     return con, cols
 

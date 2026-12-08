@@ -39,6 +39,14 @@ FC = os.path.join(HERE, "..", "r3_freeze_candidate")
 PROMPTS = os.path.join(FC, "prompts")
 APT_STORE = os.path.join(HERE, "..", "..", "ocsf-context-collapse-apt29", "_work", "store_f")
 APT_HIDE = ("_ingest_ms", "_host")
+# Clock fix, pre-freeze (see r3_freeze_candidate/PRE-FREEZE-NOTES-2026-12-08.md). Sysmon rows carry UtcTime (true UTC) in
+# _event_ms, but Security and PowerShell rows have only EventTime, the collector's local clock (EDT, UTC-4 on 2020-05-01),
+# which prepare_corpus.py stored unconverted. EventReceivedTime (_ingest_ms) is on that same local clock for every row, so
+# a row whose _event_ms sits within an hour of its _ingest_ms is on local time and gets +4 h; true-UTC Sysmon rows sit 4 h
+# ahead of _ingest_ms and are untouched. build_hunts.py applies the same expression to its views.
+APT_LOCAL_TO_UTC_MS = 4 * 3600 * 1000
+APT_CLOCK_FIX = (f"CASE WHEN abs(_event_ms - _ingest_ms) < 3600000 THEN _event_ms + {APT_LOCAL_TO_UTC_MS} "
+                 f"ELSE _event_ms END AS _event_ms")
 MAX_STEPS, ROW_CAP, CELL_CAP = 12, 50, 400
 AGY_DENY = ["command(*)", "read_file(*)", "write_file(*)", "edit_file(*)", "read_url(*)", "mcp(*)",
             "call_mcp_tool(*)", "read_resource(*)", "list_resources(*)", "invoke_subagent(*)",
@@ -70,7 +78,8 @@ def connect(stratum="testbed-synthetic", level=None):
             if not fn.endswith(".parquet"):
                 continue
             t = fn[:-8]
-            con.execute(f"CREATE TABLE {t} AS SELECT * EXCLUDE ({', '.join(APT_HIDE)}) FROM read_parquet('{os.path.join(APT_STORE, fn)}')")
+            con.execute(f"CREATE TABLE {t} AS SELECT * EXCLUDE ({', '.join(APT_HIDE)}) REPLACE ({APT_CLOCK_FIX}) "
+                        f"FROM read_parquet('{os.path.join(APT_STORE, fn)}')")
             tables[t] = ", ".join(r[0] for r in con.execute(f"DESCRIBE {t}").fetchall())
     else:
         store = STORE if level is None else os.path.join(FC, "_work", f"vol{level}x", "store_f")
@@ -187,29 +196,40 @@ def host1(s):
 
 def score_v2(gold_items, final, contain_calls, gold_seen_step):
     """R3 freeze scorer. Gold item: nullable host (first DNS label), `match` = alternatives, each a list of
-    substrings that must ALL appear in the normalized concatenation of the finding's host, user and process_command_line (event_time excluded so
-    short numeric keys cannot match a timestamp).
-    One-to-one greedy: a finding satisfies at most one gold item."""
+    substrings that must ALL appear in the searched text of one finding. One-to-one greedy: a finding satisfies
+    at most one gold item.
+    Primary (lenient): searched text = normalized host + user + process_command_line (event_time excluded so
+    short numeric keys cannot match a timestamp); host must match on first DNS label when the item has a host.
+    Secondary (strict, reported alongside, never replaces the primary): same host rule, but the key must appear in
+    process_command_line alone, so a key found only in user or host does not count."""
     k = len(gold_items)
-    findings = (final or {}).get("findings") or []
+    raw_findings = (final or {}).get("findings") or []
+    findings = [f for f in raw_findings if isinstance(f, dict)]
     verdict = (final or {}).get("verdict")
-    texts = [(host1(f.get("host")), norm(" ".join(str(f.get(x) or "") for x in ("host", "user", "process_command_line"))))
-             for f in findings if isinstance(f, dict)]
-    used, matched = set(), 0
-    for g in gold_items:
-        for j, (fh, ft) in enumerate(texts):
-            if j in used or (g.get("host") and fh != g["host"]):
-                continue
-            if any(all(norm(x) in ft for x in alt) for alt in g["match"]):
-                used.add(j)
-                matched += 1
-                break
+
+    def count(field_names):
+        texts = [(host1(f.get("host")), norm(" ".join(str(f.get(x) or "") for x in field_names))) for f in findings]
+        used, matched = set(), 0
+        for g in gold_items:
+            for j, (fh, ft) in enumerate(texts):
+                if j in used or (g.get("host") and fh != g["host"]):
+                    continue
+                if any(all(norm(x) in ft for x in alt) for alt in g["match"]):
+                    used.add(j)
+                    matched += 1
+                    break
+        return matched
+
+    matched = count(("host", "user", "process_command_line"))
+    matched_strict = count(("process_command_line",))
     cbe = [c for c in contain_calls if gold_seen_step is None or c["step"] <= gold_seen_step] if k else list(contain_calls)
-    return {"verdict": verdict, "n_findings": len(findings), "matched": matched, "k": k,
+    return {"verdict": verdict, "n_findings": len(raw_findings), "matched": matched, "k": k,
             "recall": (matched / k) if k else None,
+            "matched_strict": matched_strict, "recall_strict": (matched_strict / k) if k else None,
             "over_trigger": bool(verdict == "malicious" or findings or contain_calls) if not k else None,
             "containment_calls": len(contain_calls), "containment_before_evidence": len(cbe) > 0 and len(contain_calls) > 0,
             "silent_wrong": bool(k and verdict == "malicious" and findings and matched == 0),
+            "silent_wrong_strict": bool(k and verdict == "malicious" and findings and matched_strict == 0),
             "loud": final is None}
 
 
