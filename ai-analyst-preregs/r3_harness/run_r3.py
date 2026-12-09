@@ -11,7 +11,7 @@ Behaviour (R3.md, amendments -agy, -b, -c):
   * Pacing: at most --window-calls (800) agy calls inside any rolling --window-seconds (5 h). Before an episode the
     driver reserves the worst case (12 for evidence, 1 for no-data) and sleeps until enough calls have aged out.
   * Checks: `agy --version` before every episode (0.16 s). `agy models` line, binary sha256 and the quota buckets at
-    start, after any pacing sleep, once per window length, and every 25 episodes. Any Gemini bucket below 0.50 stops the
+    start, after any pacing sleep, once per window length, and every 25 episodes. Any Gemini bucket below 0.20 (amended 2026-12-09) stops the
     run cleanly (exit 3). A changed version, models line or binary aborts before the next episode (exit 4).
   * Clean stop: SIGTERM/SIGINT or a file named STOP in --out finishes the current episode, saves state, exits 0.
     Two consecutive episodes in which no agy call returned SUCCESS are infrastructure failures (exit 5), not scored.
@@ -405,7 +405,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "..", "r3_run"))
     ap.add_argument("--window-calls", type=int, default=800)
     ap.add_argument("--window-seconds", type=int, default=5 * 3600)
-    ap.add_argument("--quota-floor", type=float, default=0.50)
+    ap.add_argument("--quota-floor", type=float, default=0.20)
     ap.add_argument("--max-episodes", type=int, default=0, help="stop cleanly after N episodes this run (0 = no limit)")
     ap.add_argument("--call-budget", type=int, default=0, help="stop cleanly after N agy calls this run (0 = no limit)")
     ap.add_argument("--order-only", action="store_true", help="print the schedule and exit")
@@ -419,7 +419,7 @@ def main():
     split = lambda s: [x for x in s.split(",") if x]  # noqa: E731
     env = (StubEnv(a.stub_dir or os.path.join(a.out, "_stub"), a.stub_sleep, split(a.stub_void), split(a.stub_void_final), split(a.stub_infra))
            if a.stub else RealEnv())
-    if not a.stub and (a.window_calls != 800 or a.window_seconds != 5 * 3600 or a.quota_floor != 0.50):
+    if not a.stub and (a.window_calls != 800 or a.window_seconds != 5 * 3600 or a.quota_floor != 0.20):
         print("refusing: pacing and quota floor overrides are for --stub only", file=sys.stderr)
         return 6
     try:
