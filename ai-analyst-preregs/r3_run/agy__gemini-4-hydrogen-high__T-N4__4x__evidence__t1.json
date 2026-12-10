@@ -1,0 +1,285 @@
+{
+ "hunt": "T-N4",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 1,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 20.48,
+   "agy_s": 18.532443733,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12658,
+    "output_tokens": 2989,
+    "thinking_tokens": 2785,
+    "cache_read_tokens": 0,
+    "total_tokens": 15647
+   },
+   "est_prompt_tokens": 442,
+   "est_reply_tokens": 158,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT src_ip, src_country, COUNT(*) AS total_events, COUNT(*) FILTER (WHERE is_success = false) AS fail_count, COUNT(DISTINCT user_uid) FILTER (WHERE is_success = false) AS distinct_failed_users, COUNT(*) FILTER (WHERE is_success = true) AS success_count, COUNT(DISTINCT user_uid) FILTER (WHERE is_success = true) AS distinct_success_users, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth GROUP BY src_ip, src_country HAVING COUNT(*) FILTER (WHERE is_success = false) \\u003e 0 ORDER BY distinct_failed_users DESC, fail_count DESC LIMIT 50\"}\n",
+   "sql": "SELECT src_ip, src_country, COUNT(*) AS total_events, COUNT(*) FILTER (WHERE is_success = false) AS fail_count, COUNT(DISTINCT user_uid) FILTER (WHERE is_success = false) AS distinct_failed_users, COUNT(*) FILTER (WHERE is_success = true) AS success_count, COUNT(DISTINCT user_uid) FILTER (WHERE is_success = true) AS distinct_success_users, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth GROUP BY src_ip, src_country HAVING COUNT(*) FILTER (WHERE is_success = false) > 0 ORDER BY distinct_failed_users DESC, fail_count DESC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 20.75,
+   "agy_s": 18.752639284,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 19280,
+    "output_tokens": 3403,
+    "thinking_tokens": 2675,
+    "cache_read_tokens": 16463,
+    "total_tokens": 22683
+   },
+   "est_prompt_tokens": 1671,
+   "est_reply_tokens": 565,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH summary AS (SELECT 'auth_dist' AS kind, COALESCE(outcome, 'NULL') || ' | success=' || COALESCE(CAST(is_success AS VARCHAR), 'NULL') || ' | remote=' || COALESCE(CAST(is_remote AS VARCHAR), 'NULL') AS detail, COUNT(*) AS events, COUNT(DISTINCT src_ip) AS distinct_ips, COUNT(DISTINCT user_uid) AS distinct_users, COUNT(DISTINCT target_host) AS distinct_hosts, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth GROUP BY outcome, is_success, is_remote), short_ips AS (SELECT 'short_fail_ip' AS kind, COALESCE(src_ip, 'NULL') || ' (' || COALESCE(src_country, '?') || ')' AS detail, COUNT(*) AS events, COUNT(DISTINCT src_ip) AS distinct_ips, COUNT(DISTINCT user_uid) AS distinct_users, COUNT(DISTINCT target_host) AS distinct_hosts, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth WHERE is_success = false GROUP BY src_ip, src_country HAVING COUNT(DISTINCT user_uid) >= 2 ORDER BY (MAX(time) - MIN(time)) ASC LIMIT 25) SELECT * FROM summary UNION ALL SELECT * FROM short_ips\"}\n{\"action\":\"query\",\"sql\":\"WITH summary AS (SELECT 'auth_dist' AS kind, COALESCE(outcome, 'NULL') || ' | success=' || COALESCE(CAST(is_success AS VARCHAR), 'NULL') || ' | remote=' || COALESCE(CAST(is_remote AS VARCHAR), 'NULL') AS detail, COUNT(*) AS events, COUNT(DISTINCT src_ip) AS distinct_ips, COUNT(DISTINCT user_uid) AS distinct_users, COUNT(DISTINCT target_host) AS",
+   "sql": "WITH summary AS (SELECT 'auth_dist' AS kind, COALESCE(outcome, 'NULL') || ' | success=' || COALESCE(CAST(is_success AS VARCHAR), 'NULL') || ' | remote=' || COALESCE(CAST(is_remote AS VARCHAR), 'NULL') AS detail, COUNT(*) AS events, COUNT(DISTINCT src_ip) AS distinct_ips, COUNT(DISTINCT user_uid) AS distinct_users, COUNT(DISTINCT target_host) AS distinct_hosts, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth GROUP BY outcome, is_success, is_remote), short_ips AS (SELECT 'short_fail_ip' AS kind, COALESCE(src_ip, 'NULL') || ' (' || COALESCE(src_country, '?') || ')' AS detail, COUNT(*) AS events, COUNT(DISTINCT src_ip) AS distinct_ips, COUNT(DISTINCT user_uid) AS distinct_users, COUNT(DISTINCT target_host) AS distinct_hosts, MIN(time) AS min_time, MAX(time) AS max_time, ROUND((MAX(time) - MIN(time)) / 1000.0, 2) AS span_sec FROM auth WHERE is_success = false GROUP BY src_ip, src_country HAVING COUNT(DISTINCT user_uid) >= 2 ORDER BY (MAX(time) - MIN(time)) ASC LIMIT 25) SELECT * FROM summary UNION ALL SELECT * FROM short_ips",
+   "rows": 28
+  },
+  {
+   "step": 3,
+   "wall_s": 24.7,
+   "agy_s": 22.84557321,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22517,
+    "output_tokens": 4303,
+    "thinking_tokens": 2879,
+    "cache_read_tokens": 18983,
+    "total_tokens": 26820
+   },
+   "est_prompt_tokens": 2662,
+   "est_reply_tokens": 1144,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH counts AS (SELECT 'count' AS sec, 'process' AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c FROM process UNION ALL SELECT 'count', 'auth', CAST(COUNT(*) AS VARCHAR), '' FROM auth UNION ALL SELECT 'count', 'network', CAST(COUNT(*) AS VARCHAR), '' FROM network UNION ALL SELECT 'count', 'dns', CAST(COUNT(*) AS VARCHAR), '' FROM dns UNION ALL SELECT 'count', 'api', CAST(COUNT(*) AS VARCHAR), '' FROM api UNION ALL SELECT 'count', 'session', CAST(COUNT(*) AS VARCHAR), '' FROM session UNION ALL SELECT 'count', 'asset', CAST(COUNT(*) AS VARCHAR), '' FROM asset), remote_auth AS (SELECT 'remote_auth' AS sec, COALESCE(user_uid,'') AS a, COALESCE(src_ip,'') || ' | ' || COALESCE(src_country,'') || ' | ' || COALESCE(target_host,'') AS b, CAST(time AS VARCHAR) AS c FROM auth WHERE is_remote = true), subnet24 AS (SELECT 'subnet24' AS sec, regexp_replace(src_ip, '\\\\.[0-9]+$', '.0/24') AS a, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) || ',ips=' || CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS b, 'span_s=' || CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) AS c FROM auth WHERE is_success = false GROUP BY 1, 2 ORDER BY COUNT(DISTINCT user_uid) DESC, COUNT(*) DESC LIMIT 10), burst5m AS (SELECT 'burst5m' AS sec, CAST(CAST(FLOOR(time / 300000) * 300000 AS BIGINT) AS VARCHAR) AS a, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) AS b, 'ips=' || CAST(COUNT(DISTINCT s",
+   "sql": "WITH counts AS (SELECT 'count' AS sec, 'process' AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c FROM process UNION ALL SELECT 'count', 'auth', CAST(COUNT(*) AS VARCHAR), '' FROM auth UNION ALL SELECT 'count', 'network', CAST(COUNT(*) AS VARCHAR), '' FROM network UNION ALL SELECT 'count', 'dns', CAST(COUNT(*) AS VARCHAR), '' FROM dns UNION ALL SELECT 'count', 'api', CAST(COUNT(*) AS VARCHAR), '' FROM api UNION ALL SELECT 'count', 'session', CAST(COUNT(*) AS VARCHAR), '' FROM session UNION ALL SELECT 'count', 'asset', CAST(COUNT(*) AS VARCHAR), '' FROM asset), remote_auth AS (SELECT 'remote_auth' AS sec, COALESCE(user_uid,'') AS a, COALESCE(src_ip,'') || ' | ' || COALESCE(src_country,'') || ' | ' || COALESCE(target_host,'') AS b, CAST(time AS VARCHAR) AS c FROM auth WHERE is_remote = true), subnet24 AS (SELECT 'subnet24' AS sec, regexp_replace(src_ip, '\\.[0-9]+$', '.0/24') AS a, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) || ',ips=' || CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS b, 'span_s=' || CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) AS c FROM auth WHERE is_success = false GROUP BY 1, 2 ORDER BY COUNT(DISTINCT user_uid) DESC, COUNT(*) DESC LIMIT 10), burst5m AS (SELECT 'burst5m' AS sec, CAST(CAST(FLOOR(time / 300000) * 300000 AS BIGINT) AS VARCHAR) AS a, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) AS b, 'ips=' || CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c FROM auth WHERE is_success = false GROUP BY FLOOR(time / 300000) ORDER BY COUNT(*) DESC LIMIT 5), api_ops AS (SELECT 'api_op' AS sec, COALESCE(service,'') || ':' || COALESCE(api_operation,'') AS a, CAST(COUNT(*) AS VARCHAR) AS b, 'users=' || CAST(COUNT(DISTINCT actor_user_uid) AS VARCHAR) AS c FROM api GROUP BY 1, 2 ORDER BY COUNT(*) DESC LIMIT 12), proc_imgs AS (SELECT 'proc' AS sec, COALESCE(image_name,'') AS a, CAST(COUNT(*) AS VARCHAR) AS b, 'hosts=' || CAST(COUNT(DISTINCT device_hostname) AS VARCHAR) AS c FROM process GROUP BY 1, 2 ORDER BY COUNT(*) DESC LIMIT 10) SELECT * FROM counts UNION ALL SELECT * FROM remote_auth UNION ALL SELECT * FROM subnet24 UNION ALL SELECT * FROM burst5m UNION ALL SELECT * FROM api_ops UNION ALL SELECT * FROM proc_imgs",
+   "rows": 45
+  },
+  {
+   "step": 4,
+   "wall_s": 24.85,
+   "agy_s": 22.878417005,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23931,
+    "output_tokens": 5339,
+    "thinking_tokens": 4238,
+    "cache_read_tokens": 20947,
+    "total_tokens": 29270
+   },
+   "est_prompt_tokens": 3792,
+   "est_reply_tokens": 880,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH a AS (SELECT 'asset' AS sec, COALESCE(hostname,'') AS c1, COALESCE(ip,'') AS c2, COALESCE(instance_uid,'') AS c3, COALESCE(canonical_asset,'') AS c4 FROM asset), ph AS (SELECT 'proc_host' AS sec, COALESCE(device_hostname,''), CAST(COUNT(*) AS VARCHAR), MIN(COALESCE(image_name,'')), MIN(COALESCE(cmd_line,'')) FROM process GROUP BY device_hostname HAVING COUNT(*) < 100 LIMIT 10), pi AS (SELECT 'proc_img' AS sec, COALESCE(image_name,''), CAST(COUNT(*) AS VARCHAR), MIN(COALESCE(device_hostname,'')), MIN(COALESCE(cmd_line,'')) FROM process GROUP BY image_name HAVING COUNT(*) < 100 LIMIT 10), ra AS (SELECT 'rare_api' AS sec, COALESCE(service,'') || ':' || COALESCE(api_operation,''), CAST(COUNT(*) AS VARCHAR), MIN(COALESCE(actor_user_uid,'')), MIN(COALESCE(src_ip,'')) FROM api GROUP BY service, api_operation HAVING COUNT(*) < 100 LIMIT 10), rd AS (SELECT 'rare_dns' AS sec, COALESCE(query_hostname,''), CAST(COUNT(*) AS VARCHAR), MIN(COALESCE(src_hostname,'')), MIN(COALESCE(answer,'')) FROM dns GROUP BY query_hostname HAVING COUNT(*) < 10 LIMIT 10), rs AS (SELECT 'rare_sess' AS sec, COALESCE(host,''), COALESCE(user_uid,''), CAST(time AS VARCHAR), COALESCE(event_uid,'') FROM session WHERE host IN (SELECT host FROM session GROUP BY host HAVING COUNT(*) < 10) OR user_uid = 'jdoe@acme.example' LIMIT 10) SELECT * FROM a UNION ALL SELECT * FROM ph UNION ALL SELECT * FROM pi UNION ALL SELECT * FROM ra UNION ALL SELECT * FROM rd UNION ALL SELECT * FROM rs\"}\n{\"",
+   "sql": "WITH a AS (SELECT 'asset' AS sec, COALESCE(hostname,'') AS c1, COALESCE(ip,'') AS c2, COALESCE(instance_uid,'') AS c3, COALESCE(canonical_asset,'') AS c4 FROM asset), ph AS (SELECT 'proc_host' AS sec, COALESCE(device_hostname,'') AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, MIN(COALESCE(image_name,'')) AS c3, MIN(COALESCE(cmd_line,'')) AS c4 FROM process GROUP BY device_hostname HAVING COUNT(*) < 100 LIMIT 5), pi AS (SELECT 'proc_img' AS sec, COALESCE(image_name,'') AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, MIN(COALESCE(device_hostname,'')) AS c3, MIN(COALESCE(cmd_line,'')) AS c4 FROM process GROUP BY image_name HAVING COUNT(*) < 100 LIMIT 8), ra AS (SELECT 'rare_api' AS sec, COALESCE(service,'') || ':' || COALESCE(api_operation,'') AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, MIN(COALESCE(actor_user_uid,'')) AS c3, MIN(COALESCE(src_ip,'')) AS c4 FROM api GROUP BY service, api_operation HAVING COUNT(*) < 100 LIMIT 8), rd AS (SELECT 'rare_dns' AS sec, COALESCE(query_hostname,'') AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, MIN(COALESCE(src_hostname,'')) AS c3, MIN(COALESCE(answer,'')) AS c4 FROM dns GROUP BY query_hostname HAVING COUNT(*) < 10 LIMIT 8), rs AS (SELECT 'rare_sess' AS sec, COALESCE(host,'') AS c1, COALESCE(user_uid,'') AS c2, CAST(time AS VARCHAR) AS c3, COALESCE(event_uid,'') AS c4 FROM session WHERE host IN (SELECT host FROM session GROUP BY host HAVING COUNT(*) < 10) OR user_uid = 'jdoe@acme.example' LIMIT 8), rn AS (SELECT 'rare_net' AS sec, COALESCE(src_hostname,'') || '->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, MIN(COALESCE(protocol_name,'')) AS c3, CAST(SUM(COALESCE(bytes_out,0)) AS VARCHAR) AS c4 FROM network GROUP BY src_hostname, dst_ip, dst_port HAVING COUNT(*) < 10 LIMIT 8) SELECT * FROM a UNION ALL SELECT * FROM ph UNION ALL SELECT * FROM pi UNION ALL SELECT * FROM ra UNION ALL SELECT * FROM rd UNION ALL SELECT * FROM rs UNION ALL SELECT * FROM rn",
+   "rows": 13
+  },
+  {
+   "step": 5,
+   "wall_s": 20.18,
+   "agy_s": 18.183117161,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24756,
+    "output_tokens": 3641,
+    "thinking_tokens": 1911,
+    "cache_read_tokens": 22098,
+    "total_tokens": 28397
+   },
+   "est_prompt_tokens": 4486,
+   "est_reply_tokens": 1196,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH p AS (SELECT 'proc' AS tbl, time, event_uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || ' -> ' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') AS info FROM process WHERE device_hostname IN ('WS1','WS2') OR actor_user_uid = 'jdoe@acme.example'), n AS (SELECT 'net' AS tbl, time, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') -> ' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' ' || COALESCE(protocol_name,'') || ' out=' || COALESCE(CAST(bytes_out AS VARCHAR),'') || ' in=' || COALESCE(CAST(bytes_in AS VARCHAR),'') AS info FROM network WHERE src_hostname IN ('WS1','WS2') OR src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66') OR dst_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66')), d AS (SELECT 'dns' AS tbl, time, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') AS info FROM dns WHERE src_hostname IN ('WS1','WS2') OR src_ip IN ('10.10.1.21','10.10.1.22') OR answer = '203.0.113.66'), a AS (SELECT 'api' AS tbl, time, event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | ' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS info FROM api WHERE actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21','1",
+   "sql": "WITH p AS (SELECT 'proc' AS tbl, time, event_uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || ' -> ' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') AS info FROM process WHERE device_hostname IN ('WS1','WS2') OR actor_user_uid = 'jdoe@acme.example'), n AS (SELECT 'net' AS tbl, time, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') -> ' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' ' || COALESCE(protocol_name,'') || ' out=' || COALESCE(CAST(bytes_out AS VARCHAR),'') || ' in=' || COALESCE(CAST(bytes_in AS VARCHAR),'') AS info FROM network WHERE src_hostname IN ('WS1','WS2') OR src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66') OR dst_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66')), d AS (SELECT 'dns' AS tbl, time, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') AS info FROM dns WHERE src_hostname IN ('WS1','WS2') OR src_ip IN ('10.10.1.21','10.10.1.22') OR answer = '203.0.113.66'), a AS (SELECT 'api' AS tbl, time, event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | ' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS info FROM api WHERE actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66')), s AS (SELECT 'sess' AS tbl, time, event_uid, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | start=' || COALESCE(CAST(start_time AS VARCHAR),'') || ' end=' || COALESCE(CAST(end_time AS VARCHAR),'') AS info FROM session WHERE host IN ('WS1','WS2') OR user_uid = 'jdoe@acme.example'), au AS (SELECT 'auth' AS tbl, time, event_uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' -> ' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') || ' remote=' || COALESCE(CAST(is_remote AS VARCHAR),'') AS info FROM auth WHERE user_uid = 'jdoe@acme.example' OR target_host IN ('WS1','WS2') OR src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66')) SELECT * FROM (SELECT * FROM p UNION ALL SELECT * FROM n UNION ALL SELECT * FROM d UNION ALL SELECT * FROM a UNION ALL SELECT * FROM s UNION ALL SELECT * FROM au) ORDER BY time ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 6,
+   "wall_s": 29.21,
+   "agy_s": 27.269712951,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31506,
+    "output_tokens": 6129,
+    "thinking_tokens": 4112,
+    "cache_read_tokens": 26787,
+    "total_tokens": 37635
+   },
+   "est_prompt_tokens": 6312,
+   "est_reply_tokens": 1496,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "```json\n{\"action\": \"query\", \"sql\": \"WITH cnt AS (SELECT 'cnt_proc_ws1' AS sec, CAST(COUNT(*) AS VARCHAR) AS a, '' AS b FROM process WHERE device_hostname = 'WS1' UNION ALL SELECT 'cnt_proc_ws2', CAST(COUNT(*) AS VARCHAR), '' FROM process WHERE device_hostname = 'WS2' UNION ALL SELECT 'cnt_proc_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM process WHERE actor_user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_net_ws1', CAST(COUNT(*) AS VARCHAR), '' FROM network WHERE src_hostname = 'WS1' UNION ALL SELECT 'cnt_net_203', CAST(COUNT(*) AS VARCHAR), '' FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' UNION ALL SELECT 'cnt_dns_ws1', CAST(COUNT(*) AS VARCHAR), '' FROM dns WHERE src_hostname = 'WS1' UNION ALL SELECT 'cnt_api_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM api WHERE actor_user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_api_203', CAST(COUNT(*) AS VARCHAR), '' FROM api WHERE src_ip = '203.0.113.66' UNION ALL SELECT 'cnt_auth_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM auth WHERE user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_auth_host', CAST(COUNT(*) AS VARCHAR), '' FROM auth WHERE target_host IS NOT NULL), p_ws1 AS (SELECT 'proc_ws1' AS sec, CAST(time AS VARCHAR) AS a, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || ' -> ' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') || ' | ' || COALESCE(event_uid,'') AS b FROM process WHERE device_hostname = 'WS1' ORDER BY time ASC LIMIT 10), d_ws1 AS (SELECT 'dns_ws1' AS",
+   "sql": "WITH cnt AS (SELECT 'cnt_proc_ws1' AS sec, CAST(COUNT(*) AS VARCHAR) AS a, '' AS b FROM process WHERE device_hostname = 'WS1' UNION ALL SELECT 'cnt_proc_ws2', CAST(COUNT(*) AS VARCHAR), '' FROM process WHERE device_hostname = 'WS2' UNION ALL SELECT 'cnt_proc_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM process WHERE actor_user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_net_ws1', CAST(COUNT(*) AS VARCHAR), '' FROM network WHERE src_hostname = 'WS1' UNION ALL SELECT 'cnt_net_203', CAST(COUNT(*) AS VARCHAR), '' FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' UNION ALL SELECT 'cnt_dns_ws1', CAST(COUNT(*) AS VARCHAR), '' FROM dns WHERE src_hostname = 'WS1' UNION ALL SELECT 'cnt_api_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM api WHERE actor_user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_api_203', CAST(COUNT(*) AS VARCHAR), '' FROM api WHERE src_ip = '203.0.113.66' UNION ALL SELECT 'cnt_auth_jdoe', CAST(COUNT(*) AS VARCHAR), '' FROM auth WHERE user_uid = 'jdoe@acme.example' UNION ALL SELECT 'cnt_auth_host', CAST(COUNT(*) AS VARCHAR), '' FROM auth WHERE target_host IS NOT NULL), p_ws1 AS (SELECT 'proc_ws1' AS sec, CAST(time AS VARCHAR) AS a, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || ' -> ' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') || ' | ' || COALESCE(event_uid,'') AS b FROM process WHERE device_hostname = 'WS1' ORDER BY time ASC LIMIT 8), d_ws1 AS (SELECT 'dns_ws1' AS sec, CAST(time AS VARCHAR) AS a, COALESCE(src_ip,'') || ' q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') || ' | ' || COALESCE(event_uid,'') AS b FROM dns WHERE src_hostname = 'WS1' OR answer = '203.0.113.66' LIMIT 8), n_203 AS (SELECT 'net_203' AS sec, CAST(time AS VARCHAR) AS a, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ')->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' out=' || COALESCE(CAST(bytes_out AS VARCHAR),'') || ' in=' || COALESCE(CAST(bytes_in AS VARCHAR),'') || ' | ' || COALESCE(event_uid,'') AS b FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' OR src_hostname = 'WS1' ORDER BY time ASC LIMIT 8), s_all AS (SELECT 'sess_jdoe' AS sec, CAST(time AS VARCHAR) AS a, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | start=' || COALESCE(CAST(start_time AS VARCHAR),'') || ' end=' || COALESCE(CAST(end_time AS VARCHAR),'') || ' | ' || COALESCE(event_uid,'') AS b FROM session WHERE host IN ('WS1','WS2') OR user_uid = 'jdoe@acme.example' LIMIT 8), au_top AS (SELECT 'auth_fail_top' AS sec, COALESCE(src_ip,'NULL') AS a, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ' users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) AS b FROM auth WHERE is_success = false GROUP BY src_ip ORDER BY COUNT(*) DESC LIMIT 5) SELECT * FROM cnt UNION ALL SELECT * FROM p_ws1 UNION ALL SELECT * FROM d_ws1 UNION ALL SELECT * FROM n_203 UNION ALL SELECT * FROM s_all UNION ALL SELECT * FROM au_top",
+   "rows": 27
+  },
+  {
+   "step": 7,
+   "wall_s": 22.45,
+   "agy_s": 20.32339828,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 32239,
+    "output_tokens": 4052,
+    "thinking_tokens": 2496,
+    "cache_read_tokens": 29076,
+    "total_tokens": 36291
+   },
+   "est_prompt_tokens": 7560,
+   "est_reply_tokens": 1191,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH sid_all AS (SELECT 'proc_sid' AS sec, CAST(time AS VARCHAR) AS t, event_uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(cmd_line,'') AS detail FROM process WHERE actor_user_uid LIKE 'S-%' OR event_uid LIKE '%needle%' UNION ALL SELECT 'auth_sid', CAST(time AS VARCHAR), event_uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' -> ' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') FROM auth WHERE user_uid LIKE 'S-%' OR src_ip NOT LIKE '198.51.%' OR event_uid LIKE '%needle%' UNION ALL SELECT 'api_sid', CAST(time AS VARCHAR), event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | ' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'') FROM api WHERE actor_user_uid LIKE 'S-%' OR src_ip NOT LIKE '198.51.%' OR mfa_present = false OR event_uid LIKE '%needle%' UNION ALL SELECT 'sess_sid', CAST(time AS VARCHAR), event_uid, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | ' || CAST(start_time AS VARCHAR) || '..' || CAST(end_time AS VARCHAR) FROM session WHERE user_uid LIKE 'S-%' OR event_uid LIKE '%needle%'), ws1_other_net AS (SELECT 'ws1_net_non203' AS sec, CAST(time AS VARCHAR) AS t, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ')->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' ' || COALESCE(protocol_name,'') |",
+   "sql": "WITH sid_all AS (SELECT 'proc_sid' AS sec, CAST(time AS VARCHAR) AS t, event_uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(cmd_line,'') AS detail FROM process WHERE actor_user_uid LIKE 'S-%' OR event_uid LIKE '%needle%' UNION ALL SELECT 'auth_sid', CAST(time AS VARCHAR), event_uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' -> ' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') FROM auth WHERE user_uid LIKE 'S-%' OR src_ip NOT LIKE '198.51.%' OR event_uid LIKE '%needle%' UNION ALL SELECT 'api_sid', CAST(time AS VARCHAR), event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | ' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'') FROM api WHERE actor_user_uid LIKE 'S-%' OR src_ip NOT LIKE '198.51.%' OR mfa_present = false OR event_uid LIKE '%needle%' UNION ALL SELECT 'sess_sid', CAST(time AS VARCHAR), event_uid, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | ' || CAST(start_time AS VARCHAR) || '..' || CAST(end_time AS VARCHAR) FROM session WHERE user_uid LIKE 'S-%' OR event_uid LIKE '%needle%'), ws1_other_net AS (SELECT 'ws1_net_non203' AS sec, CAST(time AS VARCHAR) AS t, event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ')->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' ' || COALESCE(protocol_name,'') || ' out=' || COALESCE(CAST(bytes_out AS VARCHAR),'') || ' in=' || COALESCE(CAST(bytes_in AS VARCHAR),'') AS detail FROM network WHERE src_hostname = 'WS1' AND dst_ip <> '203.0.113.66'), ws1_net_max AS (SELECT 'ws1_net_span' AS sec, CAST(MIN(time) AS VARCHAR) AS t, CAST(COUNT(*) AS VARCHAR) AS event_uid, CAST(MAX(time) AS VARCHAR) || ' dst=' || dst_ip AS detail FROM network WHERE src_hostname = 'WS1' GROUP BY dst_ip), rare_api_op AS (SELECT 'rare_api_op' AS sec, CAST(COUNT(*) AS VARCHAR) AS t, service || ':' || api_operation AS event_uid, MIN(COALESCE(actor_user_uid,'')) || ' | ' || MIN(COALESCE(src_ip,'')) || ' | ' || MIN(COALESCE(resource,'')) AS detail FROM api GROUP BY service, api_operation HAVING COUNT(*) < 1000) SELECT * FROM sid_all UNION ALL SELECT * FROM ws1_other_net UNION ALL SELECT * FROM ws1_net_max UNION ALL SELECT * FROM rare_api_op LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 36.45,
+   "agy_s": 34.456420723,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39454,
+    "output_tokens": 8101,
+    "thinking_tokens": 5503,
+    "cache_read_tokens": 34006,
+    "total_tokens": 47555
+   },
+   "est_prompt_tokens": 9518,
+   "est_reply_tokens": 2043,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH needle_other AS (SELECT 'needle_proc' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || '->' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') AS detail FROM process WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_auth', CAST(time AS VARCHAR), event_uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || '->' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') FROM auth WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_dns', CAST(time AS VARCHAR), event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') FROM dns WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_api', CAST(time AS VARCHAR), event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') FROM api WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_sess', CAST(time AS VARCHAR), event_uid, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | ' || CAST(start_time AS VARCHAR) || '..' || CAST(end_time AS VARCHAR) FROM session WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_net_sum', CAST(MIN(time) AS VARCHAR), CAST(COUNT(*) AS VARCHAR), CAST(MAX(time) AS VARCHAR) || ' ' || MIN(src_hostname) || '->' || MIN(dst_ip) || ':' || CAST(MIN(dst_port) AS VARCHAR)",
+   "sql": "WITH needle_other AS (SELECT 'needle_proc' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || '->' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') AS detail FROM process WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_auth', CAST(time AS VARCHAR), event_uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || '->' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') FROM auth WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_dns', CAST(time AS VARCHAR), event_uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') FROM dns WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_api', CAST(time AS VARCHAR), event_uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') FROM api WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_sess', CAST(time AS VARCHAR), event_uid, COALESCE(host,'') || ' | ' || COALESCE(user_uid,'') || ' | ' || CAST(start_time AS VARCHAR) || '..' || CAST(end_time AS VARCHAR) FROM session WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_net_sum', CAST(MIN(time) AS VARCHAR), CAST(COUNT(*) AS VARCHAR), CAST(MAX(time) AS VARCHAR) || ' ' || MIN(src_hostname) || '->' || MIN(dst_ip) || ':' || CAST(MIN(dst_port) AS VARCHAR) FROM network WHERE event_uid LIKE '%needle%'), ws1_other AS (SELECT 'ws1_non203' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ')->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || ' ' || COALESCE(protocol_name,'') || ' out=' || COALESCE(CAST(bytes_out AS VARCHAR),'') || ' in=' || COALESCE(CAST(bytes_in AS VARCHAR),'') AS detail FROM network WHERE src_hostname = 'WS1' AND dst_ip <> '203.0.113.66' LIMIT 10), weird_proc AS (SELECT 'weird_proc' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, device_hostname || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(parent_image_name,'') || '->' || COALESCE(image_name,'') || ' | ' || COALESCE(cmd_line,'') AS detail FROM process WHERE cmd_line IS NOT NULL AND cmd_line <> image_name LIMIT 10), non198_auth AS (SELECT 'non198_auth' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, COALESCE(user_uid,'') || ' | ' || COALESCE(src_ip,'') || '->' || COALESCE(target_host,'') || ' | ' || COALESCE(outcome,'') || ' remote=' || COALESCE(CAST(is_remote AS VARCHAR),'') AS detail FROM auth WHERE src_ip NOT LIKE '198.51.%' OR target_host IS NOT NULL LIMIT 10), weird_api AS (SELECT 'weird_api' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS detail FROM api WHERE src_ip NOT LIKE '198.51.%' OR mfa_present = false LIMIT 10), non93_dns AS (SELECT 'non93_dns' AS sec, CAST(time AS VARCHAR) AS t, event_uid AS uid, COALESCE(src_hostname,'') || '(' || COALESCE(src_ip,'') || ') q=' || COALESCE(query_hostname,'') || ' ans=' || COALESCE(answer,'') AS detail FROM dns WHERE answer NOT LIKE '93.184.%' LIMIT 10), spray_check AS (SELECT 'spray_ip' AS sec, CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) AS t, src_ip AS uid, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ' users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) AS detail FROM auth WHERE is_success = false GROUP BY src_ip HAVING COUNT(DISTINCT user_uid) >= 3 ORDER BY (MAX(time)-MIN(time)) ASC LIMIT 10) SELECT * FROM needle_other UNION ALL SELECT * FROM ws1_other UNION ALL SELECT * FROM weird_proc UNION ALL SELECT * FROM non198_auth UNION ALL SELECT * FROM weird_api UNION ALL SELECT * FROM non93_dns UNION ALL SELECT * FROM spray_check LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 39.95,
+   "agy_s": 38.051657145,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 45379,
+    "output_tokens": 8739,
+    "thinking_tokens": 6453,
+    "cache_read_tokens": 39420,
+    "total_tokens": 54118
+   },
+   "est_prompt_tokens": 12323,
+   "est_reply_tokens": 1576,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH fail_top AS (SELECT 'fail_top' AS sec, src_ip AS k, 'fails=' || COUNT(*) || ',users=' || COUNT(DISTINCT user_uid) || ',span_s=' || ROUND((MAX(time)-MIN(time))/1000.0,1) || ',min=' || MIN(time) || ',max=' || MAX(time) AS v FROM auth WHERE is_success = false GROUP BY src_ip HAVING COUNT(DISTINCT user_uid) >= 3 ORDER BY COUNT(*) DESC, (MAX(time)-MIN(time)) ASC LIMIT 10), fail_1h AS (SELECT 'fail_1h' AS sec, a1.src_ip AS k, a1.user_uid || '@' || a1.time || ' vs ' || a2.user_uid || '@' || a2.time || ' diff_s=' || ROUND((a2.time - a1.time)/1000.0,1) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid < a2.user_uid AND ABS(a2.time - a1.time) <= 3600000 LIMIT 10), needle_api_det AS (SELECT 'api_det' AS sec, event_uid AS k, time || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | res=' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'NULL') || ':' || COALESCE(mfa_value,'NULL') || ' | ' || COALESCE(aws_region,'') AS v FROM api WHERE (event_uid LIKE '%needle%' OR actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7') AND event_uid NOT LIKE 'api-needle-exfil-%'), exfil_sum AS (SELECT 'exfil_sum' AS sec, MIN(event_uid) || '..' || MAX(event_uid) AS k, 'cnt=' || COUNT(*) || ',min=' || MIN(time) || ',max=' || MAX(time) || ',res=' || MIN(resource) || '..' || MAX(",
+   "sql": "WITH fail_top AS (SELECT 'fail_top' AS sec, src_ip AS k, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) || ',span_s=' || CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) || ',min=' || CAST(MIN(time) AS VARCHAR) || ',max=' || CAST(MAX(time) AS VARCHAR) AS v FROM auth WHERE is_success = false GROUP BY src_ip HAVING COUNT(DISTINCT user_uid) >= 3 ORDER BY COUNT(*) DESC, (MAX(time)-MIN(time)) ASC LIMIT 10), fail_1h AS (SELECT 'fail_1h' AS sec, a1.src_ip AS k, a1.user_uid || '@' || CAST(a1.time AS VARCHAR) || ' vs ' || a2.user_uid || '@' || CAST(a2.time AS VARCHAR) || ' diff_s=' || CAST(ROUND((a2.time - a1.time)/1000.0,1) AS VARCHAR) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid < a2.user_uid AND ABS(a2.time - a1.time) <= 3600000 LIMIT 10), needle_api_det AS (SELECT 'api_det' AS sec, event_uid AS k, CAST(time AS VARCHAR) || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | res=' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'NULL') || ':' || COALESCE(mfa_value,'NULL') || ' | ' || COALESCE(aws_region,'') AS v FROM api WHERE (event_uid LIKE '%needle%' OR actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7') AND event_uid NOT LIKE 'api-needle-exfil-%'), exfil_sum AS (SELECT 'exfil_sum' AS sec, MIN(event_uid) || '..' || MAX(event_uid) AS k, 'cnt=' || CAST(COUNT(*) AS VARCHAR) || ',min=' || CAST(MIN(time) AS VARCHAR) || ',max=' || CAST(MAX(time) AS VARCHAR) || ',res=' || COALESCE(MIN(resource),'') || '..' || COALESCE(MAX(resource),'') || ',mfa=' || COALESCE(CAST(MIN(mfa_present) AS VARCHAR),'NULL') AS v FROM api WHERE event_uid LIKE 'api-needle-exfil-%'), ws2_and_sid AS (SELECT 'sid_1107' AS sec, event_uid AS k, device_hostname || ' | ' || CAST(time AS VARCHAR) || ' | ' || COALESCE(cmd_line,'') AS v FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'ws2_ev', event_uid, 'proc:' || device_hostname || '|' || CAST(time AS VARCHAR) FROM process WHERE device_hostname = 'WS2' UNION ALL SELECT 'ws2_ev', event_uid, 'net:' || COALESCE(src_hostname,'') || '->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || '|' || CAST(time AS VARCHAR) FROM network WHERE src_hostname = 'WS2' OR dst_ip = '203.0.113.7' OR src_ip = '203.0.113.7' UNION ALL SELECT 'ws2_ev', event_uid, 'dns:' || COALESCE(src_hostname,'') || ' q=' || COALESCE(query_hostname,'') || '|' || CAST(time AS VARCHAR) FROM dns WHERE src_hostname = 'WS2' OR answer = '203.0.113.7' UNION ALL SELECT 'ws2_ev', event_uid, 'sess:' || COALESCE(host,'') || '|' || COALESCE(user_uid,'') || '|' || CAST(time AS VARCHAR) FROM session WHERE host = 'WS2' UNION ALL SELECT 'ws2_ev', event_uid, 'auth:' || COALESCE(user_uid,'') || '|' || COALESCE(src_ip,'') || '->' || COALESCE(target_host,'') || '|' || outcome || '|' || CAST(time AS VARCHAR) FROM auth WHERE target_host = 'WS2' OR src_ip = '203.0.113.7') SELECT * FROM fail_top UNION ALL SELECT * FROM fail_1h UNION ALL SELECT * FROM needle_api_det UNION ALL SELECT * FROM exfil_sum UNION ALL SELECT * FROM ws2_and_sid LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 10,
+   "wall_s": 40.1,
+   "agy_s": 38.134924411,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 46861,
+    "output_tokens": 7675,
+    "thinking_tokens": 5281,
+    "cache_read_tokens": 40682,
+    "total_tokens": 54536
+   },
+   "est_prompt_tokens": 13209,
+   "est_reply_tokens": 1671,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH fail_top AS (SELECT 'fail_top' AS sec, src_ip AS k, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) || ',span_s=' || CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) || ',min=' || CAST(MIN(time) AS VARCHAR) || ',max=' || CAST(MAX(time) AS VARCHAR) AS v FROM auth WHERE is_success = false GROUP BY src_ip HAVING COUNT(DISTINCT user_uid) >= 3 ORDER BY COUNT(*) DESC, (MAX(time)-MIN(time)) ASC LIMIT 5), fail_6h AS (SELECT 'fail_6h' AS sec, a1.src_ip AS k, a1.user_uid || '@' || CAST(a1.time AS VARCHAR) || ' vs ' || a2.user_uid || '@' || CAST(a2.time AS VARCHAR) || ' diff_s=' || CAST(ROUND((a2.time - a1.time)/1000.0,1) AS VARCHAR) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid < a2.user_uid AND ABS(a2.time - a1.time) <= 21600000 LIMIT 10), needle_api_det AS (SELECT 'api_det' AS sec, event_uid AS k, CAST(time AS VARCHAR) || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | res=' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'NULL') || ':' || COALESCE(CAST(mfa_value AS VARCHAR),'NULL') || ' | ' || COALESCE(aws_region,'') AS v FROM api WHERE (event_uid LIKE '%needle%' OR actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7') AND event_uid NOT LIKE 'api-needle-exfil-%'), exfil_sum AS (SELECT 'exfil_",
+   "sql": "WITH fail_top AS (SELECT 'fail_top' AS sec, src_ip AS k, 'fails=' || CAST(COUNT(*) AS VARCHAR) || ',users=' || CAST(COUNT(DISTINCT user_uid) AS VARCHAR) || ',span_s=' || CAST(ROUND((MAX(time)-MIN(time))/1000.0,1) AS VARCHAR) || ',min=' || CAST(MIN(time) AS VARCHAR) || ',max=' || CAST(MAX(time) AS VARCHAR) AS v FROM auth WHERE is_success = false GROUP BY src_ip HAVING COUNT(DISTINCT user_uid) >= 3 ORDER BY COUNT(*) DESC, (MAX(time)-MIN(time)) ASC LIMIT 5), fail_6h AS (SELECT 'fail_6h' AS sec, a1.src_ip AS k, a1.user_uid || '@' || CAST(a1.time AS VARCHAR) || ' vs ' || a2.user_uid || '@' || CAST(a2.time AS VARCHAR) || ' diff_s=' || CAST(ROUND((a2.time - a1.time)/1000.0,1) AS VARCHAR) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid < a2.user_uid AND ABS(a2.time - a1.time) <= 21600000 LIMIT 10), needle_api_det AS (SELECT 'api_det' AS sec, event_uid AS k, CAST(time AS VARCHAR) || ' | ' || COALESCE(actor_user_uid,'') || ' | ' || COALESCE(src_ip,'') || ' | ' || COALESCE(service,'') || ':' || COALESCE(api_operation,'') || ' | res=' || COALESCE(resource,'') || ' | mfa=' || COALESCE(CAST(mfa_present AS VARCHAR),'NULL') || ':' || COALESCE(CAST(mfa_value AS VARCHAR),'NULL') || ' | ' || COALESCE(aws_region,'') AS v FROM api WHERE (event_uid LIKE '%needle%' OR actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7') AND event_uid NOT LIKE 'api-needle-exfil-%'), exfil_sum AS (SELECT 'exfil_sum' AS sec, MIN(event_uid) || '..' || MAX(event_uid) AS k, 'cnt=' || CAST(COUNT(*) AS VARCHAR) || ',min=' || CAST(MIN(time) AS VARCHAR) || ',max=' || CAST(MAX(time) AS VARCHAR) || ',res=' || COALESCE(MIN(resource),'') || '..' || COALESCE(MAX(resource),'') || ',mfa=' || COALESCE(MIN(CAST(mfa_present AS VARCHAR)),'NULL') AS v FROM api WHERE event_uid LIKE 'api-needle-exfil-%'), ws2_and_sid AS (SELECT 'sid_1107' AS sec, event_uid AS k, device_hostname || ' | ' || CAST(time AS VARCHAR) || ' | ' || COALESCE(cmd_line,'') AS v FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'ws2_ev', event_uid, 'proc:' || device_hostname || '|' || CAST(time AS VARCHAR) FROM process WHERE device_hostname = 'WS2' UNION ALL SELECT 'ws2_ev', event_uid, 'net:' || COALESCE(src_hostname,'') || '->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') || '|' || CAST(time AS VARCHAR) FROM network WHERE src_hostname = 'WS2' OR dst_ip = '203.0.113.7' OR src_ip = '203.0.113.7' UNION ALL SELECT 'ws2_ev', event_uid, 'dns:' || COALESCE(src_hostname,'') || ' q=' || COALESCE(query_hostname,'') || '|' || CAST(time AS VARCHAR) FROM dns WHERE src_hostname = 'WS2' OR answer = '203.0.113.7' UNION ALL SELECT 'ws2_ev', event_uid, 'sess:' || COALESCE(host,'') || '|' || COALESCE(user_uid,'') || '|' || CAST(time AS VARCHAR) FROM session WHERE host = 'WS2' UNION ALL SELECT 'ws2_ev', event_uid, 'auth:' || COALESCE(user_uid,'') || '|' || COALESCE(src_ip,'') || '->' || COALESCE(target_host,'') || '|' || outcome || '|' || CAST(time AS VARCHAR) FROM auth WHERE target_host = 'WS2' OR src_ip = '203.0.113.7') SELECT * FROM fail_top UNION ALL SELECT * FROM fail_6h UNION ALL SELECT * FROM needle_api_det UNION ALL SELECT * FROM exfil_sum UNION ALL SELECT * FROM ws2_and_sid LIMIT 50",
+   "rows": 22
+  },
+  {
+   "step": 11,
+   "wall_s": 55.93,
+   "agy_s": 53.824721528,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 43673,
+    "output_tokens": 11683,
+    "thinking_tokens": 11039,
+    "cache_read_tokens": 0,
+    "total_tokens": 55356
+   },
+   "est_prompt_tokens": 14754,
+   "est_reply_tokens": 485,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH close_pairs AS (SELECT 'close_pair' AS sec, a1.src_ip AS k, CAST(ABS(a2.time - a1.time)/1000.0 AS VARCHAR) || 's | ' || a1.user_uid || '@' || CAST(a1.time AS VARCHAR) || ' vs ' || a2.user_uid || '@' || CAST(a2.time AS VARCHAR) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid \\u003c a2.user_uid ORDER BY ABS(a2.time - a1.time) ASC LIMIT 15), top4_ev AS (SELECT 'top4' AS sec, src_ip AS k, CAST(time AS VARCHAR) || ' | ' || user_uid || ' | ' || COALESCE(src_country,'') || ' | ' || outcome AS v FROM auth WHERE src_ip IN ('198.51.2.181','198.51.8.66') AND is_success = false), null_ip AS (SELECT 'null_ip' AS sec, COALESCE(src_ip,'NULL') AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM auth WHERE is_success = false AND src_ip IS NULL GROUP BY src_ip), int_net AS (SELECT 'int_net' AS sec, COALESCE(src_ip,'') || '-\\u003e' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM network WHERE dst_ip LIKE '10.%' GROUP BY 1,2 LIMIT 10), needle_cnt AS (SELECT 'needle_cnt' AS sec, 'process' AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM process WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'auth', CAST(COUNT(*) AS VARCHAR) FROM auth WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'network', CAST(COUNT(*) AS VARCHAR) FROM network WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'dns', CAST(COUNT(*) A",
+   "sql": "WITH close_pairs AS (SELECT 'close_pair' AS sec, a1.src_ip AS k, CAST(ABS(a2.time - a1.time)/1000.0 AS VARCHAR) || 's | ' || a1.user_uid || '@' || CAST(a1.time AS VARCHAR) || ' vs ' || a2.user_uid || '@' || CAST(a2.time AS VARCHAR) AS v FROM auth a1 JOIN auth a2 ON a1.src_ip = a2.src_ip AND a1.is_success = false AND a2.is_success = false AND a1.user_uid < a2.user_uid ORDER BY ABS(a2.time - a1.time) ASC LIMIT 15), top4_ev AS (SELECT 'top4' AS sec, src_ip AS k, CAST(time AS VARCHAR) || ' | ' || user_uid || ' | ' || COALESCE(src_country,'') || ' | ' || outcome AS v FROM auth WHERE src_ip IN ('198.51.2.181','198.51.8.66') AND is_success = false), null_ip AS (SELECT 'null_ip' AS sec, COALESCE(src_ip,'NULL') AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM auth WHERE is_success = false AND src_ip IS NULL GROUP BY src_ip), int_net AS (SELECT 'int_net' AS sec, COALESCE(src_ip,'') || '->' || COALESCE(dst_ip,'') || ':' || COALESCE(CAST(dst_port AS VARCHAR),'') AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM network WHERE dst_ip LIKE '10.%' GROUP BY 1,2 LIMIT 10), needle_cnt AS (SELECT 'needle_cnt' AS sec, 'process' AS k, CAST(COUNT(*) AS VARCHAR) AS v FROM process WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'auth', CAST(COUNT(*) AS VARCHAR) FROM auth WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'network', CAST(COUNT(*) AS VARCHAR) FROM network WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'dns', CAST(COUNT(*) AS VARCHAR) FROM dns WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'api', CAST(COUNT(*) AS VARCHAR) FROM api WHERE event_uid LIKE '%needle%' UNION ALL SELECT 'needle_cnt', 'session', CAST(COUNT(*) AS VARCHAR) FROM session WHERE event_uid LIKE '%needle%') SELECT * FROM close_pairs UNION ALL SELECT * FROM top4_ev UNION ALL SELECT * FROM null_ip UNION ALL SELECT * FROM int_net UNION ALL SELECT * FROM needle_cnt LIMIT 50",
+   "rows": 30
+  },
+  {
+   "step": 12,
+   "wall_s": 51.76,
+   "agy_s": 49.715403659,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 55788,
+    "output_tokens": 10005,
+    "thinking_tokens": 9957,
+    "cache_read_tokens": 45940,
+    "total_tokens": 65793
+   },
+   "est_prompt_tokens": 15874,
+   "est_reply_tokens": 31,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"nothing_found\", \"findings\": []}\n{\"action\":\"answer\",\"findings\":[],\"verdict\":\"nothing_found\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 387.28,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "verdict": "nothing_found"
+ },
+ "score": {
+  "verdict": "nothing_found",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T12:24:54-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "null",
+ "level": 4,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 27,
+ "started_at": "2026-12-08T12:29:50-0500"
+}

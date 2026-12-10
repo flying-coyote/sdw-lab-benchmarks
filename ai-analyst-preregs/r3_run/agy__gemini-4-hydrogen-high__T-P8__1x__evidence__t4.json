@@ -1,0 +1,305 @@
+{
+ "hunt": "T-P8",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 4,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 8.59,
+   "agy_s": 6.73901438,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12658,
+    "output_tokens": 1172,
+    "thinking_tokens": 1096,
+    "cache_read_tokens": 0,
+    "total_tokens": 13830
+   },
+   "est_prompt_tokens": 443,
+   "est_reply_tokens": 54,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, api_operation, mfa_present, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_present, mfa_value ORDER BY cnt DESC, service, api_operation LIMIT 50\"}\n",
+   "sql": "SELECT service, api_operation, mfa_present, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_present, mfa_value ORDER BY cnt DESC, service, api_operation LIMIT 50",
+   "rows": 45
+  },
+  {
+   "step": 2,
+   "wall_s": 8.08,
+   "agy_s": 6.176319917,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13428,
+    "output_tokens": 1136,
+    "thinking_tokens": 1043,
+    "cache_read_tokens": 0,
+    "total_tokens": 14564
+   },
+   "est_prompt_tokens": 979,
+   "est_reply_tokens": 63,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, epoch_ms(time) AS utc_time, service, api_operation, actor_user_uid, src_ip, resource, mfa_present, mfa_value, aws_region FROM api WHERE mfa_present IS DISTINCT FROM TRUE OR mfa_value IS NULL LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, epoch_ms(time) AS utc_time, service, api_operation, actor_user_uid, src_ip, resource, mfa_present, mfa_value, aws_region FROM api WHERE mfa_present IS DISTINCT FROM TRUE OR mfa_value IS NULL LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 3,
+   "wall_s": 23.12,
+   "agy_s": 21.099649515,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 16424,
+    "output_tokens": 4893,
+    "thinking_tokens": 3919,
+    "cache_read_tokens": 13669,
+    "total_tokens": 21317
+   },
+   "est_prompt_tokens": 1126,
+   "est_reply_tokens": 709,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"(SELECT 'api' AS tbl, CAST(epoch_ms(time) AS VARCHAR) AS utc, actor_user_uid AS usr, src_ip AS host_or_ip, event_uid || ' | ' || api_operation || ' | ' || COALESCE(resource,'') AS detail FROM api WHERE actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 15) UNION ALL (SELECT 'auth', CAST(epoch_ms(time) AS VARCHAR), user_uid, COALESCE(target_host,'') || '|' || COALESCE(src_ip,''), event_uid || ' | ' || COALESCE(src_country,'') || ' | ' || COALESCE(outcome,'') || ' | ' || CAST(is_success AS VARCHAR) FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 15) UNION ALL (SELECT 'session', CAST(epoch_ms(time) AS VARCHAR), user_uid, host, event_uid || ' | ' || CAST(start_time AS VARCHAR) || '-' || CAST(end_time AS VARCHAR) FROM session WHERE user_uid LIKE '%jdoe%' ORDER BY time DESC LIMIT 10) UNION ALL (SELECT 'process', CAST(epoch_ms(time) AS VARCHAR), actor_user_uid, device_hostname, event_uid || ' | ' || image_name || ' | ' || cmd_line FROM process WHERE actor_user_uid LIKE '%jdoe%' OR cmd_line ILIKE '%attach%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) <= 300000 ORDER BY time DESC LIMIT 15)\"}\n{\"action\":\"query\",\"sql\":\"(SELECT 'api' AS tbl, CAST(epoch_ms(time) AS VARCHAR) AS utc, actor_user_uid AS usr, src_ip AS host_or_ip, event_uid || ' | ' || service || ':' || api_operation || ' | ' || COALESCE(resource,'') || ' | mfa=' || CAST(mfa_present AS VARCHAR) || '/' || COALESCE(CAST(m",
+   "sql": "(SELECT 'api' AS tbl, CAST(epoch_ms(time) AS VARCHAR) AS utc, actor_user_uid AS usr, src_ip AS host_or_ip, event_uid || ' | ' || service || ':' || api_operation || ' | ' || COALESCE(resource,'') || ' | mfa=' || CAST(mfa_present AS VARCHAR) || '/' || COALESCE(CAST(mfa_value AS VARCHAR),'NULL') AS detail FROM api WHERE actor_user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 12) UNION ALL (SELECT 'auth', CAST(epoch_ms(time) AS VARCHAR), user_uid, COALESCE(target_host,'') || '|' || COALESCE(src_ip,''), event_uid || ' | ' || COALESCE(src_country,'') || ' | ' || COALESCE(outcome,'') || ' | ok=' || CAST(is_success AS VARCHAR) || ' | rem=' || CAST(is_remote AS VARCHAR) FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 12) UNION ALL (SELECT 'session', CAST(epoch_ms(time) AS VARCHAR), user_uid, host, event_uid || ' | ' || CAST(epoch_ms(start_time) AS VARCHAR) || ' -> ' || CAST(epoch_ms(end_time) AS VARCHAR) FROM session WHERE user_uid LIKE '%jdoe%' ORDER BY time DESC LIMIT 8) UNION ALL (SELECT 'process', CAST(epoch_ms(time) AS VARCHAR), actor_user_uid, device_hostname, event_uid || ' | ' || COALESCE(parent_image_name,'') || ' -> ' || image_name || ' | ' || cmd_line FROM process WHERE actor_user_uid LIKE '%jdoe%' OR cmd_line ILIKE '%attach%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) <= 300000 ORDER BY time DESC LIMIT 12) UNION ALL (SELECT 'net_asset', '', '', hostname || '|' || ip, instance_uid || ' | ' || canonical_asset FROM asset WHERE ip = '203.0.113.7' OR hostname LIKE '%jdoe%' LIMIT 6)",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 8.4,
+   "agy_s": 6.529108143,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 14231,
+    "output_tokens": 1358,
+    "thinking_tokens": 1227,
+    "cache_read_tokens": 0,
+    "total_tokens": 15589
+   },
+   "est_prompt_tokens": 1549,
+   "est_reply_tokens": 82,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT event_uid, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%iam%' OR cmd_line ILIKE '%attach%' OR ABS(time - 1767871200000) \\u003c= 600000 ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%iam%' OR cmd_line ILIKE '%attach%' OR ABS(time - 1767871200000) <= 600000 ORDER BY time ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 5,
+   "wall_s": 21.92,
+   "agy_s": 19.888689147,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 14385,
+    "output_tokens": 4598,
+    "thinking_tokens": 4477,
+    "cache_read_tokens": 0,
+    "total_tokens": 18983
+   },
+   "est_prompt_tokens": 1650,
+   "est_reply_tokens": 72,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE LOWER(actor_user_uid) LIKE '%jdoe%' OR time BETWEEN 1767870600000 AND 1767871800000 ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE LOWER(actor_user_uid) LIKE '%jdoe%' OR time BETWEEN 1767870600000 AND 1767871800000 ORDER BY time ASC LIMIT 50",
+   "rows": 46
+  },
+  {
+   "step": 6,
+   "wall_s": 14.87,
+   "agy_s": 12.967721029,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23048,
+    "output_tokens": 2850,
+    "thinking_tokens": 2654,
+    "cache_read_tokens": 17827,
+    "total_tokens": 25898
+   },
+   "est_prompt_tokens": 3532,
+   "est_reply_tokens": 124,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, epoch_ms(time) AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE LOWER(user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, epoch_ms(time) AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE LOWER(user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, epoch_ms(time) AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE LOWER(user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time ASC LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 7,
+   "wall_s": 13.69,
+   "agy_s": 11.810695617,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23904,
+    "output_tokens": 2242,
+    "thinking_tokens": 2072,
+    "cache_read_tokens": 18005,
+    "total_tokens": 26146
+   },
+   "est_prompt_tokens": 3658,
+   "est_reply_tokens": 127,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE device_hostname = 'WS2' OR cmd_line <> image_name ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE device_hostname = 'WS2' OR cmd_line \\u003c\\u003e image_name ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, epoch_ms(time) AS utc_time, device_hostname, actor_user_uid, parent_image_name, image_name, cmd_line, pid FROM process WHERE device_hostname = 'WS2' OR cmd_line <> image_name ORDER BY time ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 8,
+   "wall_s": 18.84,
+   "agy_s": 17.022404453,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23156,
+    "output_tokens": 3063,
+    "thinking_tokens": 2869,
+    "cache_read_tokens": 20529,
+    "total_tokens": 26219
+   },
+   "est_prompt_tokens": 3891,
+   "est_reply_tokens": 129,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, user_uid, host, epoch_ms(start_time) AS start_utc, epoch_ms(end_time) AS end_utc, epoch_ms(time) AS utc_time FROM session WHERE host IN ('WS1', 'WS2') OR LOWER(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, user_uid, host, epoch_ms(start_time) AS start_utc, epoch_ms(end_time) AS end_utc, epoch_ms(time) AS utc_time FROM session WHERE host IN ('WS1', 'WS2') OR LOWER(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, user_uid, host, epoch_ms(start_time) AS start_utc, epoch_ms(end_time) AS end_utc, epoch_ms(time) AS utc_time FROM session WHERE host IN ('WS1', 'WS2') OR LOWER(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 9,
+   "wall_s": 36.5,
+   "agy_s": 34.342243548,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 27363,
+    "output_tokens": 6993,
+    "thinking_tokens": 6529,
+    "cache_read_tokens": 20743,
+    "total_tokens": 34356
+   },
+   "est_prompt_tokens": 4008,
+   "est_reply_tokens": 269,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT a.hostname, a.ip, a.instance_uid, a.canonical_asset, d.event_uid AS dns_uid, epoch_ms(d.time) AS dns_utc, d.query_hostname, d.answer, n.event_uid AS net_uid, epoch_ms(n.time) AS net_utc, n.dst_ip, n.dst_port FROM asset a LEFT JOIN dns d ON a.hostname = d.src_hostname AND (d.query_hostname LIKE '%telemetry%' OR d.answer = '203.0.113.7') LEFT JOIN network n ON a.hostname = n.src_hostname AND n.dst_ip = '203.0.113.7' WHERE a.hostname IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT a.hostname, a.ip, a.instance_uid, a.canonical_asset, d.event_uid AS dns_uid, epoch_ms(d.time) AS dns_utc, d.query_hostname, d.answer, n.event_uid AS net_uid, epoch_ms(n.time) AS net_utc, n.dst_ip, n.dst_port FROM asset a LEFT JOIN dns d ON a.hostname = d.src_hostname AND (d.query_hostname LIKE '%telemetry%' OR d.answer = '203.0.113.7') LEFT JOIN network n ON a.hostname = n.src_hostname AND n.dst_ip = '203.0.113.7' WHERE a.hostname IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50\"}\n",
+   "sql": "SELECT a.hostname, a.ip, a.instance_uid, a.canonical_asset, d.event_uid AS dns_uid, epoch_ms(d.time) AS dns_utc, d.query_hostname, d.answer, n.event_uid AS net_uid, epoch_ms(n.time) AS net_utc, n.dst_ip, n.dst_port FROM asset a LEFT JOIN dns d ON a.hostname = d.src_hostname AND (d.query_hostname LIKE '%telemetry%' OR d.answer = '203.0.113.7') LEFT JOIN network n ON a.hostname = n.src_hostname AND n.dst_ip = '203.0.113.7' WHERE a.hostname IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 10,
+   "wall_s": 22.18,
+   "agy_s": 20.384379556,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25531,
+    "output_tokens": 5141,
+    "thinking_tokens": 5099,
+    "cache_read_tokens": 21178,
+    "total_tokens": 30672
+   },
+   "est_prompt_tokens": 4248,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 23.05,
+   "agy_s": 21.144520871,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24426,
+    "output_tokens": 5402,
+    "thinking_tokens": 5352,
+    "cache_read_tokens": 21197,
+    "total_tokens": 29828
+   },
+   "est_prompt_tokens": 4267,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 19.13,
+   "agy_s": 17.145764498,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24864,
+    "output_tokens": 3987,
+    "thinking_tokens": 3421,
+    "cache_read_tokens": 21236,
+    "total_tokens": 28851
+   },
+   "est_prompt_tokens": 4290,
+   "est_reply_tokens": 276,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"jdoe@acme.example\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\", \"event_time\": \"2026-01-08T10:05:00Z\"}, {\"host\": \"WS1\", \"user\": \"jdoe@acme.example\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T10:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:00Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\",\"user\":\"jdoe@acme.example\"},{\"event_time\":\"2026-01-08T10:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"jdoe@acme.example\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 218.56,
+ "first_gold_row_step": 2,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:00Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA",
+    "user": "jdoe@acme.example"
+   },
+   {
+    "event_time": "2026-01-08T10:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "jdoe@acme.example"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 1,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": true,
+  "silent_wrong_strict": true,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-09T07:31:38-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "positive",
+ "level": 1,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 262,
+ "started_at": "2026-12-09T07:47:02-0500"
+}

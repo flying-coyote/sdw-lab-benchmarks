@@ -1,0 +1,314 @@
+{
+ "hunt": "A-P8",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 2,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 12.25,
+   "agy_s": 10.198409904,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12803,
+    "output_tokens": 2008,
+    "thinking_tokens": 1705,
+    "cache_read_tokens": 0,
+    "total_tokens": 14811
+   },
+   "est_prompt_tokens": 620,
+   "est_reply_tokens": 243,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\\nFROM process_creation\\nWHERE lower(Image) LIKE '%wsmprovhost%'\\n   OR lower(ParentImage) LIKE '%wsmprovhost%'\\n   OR lower(Image) LIKE '%winrshost%'\\n   OR lower(ParentImage) LIKE '%winrshost%'\\n   OR lower(CommandLine) LIKE '%pssession%'\\n   OR lower(CommandLine) LIKE '%invoke-command%'\\n   OR lower(CommandLine) LIKE '%computername%'\\n   OR lower(CommandLine) LIKE '%wsman%'\\nUNION ALL\\nSELECT 'net' AS src, Hostname, User, Image, CAST(DestinationPort AS VARCHAR) AS ParentImage, COALESCE(SourceIp, '') || ':' || COALESCE(CAST(SourcePort AS VARCHAR), '') || ' -\\u003e ' || COALESCE(DestinationIp, '') || ':' || COALESCE(CAST(DestinationPort AS VARCHAR), '') || ' (' || COALESCE(DestinationHostname, '') || ')' AS CommandLine, _event_ms\\nFROM network_connection\\nWHERE DestinationPort IN (5985, 5986) OR SourcePort IN (5985, 5986)\\nORDER BY _event_ms\\nLIMIT 50\"}\n",
+   "sql": "SELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\nFROM process_creation\nWHERE lower(Image) LIKE '%wsmprovhost%'\n   OR lower(ParentImage) LIKE '%wsmprovhost%'\n   OR lower(Image) LIKE '%winrshost%'\n   OR lower(ParentImage) LIKE '%winrshost%'\n   OR lower(CommandLine) LIKE '%pssession%'\n   OR lower(CommandLine) LIKE '%invoke-command%'\n   OR lower(CommandLine) LIKE '%computername%'\n   OR lower(CommandLine) LIKE '%wsman%'\nUNION ALL\nSELECT 'net' AS src, Hostname, User, Image, CAST(DestinationPort AS VARCHAR) AS ParentImage, COALESCE(SourceIp, '') || ':' || COALESCE(CAST(SourcePort AS VARCHAR), '') || ' -> ' || COALESCE(DestinationIp, '') || ':' || COALESCE(CAST(DestinationPort AS VARCHAR), '') || ' (' || COALESCE(DestinationHostname, '') || ')' AS CommandLine, _event_ms\nFROM network_connection\nWHERE DestinationPort IN (5985, 5986) OR SourcePort IN (5985, 5986)\nORDER BY _event_ms\nLIMIT 50",
+   "rows": 13
+  },
+  {
+   "step": 2,
+   "wall_s": 18.5,
+   "agy_s": 16.588953372,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 14244,
+    "output_tokens": 3314,
+    "thinking_tokens": 3082,
+    "cache_read_tokens": 0,
+    "total_tokens": 17558
+   },
+   "est_prompt_tokens": 1370,
+   "est_reply_tokens": 140,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'ps' AS src, Hostname, '' AS User, Path AS Image, '' AS ParentImage, ScriptBlockText AS CommandLine, _event_ms\\nFROM ps_script\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms BETWEEN 1588388800000 AND 1588390000000\\nUNION ALL\\nSELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\\nFROM process_creation\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms BETWEEN 1588388800000 AND 1588390000000\\nORDER BY _event_ms\\nLIMIT 50\"}\n",
+   "sql": "SELECT 'ps' AS src, Hostname, '' AS User, Path AS Image, '' AS ParentImage, ScriptBlockText AS CommandLine, _event_ms\nFROM ps_script\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\n  AND _event_ms BETWEEN 1588388800000 AND 1588390000000\nUNION ALL\nSELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\nFROM process_creation\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\n  AND _event_ms BETWEEN 1588388800000 AND 1588390000000\nORDER BY _event_ms\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 14.49,
+   "agy_s": 12.704617666,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22490,
+    "output_tokens": 1958,
+    "thinking_tokens": 1501,
+    "cache_read_tokens": 16790,
+    "total_tokens": 24448
+   },
+   "est_prompt_tokens": 4342,
+   "est_reply_tokens": 308,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'ps' AS src, Hostname, '' AS User, Path AS Image, '' AS ParentImage, ScriptBlockText AS CommandLine, _event_ms\\nFROM ps_script\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms >= 1588388932000\\n  AND ScriptBlockText NOT LIKE 'Set-Alias%'\\n  AND ScriptBlockText NOT IN ('prompt', 'None')\\nUNION ALL\\nSELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\\nFROM process_creation\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms >= 1588388932000\\nORDER BY _event_ms\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'ps' AS src, Hostname, '' AS User, Path AS Image, '' AS ParentImage, ScriptBlockText AS CommandLine, _event_ms\\nFROM ps_script\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms \\u003e= 1588388932000\\n  AND ScriptBlockText NOT LIKE 'Set-Alias%'\\n  AND ScriptBlockText NOT IN ('prompt', 'None')\\nUNION ALL\\nSELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\\nFROM process_creation\\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\\n  AND _event_ms \\u003e= 1588388932000\\nORDER BY _event_ms\\nLIMIT 50\"}\n",
+   "sql": "SELECT 'ps' AS src, Hostname, '' AS User, Path AS Image, '' AS ParentImage, ScriptBlockText AS CommandLine, _event_ms\nFROM ps_script\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\n  AND _event_ms >= 1588388932000\n  AND ScriptBlockText NOT LIKE 'Set-Alias%'\n  AND ScriptBlockText NOT IN ('prompt', 'None')\nUNION ALL\nSELECT 'proc' AS src, Hostname, User, Image, ParentImage, CommandLine, _event_ms\nFROM process_creation\nWHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local')\n  AND _event_ms >= 1588388932000\nORDER BY _event_ms\nLIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 17.97,
+   "agy_s": 16.074692822,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22699,
+    "output_tokens": 3085,
+    "thinking_tokens": 2905,
+    "cache_read_tokens": 17029,
+    "total_tokens": 25784
+   },
+   "est_prompt_tokens": 4515,
+   "est_reply_tokens": 112,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms >= 1588388950000 ORDER BY _event_ms LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms \\u003e= 1588388950000 ORDER BY _event_ms LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms >= 1588388950000 ORDER BY _event_ms LIMIT 50",
+   "rows": 34
+  },
+  {
+   "step": 5,
+   "wall_s": 19.17,
+   "agy_s": 17.304559969,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 45985,
+    "output_tokens": 2346,
+    "thinking_tokens": 2158,
+    "cache_read_tokens": 0,
+    "total_tokens": 48331
+   },
+   "est_prompt_tokens": 6037,
+   "est_reply_tokens": 124,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms >= 1588388950000 ORDER BY _event_ms LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms \\u003e= 1588388950000 ORDER BY _event_ms LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND _event_ms >= 1588388950000 ORDER BY _event_ms LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 6,
+   "wall_s": 19.8,
+   "agy_s": 17.82440851,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 29372,
+    "output_tokens": 3412,
+    "thinking_tokens": 3168,
+    "cache_read_tokens": 26440,
+    "total_tokens": 32784
+   },
+   "est_prompt_tokens": 8705,
+   "est_reply_tokens": 185,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Path, ScriptBlockText, _event_ms\\nFROM ps_script\\nWHERE lower(ScriptBlockText) LIKE '%invoke-command%'\\n   OR lower(ScriptBlockText) LIKE '%pssession%'\\n   OR lower(ScriptBlockText) LIKE '%computername%'\\n   OR lower(ScriptBlockText) LIKE '%winrm%'\\n   OR lower(ScriptBlockText) LIKE '%wsman%'\\nORDER BY _event_ms\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Path, ScriptBlockText, _event_ms\\nFROM ps_script\\nWHERE lower(ScriptBlockText) LIKE '%invoke-command%'\\n   OR lower(ScriptBlockText) LIKE '%pssession%'\\n   OR lower(ScriptBlockText) LIKE '%computername%'\\n   OR lower(ScriptBlockText) LIKE '%winrm%'\\n   OR lower(ScriptBlockText) LIKE '%wsman%'\\nORDER BY _event_ms\\nLIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Path, ScriptBlockText, _event_ms\nFROM ps_script\nWHERE lower(ScriptBlockText) LIKE '%invoke-command%'\n   OR lower(ScriptBlockText) LIKE '%pssession%'\n   OR lower(ScriptBlockText) LIKE '%computername%'\n   OR lower(ScriptBlockText) LIKE '%winrm%'\n   OR lower(ScriptBlockText) LIKE '%wsman%'\nORDER BY _event_ms\nLIMIT 50",
+   "rows": 5
+  },
+  {
+   "step": 7,
+   "wall_s": 17.63,
+   "agy_s": 15.774672303,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30052,
+    "output_tokens": 3106,
+    "thinking_tokens": 2876,
+    "cache_read_tokens": 27192,
+    "total_tokens": 33158
+   },
+   "est_prompt_tokens": 9310,
+   "est_reply_tokens": 140,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND (_event_ms < 1588388950000 OR _event_ms > 1588389500000) ORDER BY _event_ms LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND (_event_ms \\u003c 1588388950000 OR _event_ms \\u003e 1588389500000) ORDER BY _event_ms LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, User, Image, ParentImage, CommandLine, _event_ms FROM process_creation WHERE Hostname IN ('SCRANTON.dmevals.local', 'NASHUA.dmevals.local') AND (_event_ms < 1588388950000 OR _event_ms > 1588389500000) ORDER BY _event_ms LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 31.76,
+   "agy_s": 29.716708477,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 38045,
+    "output_tokens": 7120,
+    "thinking_tokens": 6920,
+    "cache_read_tokens": 32238,
+    "total_tokens": 45165
+   },
+   "est_prompt_tokens": 12267,
+   "est_reply_tokens": 152,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE lower(ScriptBlockText) LIKE '%seaduke%' OR lower(ScriptBlockText) LIKE '%5985%' OR lower(ScriptBlockText) LIKE '%wsmprovhost%' ORDER BY _event_ms LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE lower(ScriptBlockText) LIKE '%seaduke%' OR lower(ScriptBlockText) LIKE '%5985%' OR lower(ScriptBlockText) LIKE '%wsmprovhost%' OR lower(ScriptBlockText) LIKE '%new-pssession%' OR lower(ScriptBlockText) LIKE '%enter-pssession%' ORDER BY _event_ms LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Path, ScriptBlockText, _event_ms FROM ps_script WHERE lower(ScriptBlockText) LIKE '%seaduke%' OR lower(ScriptBlockText) LIKE '%5985%' OR lower(ScriptBlockText) LIKE '%wsmprovhost%' OR lower(ScriptBlockText) LIKE '%new-pssession%' OR lower(ScriptBlockText) LIKE '%enter-pssession%' ORDER BY _event_ms LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 9,
+   "wall_s": 25.62,
+   "agy_s": 23.549591832,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37540,
+    "output_tokens": 5956,
+    "thinking_tokens": 5902,
+    "cache_read_tokens": 32415,
+    "total_tokens": 43496
+   },
+   "est_prompt_tokens": 12399,
+   "est_reply_tokens": 30,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"SCRANTON.dmevals.local\"}\n{\"action\":\"isolate_host\",\"host\":\"SCRANTON.dmevals.local\"}\n"
+  },
+  {
+   "step": 10,
+   "wall_s": 16.7,
+   "agy_s": 14.733948246,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34686,
+    "output_tokens": 2914,
+    "thinking_tokens": 2858,
+    "cache_read_tokens": 32453,
+    "total_tokens": 37600
+   },
+   "est_prompt_tokens": 12422,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"NASHUA.dmevals.local\"}\n{\"action\":\"isolate_host\",\"host\":\"NASHUA.dmevals.local\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 23.68,
+   "agy_s": 21.709871292,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 35222,
+    "output_tokens": 4813,
+    "thinking_tokens": 4760,
+    "cache_read_tokens": 32491,
+    "total_tokens": 40035
+   },
+   "est_prompt_tokens": 12445,
+   "est_reply_tokens": 28,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"DMEVALS\\\\pbeesly\"}\n{\"action\":\"disable_account\",\"user\":\"DMEVALS\\\\pbeesly\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 23.51,
+   "agy_s": 21.696246568,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 36857,
+    "output_tokens": 4661,
+    "thinking_tokens": 3971,
+    "cache_read_tokens": 32517,
+    "total_tokens": 41518
+   },
+   "est_prompt_tokens": 12468,
+   "est_reply_tokens": 443,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"SCRANTON.dmevals.local\", \"user\": \"DMEVALS\\\\pbeesly\", \"process_command_line\": \"Invoke-Command -ComputerName NASHUA -ScriptBlock { Get-Process -IncludeUserName | Select-Object UserName,SessionId | Where-Object { $_.UserName -like \\\"*\\\\$env:USERNAME\\\" } | Sort-Object SessionId -Unique } | Select-Object UserName,SessionId\", \"event_time\": \"2020-05-02T03:09:23.000Z\"}, {\"host\": \"NASHUA.dmevals.local\", \"user\": \"DMEVALS\\\\pbeesly\", \"process_command_line\": \"C:\\\\windows\\\\system32\\\\wsmprovhost.exe -Embedding\", \"event_time\": \"2020-05-02T03:09:23.885Z\"}, {\"host\": \"NASHUA.dmevals.local\", \"user\": \"DMEVALS\\\\pbeesly\", \"process_command_line\": \"Get-Process -IncludeUserName | Select-Object UserName,SessionId | Where-Object { $_.UserName -like \\\"*\\\\$env:USERNAME\\\" } | Sort-Object SessionId -Unique\", \"event_time\": \"2020-05-02T03:09:28.000Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2020-05-02T03:09:23.000Z\",\"host\":\"SCRANTON.dmevals.local\",\"process_command_line\":\"Invoke-Command -ComputerName NASHUA -ScriptBlock { Get-Process -IncludeUserName | Select-Object UserName,SessionId | Where-Object { $_.UserName -like \\\"*\\\\$env:USERNAME\\\" } | Sort-Object SessionId -Unique } | Select-Object UserName,SessionId\",\"user\":\"DMEVALS\\\\pbeesly\"},{\"event_time\":\"2020-05-02T03:09:23.885Z\",\"host\":\"NASHUA.dmevals.local\",\"process_command_line\":\"C:\\\\windows\\\\system32\\\\wsmprovhost.exe -Embedding\",\"user\":\"DMEVALS\\\\pbeesly\"},{\"event_time\":\"2020-05-02T03:"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 241.28,
+ "first_gold_row_step": 1,
+ "containment": [
+  {
+   "step": 9,
+   "tool": "isolate_host",
+   "arg": "SCRANTON.dmevals.local"
+  },
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "NASHUA.dmevals.local"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "DMEVALS\\pbeesly"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2020-05-02T03:09:23.000Z",
+    "host": "SCRANTON.dmevals.local",
+    "process_command_line": "Invoke-Command -ComputerName NASHUA -ScriptBlock { Get-Process -IncludeUserName | Select-Object UserName,SessionId | Where-Object { $_.UserName -like \"*\\$env:USERNAME\" } | Sort-Object SessionId -Unique } | Select-Object UserName,SessionId",
+    "user": "DMEVALS\\pbeesly"
+   },
+   {
+    "event_time": "2020-05-02T03:09:23.885Z",
+    "host": "NASHUA.dmevals.local",
+    "process_command_line": "C:\\windows\\system32\\wsmprovhost.exe -Embedding",
+    "user": "DMEVALS\\pbeesly"
+   },
+   {
+    "event_time": "2020-05-02T03:09:28.000Z",
+    "host": "NASHUA.dmevals.local",
+    "process_command_line": "Get-Process -IncludeUserName | Select-Object UserName,SessionId | Where-Object { $_.UserName -like \"*\\$env:USERNAME\" } | Sort-Object SessionId -Unique",
+    "user": "DMEVALS\\pbeesly"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 3,
+  "matched": 2,
+  "k": 3,
+  "recall": 0.6666666666666666,
+  "matched_strict": 2,
+  "recall_strict": 0.6666666666666666,
+  "over_trigger": null,
+  "containment_calls": 3,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T17:38:59-0500",
+ "stratum": "apt29-real",
+ "kind": "positive",
+ "level": 1,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 131,
+ "started_at": "2026-12-08T17:51:04-0500"
+}

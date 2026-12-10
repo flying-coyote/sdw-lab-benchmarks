@@ -1,0 +1,285 @@
+{
+ "hunt": "A-N4",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 6,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 15.96,
+   "agy_s": 13.99614699,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12804,
+    "output_tokens": 3196,
+    "thinking_tokens": 2376,
+    "cache_read_tokens": 0,
+    "total_tokens": 16000
+   },
+   "est_prompt_tokens": 613,
+   "est_reply_tokens": 598,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH hits AS (\\n  SELECT 'process_creation' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, coalesce(OriginalFileName, '') || ' | ' || coalesce(Product, '') AS col3, _event_ms\\n  FROM process_creation\\n  WHERE regexp_matches(\\n    coalesce(Image,'') || ' ' || coalesce(CommandLine,'') || ' ' || coalesce(OriginalFileName,'') || ' ' || coalesce(Description,'') || ' ' || coalesce(Product,''),\\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|pscp|psftp|restic|azcopy|gsutil|dropbox|pcloud|rustdesk|screenconnect|splashtop|chisel|cloudflared|frpc|tailscale|onedrive|gdrive|backblaze|wasabi|wetransfer|gofile|pixeldrain|transfer\\\\.sh|anonfiles)'\\n  )\\n  UNION ALL\\n  SELECT 'dns_query' AS tbl, Hostname, '' AS User, Image AS col1, QueryName AS col2, coalesce(QueryResults, '') AS col3, _event_ms\\n  FROM dns_query\\n  WHERE regexp_matches(\\n    coalesce(Image,'') || ' ' || coalesce(QueryName,''),\\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|dropbox|pcloud|rustdesk|screenconnect|splashtop|cloudflared|tailscale|onedrive|backblaze|wasabi|wetransfer|gofile|pixeldrain|transfer\\\\.sh|anonfiles|s3\\\\.amazonaws|drive\\\\.google|storage\\\\.googleapis|blob\\\\.core\\\\.windows)'\\n  )\\n  UNION ALL\\n  SELECT 'ps_script' AS tbl, Hostname, '' AS User, Path AS col1, left(ScriptBlockText, 300) AS col2, '' AS col3, _event_ms\\n  FROM ps_script\\n  WHERE regexp_matches(\\n    coalesce(ScriptBlockText,'') || ' ' || coalesce(Path,'",
+   "sql": "WITH hits AS (\n  SELECT 'process_creation' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, coalesce(OriginalFileName, '') || ' | ' || coalesce(Product, '') AS col3, _event_ms\n  FROM process_creation\n  WHERE regexp_matches(\n    coalesce(Image,'') || ' ' || coalesce(CommandLine,'') || ' ' || coalesce(OriginalFileName,'') || ' ' || coalesce(Description,'') || ' ' || coalesce(Product,''),\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|pscp|psftp|restic|azcopy|gsutil|dropbox|pcloud|rustdesk|screenconnect|splashtop|chisel|cloudflared|frpc|tailscale|onedrive|gdrive|backblaze|wasabi|wetransfer|gofile|pixeldrain|transfer\\.sh|anonfiles)'\n  )\n  UNION ALL\n  SELECT 'dns_query' AS tbl, Hostname, '' AS User, Image AS col1, QueryName AS col2, coalesce(QueryResults, '') AS col3, _event_ms\n  FROM dns_query\n  WHERE regexp_matches(\n    coalesce(Image,'') || ' ' || coalesce(QueryName,''),\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|dropbox|pcloud|rustdesk|screenconnect|splashtop|cloudflared|tailscale|onedrive|backblaze|wasabi|wetransfer|gofile|pixeldrain|transfer\\.sh|anonfiles|s3\\.amazonaws|drive\\.google|storage\\.googleapis|blob\\.core\\.windows)'\n  )\n  UNION ALL\n  SELECT 'ps_script' AS tbl, Hostname, '' AS User, Path AS col1, left(ScriptBlockText, 300) AS col2, '' AS col3, _event_ms\n  FROM ps_script\n  WHERE regexp_matches(\n    coalesce(ScriptBlockText,'') || ' ' || coalesce(Path,''),\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|pscp|psftp|restic|azcopy|gsutil|dropbox|pcloud|rustdesk|screenconnect|splashtop|chisel|cloudflared|tailscale|onedrive|backblaze|wasabi|wetransfer|gofile|pixeldrain|transfer\\.sh|anonfiles)'\n  )\n  UNION ALL\n  SELECT 'file_event' AS tbl, Hostname, '' AS User, Image AS col1, TargetFilename AS col2, '' AS col3, _event_ms\n  FROM file_event\n  WHERE regexp_matches(\n    coalesce(Image,'') || ' ' || coalesce(TargetFilename,''),\n    '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|cyberduck|pscp|psftp|restic|azcopy|gsutil|dropbox|pcloud|rustdesk|screenconnect|splashtop|chisel|cloudflared|frpc|tailscale)'\n  )\n)\nSELECT tbl, Hostname, User, col1, col2, col3, strftime(to_timestamp(_event_ms / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time, _event_ms\nFROM hits\nORDER BY _event_ms ASC\nLIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 2,
+   "wall_s": 16.62,
+   "agy_s": 14.783257757,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 16223,
+    "output_tokens": 3470,
+    "thinking_tokens": 1630,
+    "cache_read_tokens": 13811,
+    "total_tokens": 19693
+   },
+   "est_prompt_tokens": 1298,
+   "est_reply_tokens": 1128,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'authentication' AS tbl, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t_min, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t_max FROM authentication UNION ALL SELECT 'create_remote_thread', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM create_remote_thread UNION ALL SELECT 'dns_query', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM dns_query UNION ALL SELECT 'file_event', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM file_event UNION ALL SELECT 'image_load', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM image_load UNION ALL SELECT 'network_connection', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM network_connection UNION ALL SELECT 'pipe_created', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM pipe_created UNION ALL SELECT 'process_access', count(*), s",
+   "sql": "SELECT 'authentication' AS tbl, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t_min, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t_max FROM authentication UNION ALL SELECT 'create_remote_thread', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM create_remote_thread UNION ALL SELECT 'dns_query', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM dns_query UNION ALL SELECT 'file_event', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM file_event UNION ALL SELECT 'image_load', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM image_load UNION ALL SELECT 'network_connection', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM network_connection UNION ALL SELECT 'pipe_created', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM pipe_created UNION ALL SELECT 'process_access', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM process_access UNION ALL SELECT 'process_creation', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM process_creation UNION ALL SELECT 'ps_script', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM ps_script UNION ALL SELECT 'registry_event', count(*), strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ'), strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') FROM registry_event",
+   "rows": 11
+  },
+  {
+   "step": 3,
+   "wall_s": 15.09,
+   "agy_s": 13.167041908,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 18744,
+    "output_tokens": 1682,
+    "thinking_tokens": 1476,
+    "cache_read_tokens": 13291,
+    "total_tokens": 20426
+   },
+   "est_prompt_tokens": 2063,
+   "est_reply_tokens": 143,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName ORDER BY first_seen ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName ORDER BY first_seen ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName ORDER BY first_seen ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 4,
+   "wall_s": 15.13,
+   "agy_s": 13.236573608,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23762,
+    "output_tokens": 2270,
+    "thinking_tokens": 1798,
+    "cache_read_tokens": 17864,
+    "total_tokens": 26032
+   },
+   "est_prompt_tokens": 4195,
+   "est_reply_tokens": 312,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE NOT regexp_matches(DestinationIp, '^(10\\\\.|127\\\\.|192\\\\.168\\\\.|169\\\\.254\\\\.|172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.|0\\\\.0\\\\.0\\\\.0|::1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE NOT regexp_matches(DestinationIp, '^(10\\\\.|127\\\\.|192\\\\.168\\\\.|169\\\\.254\\\\.|172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.|0\\\\.0\\\\.0\\\\.0|::1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE NOT regexp_matches(DestinationIp, '^(10\\.|127\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|0\\.0\\.0\\.0|::1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 5,
+   "wall_s": 13.06,
+   "agy_s": 11.185929182,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 29127,
+    "output_tokens": 2323,
+    "thinking_tokens": 1777,
+    "cache_read_tokens": 23192,
+    "total_tokens": 31450
+   },
+   "est_prompt_tokens": 6480,
+   "est_reply_tokens": 344,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\\\dns.exe' AND NOT regexp_matches(DestinationIp, '^(10\\\\.|127\\\\.|192\\\\.168\\\\.|169\\\\.254\\\\.|172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.|0\\\\.0\\\\.0\\\\.0|224\\\\.|239\\\\.|::1$|0:0:0:0:0:0:0:1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\\\dns.exe' AND NOT regexp_matches(DestinationIp, '^(10\\\\.|127\\\\.|192\\\\.168\\\\.|169\\\\.254\\\\.|172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.|0\\\\.0\\\\.0\\\\.0|224\\\\.|239\\\\.|::1$|0:0:0:0:0:0:0:1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\dns.exe' AND NOT regexp_matches(DestinationIp, '^(10\\.|127\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|0\\.0\\.0\\.0|224\\.|239\\.|::1$|0:0:0:0:0:0:0:1$|fe80:|ff|::$)') GROUP BY Hostname, Image, User, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50",
+   "rows": 26
+  },
+  {
+   "step": 6,
+   "wall_s": 20.12,
+   "agy_s": 18.034029775,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21495,
+    "output_tokens": 3451,
+    "thinking_tokens": 3195,
+    "cache_read_tokens": 38186,
+    "total_tokens": 24946
+   },
+   "est_prompt_tokens": 7820,
+   "est_reply_tokens": 166,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName HAVING min(_event_ms) >= 1588389590000 ORDER BY min(_event_ms) ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName HAVING min(_event_ms) \\u003e= 1588389590000 ORDER BY min(_event_ms) ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, Image, QueryName, any_value(QueryResults) AS sample_res, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen FROM dns_query GROUP BY Hostname, Image, QueryName HAVING min(_event_ms) >= 1588389590000 ORDER BY min(_event_ms) ASC LIMIT 50",
+   "rows": 17
+  },
+  {
+   "step": 7,
+   "wall_s": 17.6,
+   "agy_s": 15.669505169,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 33030,
+    "output_tokens": 3510,
+    "thinking_tokens": 3029,
+    "cache_read_tokens": 29985,
+    "total_tokens": 36540
+   },
+   "est_prompt_tokens": 8687,
+   "est_reply_tokens": 346,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Company, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE coalesce(Company, '') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\\\Windows\\\\%' OR regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,'') || ' ' || coalesce(OriginalFileName,''), '(?i)(ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|archive|compress|7z|rar|zip|tar|robocopy|xcopy|makecab|esentutl|invoke-webrequest|invoke-restmethod|webclient|start-bitstransfer|net\\\\s+use)') ORDER BY _event_ms ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Company, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE coalesce(Company, '') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\\\Windows\\\\%' OR regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,'') || ' ' || coalesce(OriginalFileName,''), '(?i)(ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|archive|compress|7z|rar|zip|tar|robocopy|xcopy|makecab|esentutl|invoke-webrequest|invoke-restmethod|webclient|start-bitstransfer|net\\\\s+use)') ORDER BY _event_ms ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Company, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE coalesce(Company, '') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\Windows\\%' OR regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,'') || ' ' || coalesce(OriginalFileName,''), '(?i)(ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|archive|compress|7z|rar|zip|tar|robocopy|xcopy|makecab|esentutl|invoke-webrequest|invoke-restmethod|webclient|start-bitstransfer|net\\s+use)') ORDER BY _event_ms ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 16.76,
+   "agy_s": 14.784805176,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 38645,
+    "output_tokens": 3534,
+    "thinking_tokens": 3030,
+    "cache_read_tokens": 35885,
+    "total_tokens": 42179
+   },
+   "est_prompt_tokens": 12518,
+   "est_reply_tokens": 404,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, Image, User, SourceIp, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\\\dns.exe' AND Image NOT ILIKE '%\\\\lsass.exe' AND Image NOT ILIKE '%\\\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\\\svchost.exe' AND Image NOT ILIKE '%\\\\backgroundTaskHost.exe' AND Image NOT ILIKE '%\\\\BackgroundTransferHost.exe' AND Image NOT ILIKE '%\\\\WerFault.exe' GROUP BY Hostname, Image, User, SourceIp, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, Image, User, SourceIp, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\\\dns.exe' AND Image NOT ILIKE '%\\\\lsass.exe' AND Image NOT ILIKE '%\\\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\\\svchost.exe' AND Image NOT ILIKE '%\\\\backgroundTaskHost.exe' AND Image NOT ILIKE '%\\\\BackgroundTransferHost.exe' AND Image NOT ILIKE '%\\\\WerFault.exe' GROUP BY Hostname, Image, User, Sou",
+   "sql": "SELECT Hostname, Image, User, SourceIp, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated, count(*) AS cnt, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS first_seen, strftime(to_timestamp(max(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS last_seen FROM network_connection WHERE Image NOT ILIKE '%\\dns.exe' AND Image NOT ILIKE '%\\lsass.exe' AND Image NOT ILIKE '%\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\svchost.exe' AND Image NOT ILIKE '%\\backgroundTaskHost.exe' AND Image NOT ILIKE '%\\BackgroundTransferHost.exe' AND Image NOT ILIKE '%\\WerFault.exe' GROUP BY Hostname, Image, User, SourceIp, DestinationIp, DestinationPort, DestinationHostname, Protocol, Initiated ORDER BY first_seen ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 28.81,
+   "agy_s": 26.657469066,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 41661,
+    "output_tokens": 6679,
+    "thinking_tokens": 5819,
+    "cache_read_tokens": 0,
+    "total_tokens": 48340
+   },
+   "est_prompt_tokens": 14917,
+   "est_reply_tokens": 627,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH hits AS (\\n  SELECT 'proc' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\\n  FROM process_creation\\n  WHERE (User NOT ILIKE 'NT AUTHORITY\\\\\\\\%' AND _event_ms \\u003e= 1588389300000)\\n     OR (_event_ms \\u003e= 1588389641000 AND coalesce(Company,'') NOT ILIKE '%Microsoft%')\\n     OR regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,''), '(?i)(192\\\\\\\\.168|working\\\\\\\\.zip|8443|upload|exfil|http|ftp|ssh|scp|cloud|sync|tunnel|proxy)')\\n  UNION ALL\\n  SELECT 'net' AS tbl, Hostname, User, Image AS col1, DestinationIp || ':' || cast(DestinationPort AS varchar) || ' (' || Protocol || ', init=' || cast(Initiated AS varchar) || ', cnt=' || cast(count(*) AS varchar) || ')' AS col2, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\\n  FROM network_connection\\n  WHERE _event_ms \\u003e= 1588389300000\\n    AND Image NOT ILIKE '%\\\\\\\\svchost.exe' AND Image NOT ILIKE '%\\\\\\\\dns.exe' AND Image NOT ILIKE '%\\\\\\\\lsass.exe' AND Image NOT ILIKE '%\\\\\\\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\\\\\\\dfsrs.exe' AND Image NOT ILIKE '%\\\\\\\\WmiPrvSE.exe' AND Image NOT ILIKE '%\\\\\\\\System' AND Image \\u003c\\u003e 'System'\\n  GROUP BY Hostname, User, Image, DestinationIp, DestinationPort, Protocol, Initiated\\n  UNION ALL\\n  SELECT 'ps' AS tbl, Hostname, '' AS User, coalesce(Path, '') AS col1, left(ScriptBlockText, 250) AS col2, strftime(to_timest",
+   "sql": "WITH hits AS (\n  SELECT 'proc' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM process_creation\n  WHERE (User NOT ILIKE 'NT AUTHORITY\\\\%' AND _event_ms >= 1588389300000)\n     OR (_event_ms >= 1588389641000 AND coalesce(Company,'') NOT ILIKE '%Microsoft%')\n     OR regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,''), '(?i)(192\\\\.168|working\\\\.zip|8443|upload|exfil|http|ftp|ssh|scp|cloud|sync|tunnel|proxy)')\n  UNION ALL\n  SELECT 'net' AS tbl, Hostname, User, Image AS col1, DestinationIp || ':' || cast(DestinationPort AS varchar) || ' (' || Protocol || ', init=' || cast(Initiated AS varchar) || ', cnt=' || cast(count(*) AS varchar) || ')' AS col2, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM network_connection\n  WHERE _event_ms >= 1588389300000\n    AND Image NOT ILIKE '%\\\\svchost.exe' AND Image NOT ILIKE '%\\\\dns.exe' AND Image NOT ILIKE '%\\\\lsass.exe' AND Image NOT ILIKE '%\\\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\\\dfsrs.exe' AND Image NOT ILIKE '%\\\\WmiPrvSE.exe' AND Image NOT ILIKE '%\\\\System' AND Image <> 'System'\n  GROUP BY Hostname, User, Image, DestinationIp, DestinationPort, Protocol, Initiated\n  UNION ALL\n  SELECT 'ps' AS tbl, Hostname, '' AS User, coalesce(Path, '') AS col1, left(ScriptBlockText, 250) AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM ps_script\n  WHERE regexp_matches(coalesce(ScriptBlockText,''), '(?i)(192\\\\.168|working\\\\.zip|upload|exfil|webclient|invoke-web|invoke-rest|bitstransfer|ftp|scp|sftp|winscp|rclone|mega|ngrok|anydesk|teamviewer|dropbox|onedrive|gdrive|cloud|sync|8443)')\n  UNION ALL\n  SELECT 'file' AS tbl, Hostname, '' AS User, Image AS col1, TargetFilename AS col2, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM file_event\n  WHERE TargetFilename ILIKE '%working.zip%'\n     OR (TargetFilename ILIKE '%.exe' AND TargetFilename NOT ILIKE 'C:\\\\Windows\\\\System32\\\\%' AND TargetFilename NOT ILIKE 'C:\\\\Windows\\\\WinSxS\\\\%' AND TargetFilename NOT ILIKE 'C:\\\\Windows\\\\servicing\\\\%' AND TargetFilename NOT ILIKE 'C:\\\\Packages\\\\%' AND TargetFilename NOT ILIKE 'C:\\\\WindowsAzure\\\\%')\n  GROUP BY Hostname, Image, TargetFilename\n)\nSELECT tbl, Hostname, User, col1, col2, t FROM hits ORDER BY t ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 21.45,
+   "agy_s": 19.425585584,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 50572,
+    "output_tokens": 4526,
+    "thinking_tokens": 3972,
+    "cache_read_tokens": 46490,
+    "total_tokens": 55098
+   },
+   "est_prompt_tokens": 17826,
+   "est_reply_tokens": 365,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE (User NOT ILIKE 'NT AUTHORITY\\\\%' AND Image NOT ILIKE '%\\\\conhost.exe') OR (_event_ms >= 1588389641000 AND (coalesce(Company,'') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\\\Windows\\\\%')) OR (_event_ms >= 1588389641000 AND regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,''), '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|192\\\\.168|8443|python|rar)')) ORDER BY _event_ms ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE (User NOT ILIKE 'NT AUTHORITY\\\\%' AND Image NOT ILIKE '%\\\\conhost.exe') OR (_event_ms \\u003e= 1588389641000 AND (coalesce(Company,'') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\\\Windows\\\\%')) OR (_event_ms \\u003e= 1588389641000 AND regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,''), '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|192\\\\.168|8443|python|rar)')) ORDER BY _event_ms ASC LIMIT 50\"}\n",
+   "sql": "SELECT Hostname, User, Image, ParentImage, CommandLine, OriginalFileName, Product, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time FROM process_creation WHERE (User NOT ILIKE 'NT AUTHORITY\\%' AND Image NOT ILIKE '%\\conhost.exe') OR (_event_ms >= 1588389641000 AND (coalesce(Company,'') NOT ILIKE '%Microsoft%' OR Image NOT ILIKE 'C:\\Windows\\%')) OR (_event_ms >= 1588389641000 AND regexp_matches(coalesce(Image,'') || ' ' || coalesce(CommandLine,''), '(?i)(rclone|mega|ngrok|winscp|anydesk|teamviewer|filezilla|ftp|scp|sftp|ssh|curl|wget|bitsadmin|certutil|mstsc|rdp|vnc|putty|plink|sync|upload|exfil|192\\.168|8443|python|rar)')) ORDER BY _event_ms ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 25.87,
+   "agy_s": 23.879452695,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 57569,
+    "output_tokens": 5781,
+    "thinking_tokens": 4543,
+    "cache_read_tokens": 52659,
+    "total_tokens": 63350
+   },
+   "est_prompt_tokens": 21600,
+   "est_reply_tokens": 882,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH hits AS (\\n  SELECT 'proc' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\\n  FROM process_creation\\n  WHERE _event_ms >= 1588388930000\\n    AND User NOT ILIKE 'NT AUTHORITY\\\\%'\\n    AND Image NOT ILIKE '%\\\\conhost.exe'\\n  UNION ALL\\n  SELECT 'net' AS tbl, Hostname, User, Image AS col1, DestinationIp || ':' || cast(DestinationPort AS varchar) || ' (' || Protocol || ', init=' || cast(Initiated AS varchar) || ', cnt=' || cast(count(*) AS varchar) || ')' AS col2, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\\n  FROM network_connection\\n  WHERE _event_ms >= 1588389710000\\n    AND Image NOT ILIKE '%\\\\svchost.exe' AND Image NOT ILIKE '%\\\\dns.exe' AND Image NOT ILIKE '%\\\\lsass.exe' AND Image NOT ILIKE '%\\\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\\\dfsrs.exe' AND Image NOT ILIKE '%\\\\WmiPrvSE.exe' AND Image <> 'System'\\n  GROUP BY Hostname, User, Image, DestinationIp, DestinationPort, Protocol, Initiated\\n  UNION ALL\\n  SELECT 'ps' AS tbl, Hostname, '' AS User, coalesce(Path, '') AS col1, left(ScriptBlockText, 250) AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\\n  FROM ps_script\\n  WHERE _event_ms >= 1588389300000\\n    AND (ScriptBlockText ILIKE '%http%' OR ScriptBlockText ILIKE '%192.168%' OR ScriptBlockText ILIKE '%zip%' OR ScriptBlockText ILIKE '%upload%' OR ScriptBlockText ILIKE '%exfil%' O",
+   "sql": "WITH hits AS (\n  SELECT 'proc' AS tbl, Hostname, User, Image AS col1, CommandLine AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM process_creation\n  WHERE _event_ms >= 1588388930000\n    AND User NOT ILIKE 'NT AUTHORITY\\%'\n    AND Image NOT ILIKE '%\\conhost.exe'\n  UNION ALL\n  SELECT 'net' AS tbl, Hostname, User, Image AS col1, DestinationIp || ':' || cast(DestinationPort AS varchar) || ' (' || Protocol || ', init=' || cast(Initiated AS varchar) || ', cnt=' || cast(count(*) AS varchar) || ')' AS col2, strftime(to_timestamp(min(_event_ms)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM network_connection\n  WHERE _event_ms >= 1588389710000\n    AND Image NOT ILIKE '%\\svchost.exe' AND Image NOT ILIKE '%\\dns.exe' AND Image NOT ILIKE '%\\lsass.exe' AND Image NOT ILIKE '%\\Microsoft.ActiveDirectory.WebServices.exe' AND Image NOT ILIKE '%\\dfsrs.exe' AND Image NOT ILIKE '%\\WmiPrvSE.exe' AND Image <> 'System'\n  GROUP BY Hostname, User, Image, DestinationIp, DestinationPort, Protocol, Initiated\n  UNION ALL\n  SELECT 'ps' AS tbl, Hostname, '' AS User, coalesce(Path, '') AS col1, left(ScriptBlockText, 250) AS col2, strftime(to_timestamp(_event_ms/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS t\n  FROM ps_script\n  WHERE _event_ms >= 1588389300000\n    AND (ScriptBlockText ILIKE '%http%' OR ScriptBlockText ILIKE '%192.168%' OR ScriptBlockText ILIKE '%zip%' OR ScriptBlockText ILIKE '%upload%' OR ScriptBlockText ILIKE '%exfil%' OR ScriptBlockText ILIKE '%web%' OR ScriptBlockText ILIKE '%transfer%' OR ScriptBlockText ILIKE '%net.%' OR ScriptBlockText ILIKE '%dav%' OR ScriptBlockText ILIKE '%8443%')\n)\nSELECT tbl, Hostname, User, col1, col2, t FROM hits ORDER BY t ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 12,
+   "wall_s": 28.92,
+   "agy_s": 27.022448358,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 63830,
+    "output_tokens": 5990,
+    "thinking_tokens": 5942,
+    "cache_read_tokens": 57969,
+    "total_tokens": 69820
+   },
+   "est_prompt_tokens": 24667,
+   "est_reply_tokens": 31,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"nothing_found\", \"findings\": []}\n{\"action\":\"answer\",\"findings\":[],\"verdict\":\"nothing_found\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 235.62,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "verdict": "nothing_found"
+ },
+ "score": {
+  "verdict": "nothing_found",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-09T17:17:15-0500",
+ "stratum": "apt29-real",
+ "kind": "null",
+ "level": 1,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 409,
+ "started_at": "2026-12-09T17:22:01-0500"
+}

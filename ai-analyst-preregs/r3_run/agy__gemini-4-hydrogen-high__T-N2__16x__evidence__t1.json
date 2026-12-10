@@ -1,0 +1,302 @@
+{
+ "hunt": "T-N2",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 1,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 13.15,
+   "agy_s": 11.20635831,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12661,
+    "output_tokens": 1854,
+    "thinking_tokens": 1639,
+    "cache_read_tokens": 0,
+    "total_tokens": 14515
+   },
+   "est_prompt_tokens": 439,
+   "est_reply_tokens": 139,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT\\n  src_hostname,\\n  src_ip,\\n  regexp_extract(rtrim(query_hostname, '.'), '([^.]+\\\\.[^.]+)$', 1) AS base_domain,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT query_hostname) AS uniq_q,\\n  MAX(LENGTH(query_hostname)) AS max_len,\\n  ROUND(AVG(LENGTH(query_hostname)), 1) AS avg_len,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time,\\n  arg_max(query_hostname, LENGTH(query_hostname)) AS longest_q,\\n  arg_max(answer, LENGTH(query_hostname)) AS longest_ans\\nFROM dns\\nGROUP BY 1, 2, 3\\nORDER BY max_len DESC, uniq_q DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_hostname,\n  src_ip,\n  regexp_extract(rtrim(query_hostname, '.'), '([^.]+\\.[^.]+)$', 1) AS base_domain,\n  COUNT(*) AS cnt,\n  COUNT(DISTINCT query_hostname) AS uniq_q,\n  MAX(LENGTH(query_hostname)) AS max_len,\n  ROUND(AVG(LENGTH(query_hostname)), 1) AS avg_len,\n  MIN(time) AS min_time,\n  MAX(time) AS max_time,\n  arg_max(query_hostname, LENGTH(query_hostname)) AS longest_q,\n  arg_max(answer, LENGTH(query_hostname)) AS longest_ans\nFROM dns\nGROUP BY 1, 2, 3\nORDER BY max_len DESC, uniq_q DESC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 16.12,
+   "agy_s": 14.309208509,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21200,
+    "output_tokens": 2436,
+    "thinking_tokens": 2052,
+    "cache_read_tokens": 15314,
+    "total_tokens": 23636
+   },
+   "est_prompt_tokens": 2341,
+   "est_reply_tokens": 271,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  regexp_extract(rtrim(query_hostname, '.'), '([^.]+\\\\.[^.]+)$', 1) AS base_domain,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT query_hostname) AS uniq_q,\\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\\n  MAX(LENGTH(query_hostname)) AS max_len,\\n  MIN(LENGTH(query_hostname)) AS min_len,\\n  arg_max(query_hostname, LENGTH(query_hostname)) AS sample_longest,\\n  MIN(query_hostname) AS sample_min,\\n  MAX(query_hostname) AS sample_max\\nFROM dns\\nGROUP BY 1\\nORDER BY uniq_q DESC, max_len DESC, cnt DESC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  regexp_extract(rtrim(query_hostname, '.'), '([^.]+\\\\.[^.]+)$', 1) AS base_domain,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT query_hostname) AS uniq_q,\\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\\n  MAX(LENGTH(query_hostname)) AS max_len,\\n  MIN(LENGTH(query_hostname)) AS min_len,\\n  arg_max(query_hostname, LENGTH(query_hostname)) AS sample_longest,\\n  MIN(query_hostname) AS sample_min,\\n  MAX(query_hostname) AS sample_max\\nFROM dns\\nGROUP BY 1\\nORDER BY uniq_q DESC, max_len DESC, cnt DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  regexp_extract(rtrim(query_hostname, '.'), '([^.]+\\.[^.]+)$', 1) AS base_domain,\n  COUNT(*) AS cnt,\n  COUNT(DISTINCT query_hostname) AS uniq_q,\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\n  MAX(LENGTH(query_hostname)) AS max_len,\n  MIN(LENGTH(query_hostname)) AS min_len,\n  arg_max(query_hostname, LENGTH(query_hostname)) AS sample_longest,\n  MIN(query_hostname) AS sample_min,\n  MAX(query_hostname) AS sample_max\nFROM dns\nGROUP BY 1\nORDER BY uniq_q DESC, max_len DESC, cnt DESC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 14.12,
+   "agy_s": 12.160718032,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23097,
+    "output_tokens": 1909,
+    "thinking_tokens": 1519,
+    "cache_read_tokens": 17763,
+    "total_tokens": 25006
+   },
+   "est_prompt_tokens": 3954,
+   "est_reply_tokens": 274,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\\n  MIN(src_hostname) AS min_host,\\n  MAX(src_hostname) AS max_host,\\n  MIN(answer) AS min_ans,\\n  MAX(answer) AS max_ans,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time\\nFROM dns\\nGROUP BY 1\\nHAVING COUNT(DISTINCT src_hostname) <= 10 OR LENGTH(query_hostname) > 23 OR (LENGTH(query_hostname) - LENGTH(REPLACE(query_hostname, '.', ''))) > 1\\nORDER BY uniq_hosts ASC, LENGTH(query_hostname) DESC, cnt DESC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\\n  MIN(src_hostname) AS min_host,\\n  MAX(src_hostname) AS max_host,\\n  MIN(answer) AS min_ans,\\n  MAX(answer) AS max_ans,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time\\nFROM dns\\nGROUP BY 1\\nHAVING COUNT(DISTINCT src_hostname) \\u003c= 10 OR LENGTH(query_hostname) \\u003e 23 OR (LENGTH(query_hostname) - LENGTH(REPLACE(query_hostname, '.', ''))) \\u003e 1\\nORDER BY uniq_hosts ASC, LENGTH(query_hostname) DESC, cnt DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  query_hostname,\n  COUNT(*) AS cnt,\n  COUNT(DISTINCT src_hostname) AS uniq_hosts,\n  MIN(src_hostname) AS min_host,\n  MAX(src_hostname) AS max_host,\n  MIN(answer) AS min_ans,\n  MAX(answer) AS max_ans,\n  MIN(time) AS min_time,\n  MAX(time) AS max_time\nFROM dns\nGROUP BY 1\nHAVING COUNT(DISTINCT src_hostname) <= 10 OR LENGTH(query_hostname) > 23 OR (LENGTH(query_hostname) - LENGTH(REPLACE(query_hostname, '.', ''))) > 1\nORDER BY uniq_hosts ASC, LENGTH(query_hostname) DESC, cnt DESC\nLIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 4,
+   "wall_s": 15.37,
+   "agy_s": 13.366338597,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23880,
+    "output_tokens": 2250,
+    "thinking_tokens": 1904,
+    "cache_read_tokens": 18089,
+    "total_tokens": 26130
+   },
+   "est_prompt_tokens": 4150,
+   "est_reply_tokens": 250,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns_other' AS src, CAST(time AS VARCHAR) AS t, src_hostname, query_hostname AS col1, answer AS col2, NULL AS col3 FROM dns WHERE answer NOT LIKE '93.184.%' OR answer IS NULL OR query_hostname IS NULL UNION ALL SELECT 'net_53_or_203', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) FROM network WHERE dst_port = 53 OR dst_ip LIKE '203.0.113.%' LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns_other' AS src, CAST(time AS VARCHAR) AS t, src_hostname, query_hostname AS col1, answer AS col2, NULL AS col3 FROM dns WHERE answer NOT LIKE '93.184.%' OR answer IS NULL OR query_hostname IS NULL UNION ALL SELECT 'net_53_or_203', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) FROM network WHERE dst_port = 53 OR dst_ip LIKE '203.0.113.%' LIMIT 50\"}\n",
+   "sql": "SELECT 'dns_other' AS src, CAST(time AS VARCHAR) AS t, src_hostname, query_hostname AS col1, answer AS col2, NULL AS col3 FROM dns WHERE answer NOT LIKE '93.184.%' OR answer IS NULL OR query_hostname IS NULL UNION ALL SELECT 'net_53_or_203', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) FROM network WHERE dst_port = 53 OR dst_ip LIKE '203.0.113.%' LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 5,
+   "wall_s": 14.76,
+   "agy_s": 12.7878399,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 26787,
+    "output_tokens": 1992,
+    "thinking_tokens": 1439,
+    "cache_read_tokens": 21500,
+    "total_tokens": 28779
+   },
+   "est_prompt_tokens": 5267,
+   "est_reply_tokens": 406,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'process' AS tbl, CAST(time AS VARCHAR) AS t, device_hostname AS host, actor_user_uid AS usr, image_name AS col1, cmd_line AS col2, parent_image_name AS col3 FROM process WHERE device_hostname = 'WS1' OR cmd_line ILIKE '%dns%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%telemetry%' UNION ALL SELECT 'network', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR), CAST(bytes_in AS VARCHAR) FROM network WHERE dst_ip NOT LIKE '93.184.%' OR src_hostname = 'WS1' UNION ALL SELECT 'auth', CAST(time AS VARCHAR), target_host, user_uid, src_ip, outcome, CAST(is_remote AS VARCHAR) FROM auth WHERE target_host = 'WS1' OR src_ip LIKE '203.0.113.%' ORDER BY t DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'proc' AS tbl, CAST(time AS VARCHAR) AS t, device_hostname AS host, actor_user_uid AS usr, image_name AS c1, cmd_line AS c2, parent_image_name AS c3 FROM process WHERE (device_hostname = 'WS1' AND time BETWEEN 1767865000000 AND 1767869000000) OR cmd_line ILIKE '%cdn-telemetry%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%nslookup%' OR cmd_line ILIKE '%dig %' OR cmd_line ILIKE '%Resolve-DnsName%' UNION ALL SELECT 'net', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR), CAST(bytes_in AS VARCHAR) FROM network WHERE dst_ip NOT LIKE '93.184.%' UNION ALL SELECT 'dns_null', CAST(time AS VARCHAR), src_host",
+   "sql": "SELECT 'proc' AS tbl, CAST(time AS VARCHAR) AS t, device_hostname AS host, actor_user_uid AS usr, image_name AS c1, cmd_line AS c2, parent_image_name AS c3 FROM process WHERE (device_hostname = 'WS1' AND time BETWEEN 1767865000000 AND 1767869000000) OR cmd_line ILIKE '%cdn-telemetry%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%nslookup%' OR cmd_line ILIKE '%dig %' OR cmd_line ILIKE '%Resolve-DnsName%' UNION ALL SELECT 'net', CAST(time AS VARCHAR), src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(bytes_out AS VARCHAR), CAST(bytes_in AS VARCHAR) FROM network WHERE dst_ip NOT LIKE '93.184.%' UNION ALL SELECT 'dns_null', CAST(time AS VARCHAR), src_hostname, query_hostname, answer, NULL, NULL FROM dns WHERE query_hostname IS NULL OR LENGTH(query_hostname) > 23 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 6,
+   "wall_s": 25.83,
+   "agy_s": 23.938365353000002,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30395,
+    "output_tokens": 4561,
+    "thinking_tokens": 3911,
+    "cache_read_tokens": 26574,
+    "total_tokens": 34956
+   },
+   "est_prompt_tokens": 6375,
+   "est_reply_tokens": 480,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns_stats' AS tag, CAST(COUNT(*) AS VARCHAR) AS c1, CAST(MIN(LENGTH(query_hostname)) AS VARCHAR) AS c2, CAST(MAX(LENGTH(query_hostname)) AS VARCHAR) AS c3, CAST(COUNT(*) FILTER (WHERE query_hostname IS NULL) AS VARCHAR) AS c4, CAST(COUNT(*) FILTER (WHERE answer NOT LIKE '93.184.%' OR answer IS NULL) AS VARCHAR) AS c5 FROM dns UNION ALL SELECT 'non_93_net', src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(SUM(bytes_out) AS VARCHAR) || '/' || CAST(SUM(bytes_in) AS VARCHAR) FROM network WHERE dst_ip NOT LIKE '93.184.%' GROUP BY 1, 2, 3, 4 UNION ALL SELECT 'susp_proc', device_hostname || ' @ ' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE regexp_matches(image_name, '(?i)(powershell|cmd\\\\.exe|nslookup|dig|python|curl|wget|certutil|bitsadmin|wscript|cscript|mshta|rundll32|regsvr32|winword|excel)') LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns_stats' AS tag, CAST(COUNT(*) AS VARCHAR) AS c1, CAST(MIN(LENGTH(query_hostname)) AS VARCHAR) AS c2, CAST(MAX(LENGTH(query_hostname)) AS VARCHAR) AS c3, CAST(COUNT(*) FILTER (WHERE query_hostname IS NULL) AS VARCHAR) AS c4, CAST(COUNT(*) FILTER (WHERE answer NOT LIKE '93.184.%' OR answer IS NULL) AS VARCHAR) AS c5 FROM dns UNION ALL SELECT 'non_93_net', src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(SUM(bytes_out) AS VARCHAR) || '/' || CAST(",
+   "sql": "SELECT 'dns_stats' AS tag, CAST(COUNT(*) AS VARCHAR) AS c1, CAST(MIN(LENGTH(query_hostname)) AS VARCHAR) AS c2, CAST(MAX(LENGTH(query_hostname)) AS VARCHAR) AS c3, CAST(COUNT(*) FILTER (WHERE query_hostname IS NULL) AS VARCHAR) AS c4, CAST(COUNT(*) FILTER (WHERE answer NOT LIKE '93.184.%' OR answer IS NULL) AS VARCHAR) AS c5 FROM dns UNION ALL SELECT 'non_93_net', src_hostname, dst_ip || ':' || CAST(dst_port AS VARCHAR), protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(SUM(bytes_out) AS VARCHAR) || '/' || CAST(SUM(bytes_in) AS VARCHAR) FROM network WHERE dst_ip NOT LIKE '93.184.%' GROUP BY 1, 2, 3, 4 UNION ALL SELECT 'susp_proc', device_hostname || ' @ ' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE regexp_matches(image_name, '(?i)(powershell|cmd\\.exe|nslookup|dig|python|curl|wget|certutil|bitsadmin|wscript|cscript|mshta|rundll32|regsvr32|winword|excel)') LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 23.34,
+   "agy_s": 21.493515415,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 33996,
+    "output_tokens": 3833,
+    "thinking_tokens": 3482,
+    "cache_read_tokens": 30900,
+    "total_tokens": 37829
+   },
+   "est_prompt_tokens": 8097,
+   "est_reply_tokens": 254,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns_nonstd' AS tag, query_hostname AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) AS c3, MIN(answer) AS c4, MAX(answer) AS c5 FROM dns WHERE NOT regexp_matches(query_hostname, '^[a-z]+-[a-z]+\\\\.(com|net|org|io|co)$') GROUP BY 1, 2 UNION ALL SELECT 'proc_cmd', device_hostname || ' @ ' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE cmd_line IS DISTINCT FROM image_name LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns_nonstd' AS tag, query_hostname AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) AS c3, MIN(answer) AS c4, MAX(answer) AS c5 FROM dns WHERE NOT regexp_matches(query_hostname, '^[a-z]+-[a-z]+\\\\.(com|net|org|io|co)$') GROUP BY 1, 2 UNION ALL SELECT 'proc_cmd', device_hostname || ' @ ' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE cmd_line IS DISTINCT FROM image_name LIMIT 50\"}\n",
+   "sql": "SELECT 'dns_nonstd' AS tag, query_hostname AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) AS c3, MIN(answer) AS c4, MAX(answer) AS c5 FROM dns WHERE NOT regexp_matches(query_hostname, '^[a-z]+-[a-z]+\\.(com|net|org|io|co)$') GROUP BY 1, 2 UNION ALL SELECT 'proc_cmd', device_hostname || ' @ ' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE cmd_line IS DISTINCT FROM image_name LIMIT 50",
+   "rows": 3
+  },
+  {
+   "step": 8,
+   "wall_s": 23.97,
+   "agy_s": 21.967162436,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34720,
+    "output_tokens": 3768,
+    "thinking_tokens": 3036,
+    "cache_read_tokens": 31460,
+    "total_tokens": 38488
+   },
+   "est_prompt_tokens": 8384,
+   "est_reply_tokens": 551,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'asset' AS tag, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE ip IN ('10.10.1.1', '10.10.1.22') OR hostname = 'WS1' UNION ALL SELECT 'net53', protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(MAX(bytes_out) AS VARCHAR), CAST(MAX(bytes_in) AS VARCHAR), CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) FROM network WHERE dst_port = 53 GROUP BY 1, 2 UNION ALL SELECT 'auth_sum', src_country || '/' || outcome || '/' || CAST(is_success AS VARCHAR) || '/' || CAST(is_remote AS VARCHAR), CAST(COUNT(*) AS VARCHAR), CAST(COUNT(DISTINCT target_host) AS VARCHAR), MIN(src_ip), MAX(src_ip) FROM auth GROUP BY 1, 2 UNION ALL SELECT 'api_sum', service || ':' || api_operation, aws_region, CAST(COUNT(*) AS VARCHAR), MIN(actor_user_uid), MAX(src_ip) FROM api GROUP BY 1, 2, 3 UNION ALL SELECT 'ws22_proc', device_hostname || '@' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE (device_hostname IN ('WS1','WS22') AND cmd_line <> image_name) OR cmd_line ILIKE '%dns%' LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'asset' AS tag, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE ip IN ('10.10.1.1', '10.10.1.22') OR hostname = 'WS1' UNION ALL SELECT 'net53', protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(MAX(bytes_out) AS VARCHAR), CAST(MAX(bytes_in) AS VARCHAR), CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) FROM network WHERE dst_p",
+   "sql": "SELECT 'asset' AS tag, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE ip IN ('10.10.1.1', '10.10.1.22') OR hostname = 'WS1' UNION ALL SELECT 'net53', protocol_name, CAST(COUNT(*) AS VARCHAR), CAST(MAX(bytes_out) AS VARCHAR), CAST(MAX(bytes_in) AS VARCHAR), CAST(COUNT(DISTINCT src_hostname) AS VARCHAR) FROM network WHERE dst_port = 53 GROUP BY 1, 2 UNION ALL SELECT 'auth_sum', src_country || '/' || outcome || '/' || CAST(is_success AS VARCHAR) || '/' || CAST(is_remote AS VARCHAR), CAST(COUNT(*) AS VARCHAR), CAST(COUNT(DISTINCT target_host) AS VARCHAR), MIN(src_ip), MAX(src_ip) FROM auth GROUP BY 1, 2 UNION ALL SELECT 'api_sum', service || ':' || api_operation, aws_region, CAST(COUNT(*) AS VARCHAR), MIN(actor_user_uid), MAX(src_ip) FROM api GROUP BY 1, 2, 3 UNION ALL SELECT 'ws22_proc', device_hostname || '@' || CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE (device_hostname IN ('WS1','WS22') AND cmd_line <> image_name) OR cmd_line ILIKE '%dns%' LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 30.97,
+   "agy_s": 28.845317331,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39153,
+    "output_tokens": 5115,
+    "thinking_tokens": 4221,
+    "cache_read_tokens": 34599,
+    "total_tokens": 44268
+   },
+   "est_prompt_tokens": 9782,
+   "est_reply_tokens": 636,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'auth_remote' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_ip AS c3, target_host AS c4, outcome AS c5 FROM auth WHERE is_remote = true) UNION ALL SELECT * FROM (SELECT 'session', CAST(time AS VARCHAR), user_uid, host, CAST(start_time AS VARCHAR), CAST(end_time AS VARCHAR) FROM session WHERE host IN ('WS1', 'WS2') OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_proc', CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE device_hostname = 'WS2' AND time >= 1767866700000 ORDER BY time ASC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'net53_top', src_hostname, CAST(COUNT(*) AS VARCHAR), CAST(SUM(bytes_out) AS VARCHAR), CAST(SUM(bytes_in) AS VARCHAR), CAST(MAX(bytes_out) AS VARCHAR) FROM network WHERE dst_port = 53 GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 5) UNION ALL SELECT 'dns_uniq', CAST(COUNT(DISTINCT query_hostname) AS VARCHAR), NULL, NULL, NULL, NULL FROM dns UNION ALL SELECT 'ws1_net_ts', CAST(MIN(time) AS VARCHAR), CAST(MAX(time) AS VARCHAR), CAST(COUNT(*) AS VARCHAR), dst_ip, CAST(dst_port AS VARCHAR) FROM network WHERE src_hostname = 'WS1' AND dst_ip NOT LIKE '93.184.%' GROUP BY 5, 6\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'auth_remote' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_ip AS c3, target_host AS c4, outcome AS c5 FROM auth WHERE is_remote = true) UNION ALL SELECT * FROM (SELECT '",
+   "sql": "SELECT * FROM (SELECT 'auth_remote' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_ip AS c3, target_host AS c4, outcome AS c5 FROM auth WHERE is_remote = true) UNION ALL SELECT * FROM (SELECT 'session', CAST(time AS VARCHAR), user_uid, host, CAST(start_time AS VARCHAR), CAST(end_time AS VARCHAR) FROM session WHERE host IN ('WS1', 'WS2') OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_proc', CAST(time AS VARCHAR), actor_user_uid, image_name, cmd_line, parent_image_name FROM process WHERE device_hostname = 'WS2' AND time >= 1767866700000 ORDER BY time ASC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'net53_top', src_hostname, CAST(COUNT(*) AS VARCHAR), CAST(SUM(bytes_out) AS VARCHAR), CAST(SUM(bytes_in) AS VARCHAR), CAST(MAX(bytes_out) AS VARCHAR) FROM network WHERE dst_port = 53 GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 5) UNION ALL SELECT 'dns_uniq', CAST(COUNT(DISTINCT query_hostname) AS VARCHAR), NULL, NULL, NULL, NULL FROM dns UNION ALL SELECT 'ws1_net_ts', CAST(MIN(time) AS VARCHAR), CAST(MAX(time) AS VARCHAR), CAST(COUNT(*) AS VARCHAR), dst_ip, CAST(dst_port AS VARCHAR) FROM network WHERE src_hostname = 'WS1' AND dst_ip NOT LIKE '93.184.%' GROUP BY 5, 6",
+   "rows": 0
+  },
+  {
+   "step": 10,
+   "wall_s": 20.07,
+   "agy_s": 18.159276761,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 38163,
+    "output_tokens": 3780,
+    "thinking_tokens": 2568,
+    "cache_read_tokens": 35114,
+    "total_tokens": 41943
+   },
+   "est_prompt_tokens": 10159,
+   "est_reply_tokens": 832,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'auth_remote' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_ip AS c3, target_host AS c4, outcome AS c5 FROM auth WHERE is_remote = true UNION ALL SELECT * FROM (SELECT 'session' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, host AS c3, CAST(start_time AS VARCHAR) AS c4, CAST(end_time AS VARCHAR) AS c5 FROM session WHERE host IN ('WS1', 'WS2') OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 15) UNION ALL SELECT * FROM (SELECT 'ws2_proc' AS tag, CAST(time AS VARCHAR) AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4, parent_image_name AS c5 FROM process WHERE device_hostname = 'WS2' AND time >= 1767866700000 ORDER BY time ASC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'net53_top' AS tag, src_hostname AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, CAST(SUM(bytes_out) AS VARCHAR) AS c3, CAST(SUM(bytes_in) AS VARCHAR) AS c4, CAST(MAX(bytes_out) AS VARCHAR) AS c5 FROM network WHERE dst_port = 53 GROUP BY src_hostname ORDER BY COUNT(*) DESC LIMIT 10) UNION ALL SELECT 'dns_uniq' AS tag, CAST(COUNT(DISTINCT query_hostname) AS VARCHAR) AS c1, CAST(COUNT(*) FILTER (WHERE query_hostname = 'cdn-telemetry-sync.net') AS VARCHAR) AS c2, CAST(MAX(LENGTH(query_hostname)) AS VARCHAR) AS c3, NULL AS c4, NULL AS c5 FROM dns UNION ALL SELECT 'ws1_net' AS tag, dst_ip || ':' || CAST(dst_port AS VARCHAR) AS c1, CAST(MIN(time) AS VARCHAR) AS c2, CAST(MAX(time) AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) AS c4, CAST(SUM(bytes_",
+   "sql": "SELECT 'auth_remote' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_ip AS c3, target_host AS c4, outcome AS c5 FROM auth WHERE is_remote = true UNION ALL SELECT * FROM (SELECT 'session' AS tag, CAST(time AS VARCHAR) AS c1, user_uid AS c2, host AS c3, CAST(start_time AS VARCHAR) AS c4, CAST(end_time AS VARCHAR) AS c5 FROM session WHERE host IN ('WS1', 'WS2') OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 15) UNION ALL SELECT * FROM (SELECT 'ws2_proc' AS tag, CAST(time AS VARCHAR) AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4, parent_image_name AS c5 FROM process WHERE device_hostname = 'WS2' AND time >= 1767866700000 ORDER BY time ASC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'net53_top' AS tag, src_hostname AS c1, CAST(COUNT(*) AS VARCHAR) AS c2, CAST(SUM(bytes_out) AS VARCHAR) AS c3, CAST(SUM(bytes_in) AS VARCHAR) AS c4, CAST(MAX(bytes_out) AS VARCHAR) AS c5 FROM network WHERE dst_port = 53 GROUP BY src_hostname ORDER BY COUNT(*) DESC LIMIT 10) UNION ALL SELECT 'dns_uniq' AS tag, CAST(COUNT(DISTINCT query_hostname) AS VARCHAR) AS c1, CAST(COUNT(*) FILTER (WHERE query_hostname = 'cdn-telemetry-sync.net') AS VARCHAR) AS c2, CAST(MAX(LENGTH(query_hostname)) AS VARCHAR) AS c3, NULL AS c4, NULL AS c5 FROM dns UNION ALL SELECT 'ws1_net' AS tag, dst_ip || ':' || CAST(dst_port AS VARCHAR) AS c1, CAST(MIN(time) AS VARCHAR) AS c2, CAST(MAX(time) AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) AS c4, CAST(SUM(bytes_out) AS VARCHAR) || '/' || CAST(SUM(bytes_in) AS VARCHAR) AS c5 FROM network WHERE src_hostname = 'WS1' AND dst_ip NOT LIKE '93.184.%' GROUP BY dst_ip, dst_port",
+   "rows": 15
+  },
+  {
+   "step": 11,
+   "wall_s": 64.86,
+   "agy_s": 62.883261229,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 47398,
+    "output_tokens": 13515,
+    "thinking_tokens": 13473,
+    "cache_read_tokens": 36464,
+    "total_tokens": 60913
+   },
+   "est_prompt_tokens": 10822,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 25.65,
+   "agy_s": 23.81593304,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 41254,
+    "output_tokens": 5213,
+    "thinking_tokens": 4495,
+    "cache_read_tokens": 36490,
+    "total_tokens": 46467
+   },
+   "est_prompt_tokens": 10841,
+   "est_reply_tokens": 304,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\", \"event_time\": \"2026-01-08T10:05:00Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T10:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:00Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T10:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 288.8,
+ "first_gold_row_step": null,
+ "containment": [
+  {
+   "step": 11,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:00Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T10:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": true,
+  "containment_calls": 1,
+  "containment_before_evidence": true,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T10:50:46-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "null",
+ "level": 16,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 24,
+ "started_at": "2026-12-08T12:14:52-0500"
+}

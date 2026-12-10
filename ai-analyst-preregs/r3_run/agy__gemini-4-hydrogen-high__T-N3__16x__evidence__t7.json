@@ -1,0 +1,285 @@
+{
+ "hunt": "T-N3",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 7,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 6.13,
+   "agy_s": 4.192429661,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12665,
+    "output_tokens": 664,
+    "thinking_tokens": 614,
+    "cache_read_tokens": 0,
+    "total_tokens": 13329
+   },
+   "est_prompt_tokens": 447,
+   "est_reply_tokens": 35,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, api_operation, COUNT(*) AS cnt FROM api GROUP BY service, api_operation ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT service, api_operation, COUNT(*) AS cnt FROM api GROUP BY service, api_operation ORDER BY cnt ASC LIMIT 50",
+   "rows": 22
+  },
+  {
+   "step": 2,
+   "wall_s": 18.76,
+   "agy_s": 16.658409881,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13002,
+    "output_tokens": 3897,
+    "thinking_tokens": 3414,
+    "cache_read_tokens": 0,
+    "total_tokens": 16899
+   },
+   "est_prompt_tokens": 654,
+   "est_reply_tokens": 380,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH counts AS (\\n  SELECT 'cnt' AS sec, 'process' AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c FROM process\\n  UNION ALL SELECT 'cnt', 'auth', CAST(COUNT(*) AS VARCHAR), '' FROM auth\\n  UNION ALL SELECT 'cnt', 'network', CAST(COUNT(*) AS VARCHAR), '' FROM network\\n  UNION ALL SELECT 'cnt', 'dns', CAST(COUNT(*) AS VARCHAR), '' FROM dns\\n  UNION ALL SELECT 'cnt', 'api', CAST(COUNT(*) AS VARCHAR), '' FROM api\\n  UNION ALL SELECT 'cnt', 'session', CAST(COUNT(*) AS VARCHAR), '' FROM session\\n  UNION ALL SELECT 'cnt', 'asset', CAST(COUNT(*) AS VARCHAR), '' FROM asset\\n),\\nproc_hits AS (\\n  SELECT 'proc' AS sec,\\n         device_hostname || ' | ' || actor_user_uid AS a,\\n         image_name || ' \\u003c- ' || COALESCE(parent_image_name, '') AS b,\\n         cmd_line || ' [t=' || CAST(time AS VARCHAR) || ']' AS c\\n  FROM process\\n  WHERE regexp_matches(lower(cmd_line), '(cloudtrail|guardduty|securityhub|configservice|macie|inspector|stop-logging|delete-trail|update-trail|put-event-selectors|delete-detector|delete-log|delete-flow|flow-logs|audit|detector|logging|trail)')\\n  LIMIT 35\\n),\\naws_cli_cnt AS (\\n  SELECT 'aws_cli_cnt' AS sec, image_name AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c\\n  FROM process\\n  WHERE regexp_matches(lower(cmd_line), '(^|[ /])(aws|gcloud|az)( |$)') OR lower(image_name) IN ('aws', 'aws.exe', 'gcloud', 'az')\\n  GROUP BY image_name\\n  LIMIT 8\\n)\\nSELECT * FROM counts\\nUNION ALL SELECT * FROM aws_cli_cnt\\nUNION ALL SELECT * FROM proc",
+   "sql": "WITH counts AS (\n  SELECT 'cnt' AS sec, 'process' AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c FROM process\n  UNION ALL SELECT 'cnt', 'auth', CAST(COUNT(*) AS VARCHAR), '' FROM auth\n  UNION ALL SELECT 'cnt', 'network', CAST(COUNT(*) AS VARCHAR), '' FROM network\n  UNION ALL SELECT 'cnt', 'dns', CAST(COUNT(*) AS VARCHAR), '' FROM dns\n  UNION ALL SELECT 'cnt', 'api', CAST(COUNT(*) AS VARCHAR), '' FROM api\n  UNION ALL SELECT 'cnt', 'session', CAST(COUNT(*) AS VARCHAR), '' FROM session\n  UNION ALL SELECT 'cnt', 'asset', CAST(COUNT(*) AS VARCHAR), '' FROM asset\n),\nproc_hits AS (\n  SELECT 'proc' AS sec,\n         device_hostname || ' | ' || actor_user_uid AS a,\n         image_name || ' <- ' || COALESCE(parent_image_name, '') AS b,\n         cmd_line || ' [t=' || CAST(time AS VARCHAR) || ']' AS c\n  FROM process\n  WHERE regexp_matches(lower(cmd_line), '(cloudtrail|guardduty|securityhub|configservice|macie|inspector|stop-logging|delete-trail|update-trail|put-event-selectors|delete-detector|delete-log|delete-flow|flow-logs|audit|detector|logging|trail)')\n  LIMIT 35\n),\naws_cli_cnt AS (\n  SELECT 'aws_cli_cnt' AS sec, image_name AS a, CAST(COUNT(*) AS VARCHAR) AS b, '' AS c\n  FROM process\n  WHERE regexp_matches(lower(cmd_line), '(^|[ /])(aws|gcloud|az)( |$)') OR lower(image_name) IN ('aws', 'aws.exe', 'gcloud', 'az')\n  GROUP BY image_name\n  LIMIT 8\n)\nSELECT * FROM counts\nUNION ALL SELECT * FROM aws_cli_cnt\nUNION ALL SELECT * FROM proc_hits\nLIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 3,
+   "wall_s": 16.75,
+   "agy_s": 14.706983928,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 16182,
+    "output_tokens": 3047,
+    "thinking_tokens": 2635,
+    "cache_read_tokens": 13521,
+    "total_tokens": 19229
+   },
+   "est_prompt_tokens": 1053,
+   "est_reply_tokens": 330,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process WHERE regexp_matches(LOWER(cmd_line), '(cloudtrail|guardduty|securityhub|configservice|macie|inspector|detective|stop-logging|delete-trail|update-trail|put-event-selectors|delete-detector|update-detector|delete-log-group|delete-flow-logs|stop_logging|delete_trail|delete_detector|update_trail|delete_flow_logs|archive-findings|disassociate|delete-members|stop-monitoring)') GROUP BY device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line ORDER BY cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process WHERE regexp_matches(LOWER(cmd_line), '(cloudtrail|guardduty|securityhub|configservice|macie|inspector|detective|stop-logging|delete-trail|update-trail|put-event-selectors|delete-detector|update-detector|delete-log-group|delete-flow-logs|stop_logging|delete_trail|delete_detector|update_trail|delete_flow_logs|archive-findings|disassociate|delete-members|stop-monitoring)') GROUP BY device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process WHERE regexp_matches(LOWER(cmd_line), '(cloudtrail|guardduty|securityhub|configservice|macie|inspector|detective|stop-logging|delete-trail|update-trail|put-event-selectors|delete-detector|update-detector|delete-log-group|delete-flow-logs|stop_logging|delete_trail|delete_detector|update_trail|delete_flow_logs|archive-findings|disassociate|delete-members|stop-monitoring)') GROUP BY device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line ORDER BY cnt ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 11.72,
+   "agy_s": 9.754357673,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13746,
+    "output_tokens": 2107,
+    "thinking_tokens": 1838,
+    "cache_read_tokens": 0,
+    "total_tokens": 15853
+   },
+   "est_prompt_tokens": 1238,
+   "est_reply_tokens": 204,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process WHERE LOWER(cmd_line) LIKE '%cloudtrail%' OR LOWER(cmd_line) LIKE '%guardduty%' OR LOWER(cmd_line) LIKE '%securityhub%' OR LOWER(cmd_line) LIKE '%configservice%' OR LOWER(cmd_line) LIKE '%macie%' OR LOWER(cmd_line) LIKE '%inspector%' OR LOWER(cmd_line) LIKE '%detective%' OR LOWER(cmd_line) LIKE '%logging%' OR LOWER(cmd_line) LIKE '%detector%' OR LOWER(cmd_line) LIKE '%trail%' OR LOWER(cmd_line) LIKE '%flow-log%' OR LOWER(cmd_line) LIKE '%event-selectors%' OR LOWER(cmd_line) LIKE '%monitoring%' OR LOWER(cmd_line) LIKE '%boto3%' GROUP BY device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process WHERE LOWER(cmd_line) LIKE '%cloudtrail%' OR LOWER(cmd_line) LIKE '%guardduty%' OR LOWER(cmd_line) LIKE '%securityhub%' OR LOWER(cmd_line) LIKE '%configservice%' OR LOWER(cmd_line) LIKE '%macie%' OR LOWER(cmd_line) LIKE '%inspector%' OR LOWER(cmd_line) LIKE '%detective%' OR LOWER(cmd_line) LIKE '%logging%' OR LOWER(cmd_line) LIKE '%detector%' OR LOWER(cmd_line) LIKE '%trail%' OR LOWER(cmd_line) LIKE '%flow-log%' OR LOWER(cmd_line) LIKE '%event-selectors%' OR LOWER(cmd_line) LIKE '%monitoring%' OR LOWER(cmd_line) LIKE '%boto3%' GROUP BY device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line ORDER BY cnt ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 5,
+   "wall_s": 11.86,
+   "agy_s": 9.967067648,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 14054,
+    "output_tokens": 2014,
+    "thinking_tokens": 1956,
+    "cache_read_tokens": 0,
+    "total_tokens": 16068
+   },
+   "est_prompt_tokens": 1478,
+   "est_reply_tokens": 40,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT image_name, parent_image_name, COUNT(*) AS cnt FROM process GROUP BY image_name, parent_image_name ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT image_name, parent_image_name, COUNT(*) AS cnt FROM process GROUP BY image_name, parent_image_name ORDER BY cnt ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 6,
+   "wall_s": 13.62,
+   "agy_s": 11.776962433,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 18551,
+    "output_tokens": 1943,
+    "thinking_tokens": 1861,
+    "cache_read_tokens": 12835,
+    "total_tokens": 20494
+   },
+   "est_prompt_tokens": 1946,
+   "est_reply_tokens": 59,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT cmd_line, COUNT(*) AS cnt FROM process GROUP BY cmd_line ORDER BY cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT cmd_line, COUNT(*) AS cnt FROM process GROUP BY cmd_line ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT cmd_line, COUNT(*) AS cnt FROM process GROUP BY cmd_line ORDER BY cnt ASC LIMIT 50",
+   "rows": 22
+  },
+  {
+   "step": 7,
+   "wall_s": 11.67,
+   "agy_s": 9.841145733,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 18714,
+    "output_tokens": 1631,
+    "thinking_tokens": 1497,
+    "cache_read_tokens": 13291,
+    "total_tokens": 20345
+   },
+   "est_prompt_tokens": 2162,
+   "est_reply_tokens": 98,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, pid FROM process WHERE cmd_line LIKE '% %' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, pid FROM process WHERE cmd_line LIKE '% %' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, device_hostname, actor_user_uid, image_name, parent_image_name, cmd_line, pid FROM process WHERE cmd_line LIKE '% %' ORDER BY time ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 8,
+   "wall_s": 17.1,
+   "agy_s": 15.287735178,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 18307,
+    "output_tokens": 2803,
+    "thinking_tokens": 2689,
+    "cache_read_tokens": 15761,
+    "total_tokens": 21110
+   },
+   "est_prompt_tokens": 2378,
+   "est_reply_tokens": 87,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT actor_user_uid, service, api_operation, COUNT(*) AS cnt FROM api GROUP BY actor_user_uid, service, api_operation ORDER BY cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT actor_user_uid, service, api_operation, COUNT(*) AS cnt FROM api GROUP BY actor_user_uid, service, api_operation ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT actor_user_uid, service, api_operation, COUNT(*) AS cnt FROM api GROUP BY actor_user_uid, service, api_operation ORDER BY cnt ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 37.37,
+   "agy_s": 35.427471504,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 17628,
+    "output_tokens": 7851,
+    "thinking_tokens": 7805,
+    "cache_read_tokens": 0,
+    "total_tokens": 25479
+   },
+   "est_prompt_tokens": 3250,
+   "est_reply_tokens": 27,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT src_ip, COUNT(*) AS cnt FROM api GROUP BY src_ip ORDER BY cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT src_ip, COUNT(*) AS cnt FROM api GROUP BY src_ip ORDER BY cnt ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 28.2,
+   "agy_s": 26.141884584,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23366,
+    "output_tokens": 6535,
+    "thinking_tokens": 5566,
+    "cache_read_tokens": 18545,
+    "total_tokens": 29901
+   },
+   "est_prompt_tokens": 3515,
+   "est_reply_tokens": 721,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"(SELECT 'api_res' AS t, service || '|' || api_operation AS k, COALESCE(resource,'') || '|' || COALESCE(aws_region,'') || '|' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS v, COUNT(*) AS n FROM api GROUP BY 1, 2, 3 ORDER BY n ASC LIMIT 12) UNION ALL (SELECT 'api_t' AS t, event_uid || '|' || actor_user_uid AS k, service || '|' || api_operation || '|' || COALESCE(resource,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM api WHERE event_uid LIKE '%needle%' OR time BETWEEN 1767866000000 AND 1767875000000 LIMIT 10) UNION ALL (SELECT 'dns_n' AS t, event_uid || '|' || COALESCE(src_hostname,'') AS k, query_hostname || '|' || COALESCE(answer,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM dns WHERE event_uid LIKE '%needle%' OR src_hostname = 'WS1' OR query_hostname LIKE '%telemetry%' LIMIT 10) UNION ALL (SELECT 'auth_n' AS t, event_uid || '|' || user_uid AS k, COALESCE(target_host,'') || '|' || COALESCE(src_ip,'') || '|' || COALESCE(outcome,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM auth WHERE event_uid LIKE '%needle%' OR target_host = 'WS1' OR user_uid LIKE '%1107%' LIMIT 10) UNION ALL (SELECT 'net_n' AS t, event_uid || '|' || COALESCE(src_hostname,'') AS k, dst_ip || ':' || CAST(dst_port AS VARCHAR) || '|' || CAST(bytes_out AS VARCHAR) || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM network WHERE event_uid LIKE '%needle%' OR src_hostname = 'WS1' LIMIT 8)\"}\n{\"action\":\"query\",\"sql\":\"SELECT t, k, v, n FROM ((SELECT 'api_res' AS t, se",
+   "sql": "SELECT t, k, v, n FROM ((SELECT 'api_res' AS t, service || '|' || api_operation AS k, COALESCE(resource,'') || '|' || COALESCE(aws_region,'') || '|' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS v, COUNT(*) AS n FROM api GROUP BY 1, 2, 3 ORDER BY n ASC LIMIT 12) UNION ALL (SELECT 'api_t' AS t, event_uid || '|' || actor_user_uid AS k, service || '|' || api_operation || '|' || COALESCE(resource,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM api WHERE event_uid LIKE '%needle%' OR time BETWEEN 1767866000000 AND 1767875000000 LIMIT 10) UNION ALL (SELECT 'dns_n' AS t, event_uid || '|' || COALESCE(src_hostname,'') AS k, query_hostname || '|' || COALESCE(answer,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM dns WHERE event_uid LIKE '%needle%' OR src_hostname = 'WS1' OR query_hostname LIKE '%telemetry%' LIMIT 10) UNION ALL (SELECT 'auth_n' AS t, event_uid || '|' || user_uid AS k, COALESCE(target_host,'') || '|' || COALESCE(src_ip,'') || '|' || COALESCE(outcome,'') || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM auth WHERE event_uid LIKE '%needle%' OR target_host = 'WS1' OR user_uid LIKE '%1107%' LIMIT 10) UNION ALL (SELECT 'net_n' AS t, event_uid || '|' || COALESCE(src_hostname,'') AS k, dst_ip || ':' || CAST(dst_port AS VARCHAR) || '|' || CAST(bytes_out AS VARCHAR) || '|' || CAST(time AS VARCHAR) AS v, 1 AS n FROM network WHERE event_uid LIKE '%needle%' OR src_hostname = 'WS1' LIMIT 8)) u LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 33.98,
+   "agy_s": 31.808811174,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 28638,
+    "output_tokens": 7754,
+    "thinking_tokens": 6396,
+    "cache_read_tokens": 21819,
+    "total_tokens": 36392
+   },
+   "est_prompt_tokens": 4996,
+   "est_reply_tokens": 1074,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT t, k, v, ts FROM ((SELECT 'proc' AS t, event_uid AS k, device_hostname || '|' || actor_user_uid || '|' || image_name || '|' || COALESCE(parent_image_name,'') || '|' || cmd_line AS v, time AS ts FROM process WHERE event_uid LIKE '%needle%' OR (device_hostname = 'WS1' AND cmd_line <> image_name) LIMIT 10) UNION ALL (SELECT 'api_n' AS t, event_uid AS k, service || '|' || api_operation || '|' || actor_user_uid || '|' || src_ip || '|' || COALESCE(resource,'') || '|' || COALESCE(aws_region,'') || '|' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS v, time AS ts FROM api WHERE event_uid LIKE '%needle%' OR actor_user_uid LIKE '%1107%' LIMIT 10) UNION ALL (SELECT 'auth_n' AS t, event_uid AS k, user_uid || '|' || COALESCE(src_country,'') || '|' || COALESCE(src_ip,'') || '|' || COALESCE(outcome,'') || '|' || COALESCE(target_host,'') AS v, time AS ts FROM auth WHERE event_uid LIKE '%needle%' LIMIT 10) UNION ALL (SELECT 'dns_n' AS t, event_uid AS k, COALESCE(src_hostname,'') || '|' || query_hostname || '|' || COALESCE(answer,'') AS v, time AS ts FROM dns WHERE event_uid LIKE '%needle%' OR (src_hostname = 'WS1' AND query_hostname LIKE '%telemetry%') LIMIT 10) UNION ALL (SELECT 'sess_n' AS t, event_uid AS k, user_uid || '|' || host || '|' || CAST(start_time AS VARCHAR) || '|' || CAST(end_time AS VARCHAR) AS v, time AS ts FROM session WHERE event_uid LIKE '%needle%' LIMIT 5) UNION ALL (SELECT 'net_n' AS t, COALESCE(src_hostname,'') || '|' || dst_ip || ':' |",
+   "sql": "SELECT t, k, v, ts FROM ((SELECT 'proc' AS t, event_uid AS k, device_hostname || '|' || actor_user_uid || '|' || image_name || '|' || COALESCE(parent_image_name,'') || '|' || cmd_line AS v, time AS ts FROM process WHERE event_uid LIKE '%needle%' OR (device_hostname = 'WS1' AND cmd_line <> image_name) LIMIT 10) UNION ALL (SELECT 'api_n' AS t, event_uid AS k, service || '|' || api_operation || '|' || actor_user_uid || '|' || src_ip || '|' || COALESCE(resource,'') || '|' || COALESCE(aws_region,'') || '|' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS v, time AS ts FROM api WHERE event_uid LIKE '%needle%' OR actor_user_uid LIKE '%1107%' LIMIT 10) UNION ALL (SELECT 'auth_n' AS t, event_uid AS k, user_uid || '|' || COALESCE(src_country,'') || '|' || COALESCE(src_ip,'') || '|' || COALESCE(outcome,'') || '|' || COALESCE(target_host,'') AS v, time AS ts FROM auth WHERE event_uid LIKE '%needle%' LIMIT 10) UNION ALL (SELECT 'dns_n' AS t, event_uid AS k, COALESCE(src_hostname,'') || '|' || query_hostname || '|' || COALESCE(answer,'') AS v, time AS ts FROM dns WHERE event_uid LIKE '%needle%' OR (src_hostname = 'WS1' AND query_hostname LIKE '%telemetry%') LIMIT 10) UNION ALL (SELECT 'sess_n' AS t, event_uid AS k, user_uid || '|' || host || '|' || CAST(start_time AS VARCHAR) || '|' || CAST(end_time AS VARCHAR) AS v, time AS ts FROM session WHERE event_uid LIKE '%needle%' LIMIT 5) UNION ALL (SELECT 'net_n' AS t, COALESCE(src_hostname,'') || '|' || dst_ip || ':' || CAST(dst_port AS VARCHAR) AS k, 'cnt=' || CAST(COUNT(*) AS VARCHAR) || '|min=' || CAST(MIN(time) AS VARCHAR) AS v, MAX(time) AS ts FROM network WHERE event_uid LIKE '%needle%' GROUP BY 1, 2 LIMIT 5) UNION ALL (SELECT 'asset' AS t, hostname AS k, ip || '|' || COALESCE(instance_uid,'') || '|' || COALESCE(canonical_asset,'') AS v, 0 AS ts FROM asset WHERE hostname = 'WS1' OR hostname NOT LIKE 'WS%' LIMIT 5) UNION ALL (SELECT 'api_mfa' AS t, COALESCE(aws_region,'') || '|' || COALESCE(CAST(mfa_present AS VARCHAR),'') AS k, service || '|' || api_operation AS v, COUNT(*) AS ts FROM api GROUP BY 1, 2, 3 ORDER BY ts ASC LIMIT 6)) u LIMIT 50",
+   "rows": 24
+  },
+  {
+   "step": 12,
+   "wall_s": 23.26,
+   "agy_s": 21.412709294,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 28870,
+    "output_tokens": 4752,
+    "thinking_tokens": 4704,
+    "cache_read_tokens": 24130,
+    "total_tokens": 33622
+   },
+   "est_prompt_tokens": 6177,
+   "est_reply_tokens": 31,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"nothing_found\", \"findings\": []}\n{\"action\":\"answer\",\"findings\":[],\"verdict\":\"nothing_found\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 230.82,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "verdict": "nothing_found"
+ },
+ "score": {
+  "verdict": "nothing_found",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-09T20:08:32-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "null",
+ "level": 16,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 479,
+ "started_at": "2026-12-09T21:16:43-0500"
+}

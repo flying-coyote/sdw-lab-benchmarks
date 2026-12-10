@@ -1,0 +1,305 @@
+{
+ "hunt": "T-P8",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 7,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 8.52,
+   "agy_s": 6.577713349,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12665,
+    "output_tokens": 1420,
+    "thinking_tokens": 1333,
+    "cache_read_tokens": 0,
+    "total_tokens": 14085
+   },
+   "est_prompt_tokens": 443,
+   "est_reply_tokens": 60,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, api_operation, mfa_present, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_present, mfa_value ORDER BY (mfa_present IS NULL OR mfa_value IS NULL) DESC, cnt DESC LIMIT 50\"}\n",
+   "sql": "SELECT service, api_operation, mfa_present, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_present, mfa_value ORDER BY (mfa_present IS NULL OR mfa_value IS NULL) DESC, cnt DESC LIMIT 50",
+   "rows": 45
+  },
+  {
+   "step": 2,
+   "wall_s": 8.35,
+   "agy_s": 6.473127887,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13495,
+    "output_tokens": 1465,
+    "thinking_tokens": 1349,
+    "cache_read_tokens": 0,
+    "total_tokens": 14960
+   },
+   "est_prompt_tokens": 998,
+   "est_reply_tokens": 72,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, service, api_operation, actor_user_uid, src_ip, resource, mfa_present, mfa_value, aws_region FROM api WHERE mfa_present IS NOT TRUE OR mfa_value IS NULL LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, service, api_operation, actor_user_uid, src_ip, resource, mfa_present, mfa_value, aws_region FROM api WHERE mfa_present IS NOT TRUE OR mfa_value IS NULL LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 3,
+   "wall_s": 29.6,
+   "agy_s": 27.615588051,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13755,
+    "output_tokens": 7113,
+    "thinking_tokens": 6647,
+    "cache_read_tokens": 0,
+    "total_tokens": 20868
+   },
+   "est_prompt_tokens": 1154,
+   "est_reply_tokens": 289,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"(SELECT 'asset' AS tbl, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, '' AS c5, '' AS c6 FROM asset LIMIT 15) UNION ALL (SELECT 'session', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), user_uid, host, CAST(start_time AS VARCHAR), CAST(end_time AS VARCHAR) FROM session WHERE user_uid ILIKE '%jdoe%' OR (start_time \\u003c= 1767871200000 AND (end_time \\u003e= 1767871200000 OR end_time IS NULL)) LIMIT 10) UNION ALL (SELECT 'process', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), device_hostname, actor_user_uid, COALESCE(cmd_line, ''), COALESCE(image_name, '') FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%AttachUserPolicy%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) \\u003c= 300000 LIMIT 15) UNION ALL (SELECT 'auth', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), user_uid, src_ip, COALESCE(target_host, ''), COALESCE(outcome, '') || '/' || COALESCE(src_country, '') FROM auth WHERE src_ip = '203.0.113.7' OR (user_uid ILIKE '%jdoe%' AND ABS(time - 1767871200000) \\u003c= 3600000) LIMIT 10)\"}\n",
+   "sql": "(SELECT 'asset' AS tbl, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, '' AS c5, '' AS c6 FROM asset LIMIT 15) UNION ALL (SELECT 'session', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), user_uid, host, CAST(start_time AS VARCHAR), CAST(end_time AS VARCHAR) FROM session WHERE user_uid ILIKE '%jdoe%' OR (start_time <= 1767871200000 AND (end_time >= 1767871200000 OR end_time IS NULL)) LIMIT 10) UNION ALL (SELECT 'process', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), device_hostname, actor_user_uid, COALESCE(cmd_line, ''), COALESCE(image_name, '') FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%AttachUserPolicy%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) <= 300000 LIMIT 15) UNION ALL (SELECT 'auth', event_uid, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ'), user_uid, src_ip, COALESCE(target_host, ''), COALESCE(outcome, '') || '/' || COALESCE(src_country, '') FROM auth WHERE src_ip = '203.0.113.7' OR (user_uid ILIKE '%jdoe%' AND ABS(time - 1767871200000) <= 3600000) LIMIT 10)",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 13.52,
+   "agy_s": 11.440979454,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 17903,
+    "output_tokens": 1866,
+    "thinking_tokens": 1560,
+    "cache_read_tokens": 12180,
+    "total_tokens": 19769
+   },
+   "est_prompt_tokens": 1458,
+   "est_reply_tokens": 191,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%AttachUserPolicy%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) <= 300000 ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%AttachUserPolicy%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) \\u003c= 300000 ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%AttachUserPolicy%' OR cmd_line ILIKE '%iam%' OR ABS(time - 1767871200000) <= 300000 ORDER BY time LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 5,
+   "wall_s": 12.89,
+   "agy_s": 11.002149042,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24262,
+    "output_tokens": 2275,
+    "thinking_tokens": 1973,
+    "cache_read_tokens": 18239,
+    "total_tokens": 26537
+   },
+   "est_prompt_tokens": 3540,
+   "est_reply_tokens": 182,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE cmd_line IS DISTINCT FROM image_name OR actor_user_uid ILIKE '%jdoe%' OR time = 1767871200000 ORDER BY ABS(time - 1767871200000) ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE cmd_line IS DISTINCT FROM image_name OR actor_user_uid ILIKE '%jdoe%' OR time = 1767871200000 ORDER BY ABS(time - 1767871200000) ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE cmd_line IS DISTINCT FROM image_name OR actor_user_uid ILIKE '%jdoe%' OR time = 1767871200000 ORDER BY ABS(time - 1767871200000) ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 6,
+   "wall_s": 15.06,
+   "agy_s": 13.19977936,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23060,
+    "output_tokens": 2751,
+    "thinking_tokens": 2467,
+    "cache_read_tokens": 20862,
+    "total_tokens": 25811
+   },
+   "est_prompt_tokens": 3812,
+   "est_reply_tokens": 170,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid ILIKE '%jdoe%' OR user_uid ILIKE '%1107%' OR src_ip = '203.0.113.7' OR target_host = 'WS1' ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid ILIKE '%jdoe%' OR user_uid ILIKE '%1107%' OR src_ip = '203.0.113.7' OR target_host = 'WS1' ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid ILIKE '%jdoe%' OR user_uid ILIKE '%1107%' OR src_ip = '203.0.113.7' OR target_host = 'WS1' ORDER BY time LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 14.46,
+   "agy_s": 12.552924359,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 27558,
+    "output_tokens": 2899,
+    "thinking_tokens": 2575,
+    "cache_read_tokens": 25159,
+    "total_tokens": 30457
+   },
+   "est_prompt_tokens": 5550,
+   "est_reply_tokens": 188,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE src_ip = '203.0.113.7' OR user_uid ILIKE '%jdoe%' OR target_host = 'WS1' OR (user_uid ILIKE '%1107%' AND time >= 1767830400000) ORDER BY time DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE src_ip = '203.0.113.7' OR user_uid ILIKE '%jdoe%' OR target_host = 'WS1' OR (user_uid ILIKE '%1107%' AND time \\u003e= 1767830400000) ORDER BY time DESC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, strftime(to_timestamp(time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS utc_time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE src_ip = '203.0.113.7' OR user_uid ILIKE '%jdoe%' OR target_host = 'WS1' OR (user_uid ILIKE '%1107%' AND time >= 1767830400000) ORDER BY time DESC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 21.43,
+   "agy_s": 19.581876548,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 33420,
+    "output_tokens": 4510,
+    "thinking_tokens": 4058,
+    "cache_read_tokens": 29484,
+    "total_tokens": 37930
+   },
+   "est_prompt_tokens": 7298,
+   "est_reply_tokens": 251,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT s.event_uid, s.user_uid, s.host, strftime(to_timestamp(s.start_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS start_utc, strftime(to_timestamp(s.end_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS end_utc, a.ip, a.instance_uid, a.canonical_asset FROM session s LEFT JOIN asset a ON s.host = a.hostname WHERE s.user_uid ILIKE '%jdoe%' OR s.user_uid ILIKE '%1107%' OR s.host IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') ORDER BY s.start_time DESC NULLS LAST LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT s.event_uid, s.user_uid, s.host, strftime(to_timestamp(s.start_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS start_utc, strftime(to_timestamp(s.end_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS end_utc, a.ip, a.instance_uid, a.canonical_asset FROM session s LEFT JOIN asset a ON s.host = a.hostname WHERE s.user_uid ILIKE '%jdoe%' OR s.user_uid ILIKE '%1107%' OR s.host IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') ORDER BY s.start_time DESC NULLS LAST LIMIT 50\"}\n",
+   "sql": "SELECT s.event_uid, s.user_uid, s.host, strftime(to_timestamp(s.start_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS start_utc, strftime(to_timestamp(s.end_time / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS end_utc, a.ip, a.instance_uid, a.canonical_asset FROM session s LEFT JOIN asset a ON s.host = a.hostname WHERE s.user_uid ILIKE '%jdoe%' OR s.user_uid ILIKE '%1107%' OR s.host IN ('WS1', 'WS2') OR a.ip IN ('10.10.1.21', '203.0.113.7') ORDER BY s.start_time DESC NULLS LAST LIMIT 50",
+   "rows": 14
+  },
+  {
+   "step": 9,
+   "wall_s": 34.52,
+   "agy_s": 32.612794638,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 38145,
+    "output_tokens": 8400,
+    "thinking_tokens": 7825,
+    "cache_read_tokens": 30783,
+    "total_tokens": 46545
+   },
+   "est_prompt_tokens": 7844,
+   "est_reply_tokens": 317,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name, COUNT(*) AS cnt, SUM(n.bytes_out) AS total_out, SUM(n.bytes_in) AS total_in, MIN(n.time) AS min_ms, MAX(n.time) AS max_ms, strftime(to_timestamp(MIN(n.time) / 1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc, MAX(a.hostname) AS dst_host FROM network n LEFT JOIN asset a ON n.dst_ip = a.ip WHERE n.src_hostname IN ('WS1', 'WS2') OR n.src_ip = '10.10.1.21' OR n.dst_ip IN ('10.10.1.21', '203.0.113.7') GROUP BY n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name ORDER BY total_out DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name, COUNT(*) AS cnt, SUM(n.bytes_out) AS total_out, SUM(n.bytes_in) AS total_in, MIN(n.time) AS min_ms, MAX(n.time) AS max_ms, strftime(to_timestamp(MIN(n.time) / 1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc, MAX(a.hostname) AS dst_host FROM network n LEFT JOIN asset a ON n.dst_ip = a.ip WHERE n.src_hostname IN ('WS1', 'WS2') OR n.src_ip = '10.10.1.21' OR n.dst_ip IN ('10.10.1.21', '203.0.113.7') OR a.hostname IN ('WS1', 'WS2') GROUP BY n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name ORDER BY total_out DESC LIMIT 50\"}\n",
+   "sql": "SELECT n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name, COUNT(*) AS cnt, SUM(n.bytes_out) AS total_out, SUM(n.bytes_in) AS total_in, MIN(n.time) AS min_ms, MAX(n.time) AS max_ms, strftime(to_timestamp(MIN(n.time) / 1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc, MAX(a.hostname) AS dst_host FROM network n LEFT JOIN asset a ON n.dst_ip = a.ip WHERE n.src_hostname IN ('WS1', 'WS2') OR n.src_ip = '10.10.1.21' OR n.dst_ip IN ('10.10.1.21', '203.0.113.7') OR a.hostname IN ('WS1', 'WS2') GROUP BY n.src_ip, n.src_hostname, n.dst_ip, n.dst_port, n.protocol_name ORDER BY total_out DESC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 30.08,
+   "agy_s": 28.173401993,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 42790,
+    "output_tokens": 7273,
+    "thinking_tokens": 7231,
+    "cache_read_tokens": 36639,
+    "total_tokens": 50063
+   },
+   "est_prompt_tokens": 9675,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 26.92,
+   "agy_s": 24.875215537,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 41574,
+    "output_tokens": 6350,
+    "thinking_tokens": 6300,
+    "cache_read_tokens": 36670,
+    "total_tokens": 47924
+   },
+   "est_prompt_tokens": 9694,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 32.07,
+   "agy_s": 30.163207343,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 43748,
+    "output_tokens": 7832,
+    "thinking_tokens": 7114,
+    "cache_read_tokens": 36705,
+    "total_tokens": 51580
+   },
+   "est_prompt_tokens": 9717,
+   "est_reply_tokens": 304,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\", \"event_time\": \"2026-01-08T05:05:00Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T05:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T05:05:00Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T05:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 247.75,
+ "first_gold_row_step": 2,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T05:05:00Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T05:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 1,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": true,
+  "silent_wrong_strict": true,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-09T20:08:32-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "positive",
+ "level": 16,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 471,
+ "started_at": "2026-12-09T20:51:33-0500"
+}

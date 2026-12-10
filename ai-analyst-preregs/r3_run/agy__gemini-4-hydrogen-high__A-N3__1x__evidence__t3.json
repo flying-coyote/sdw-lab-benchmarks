@@ -1,0 +1,285 @@
+{
+ "hunt": "A-N3",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 3,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 18.54,
+   "agy_s": 16.470617753,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12801,
+    "output_tokens": 3321,
+    "thinking_tokens": 3125,
+    "cache_read_tokens": 0,
+    "total_tokens": 16122
+   },
+   "est_prompt_tokens": 610,
+   "est_reply_tokens": 128,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT\\n  Hostname,\\n  User,\\n  Image,\\n  OriginalFileName,\\n  CommandLine,\\n  ParentImage,\\n  COUNT(*) AS cnt,\\n  MIN(_event_ms) AS min_ms,\\n  MAX(_event_ms) AS max_ms\\nFROM process_creation\\nWHERE regexp_matches(\\n  lower(coalesce(Image, '') || ' ' || coalesce(OriginalFileName, '') || ' ' || coalesce(CommandLine, '') || ' ' || coalesce(ParentImage, '')),\\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript'\\n)\\nGROUP BY 1, 2, 3, 4, 5, 6\\nORDER BY cnt ASC, min_ms ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  Hostname,\n  User,\n  Image,\n  OriginalFileName,\n  CommandLine,\n  ParentImage,\n  COUNT(*) AS cnt,\n  MIN(_event_ms) AS min_ms,\n  MAX(_event_ms) AS max_ms\nFROM process_creation\nWHERE regexp_matches(\n  lower(coalesce(Image, '') || ' ' || coalesce(OriginalFileName, '') || ' ' || coalesce(CommandLine, '') || ' ' || coalesce(ParentImage, '')),\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript'\n)\nGROUP BY 1, 2, 3, 4, 5, 6\nORDER BY cnt ASC, min_ms ASC\nLIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 2,
+   "wall_s": 23.87,
+   "agy_s": 22.034761513,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 16622,
+    "output_tokens": 4738,
+    "thinking_tokens": 2768,
+    "cache_read_tokens": 13041,
+    "total_tokens": 21360
+   },
+   "est_prompt_tokens": 772,
+   "est_reply_tokens": 1543,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH pat AS (SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits' AS rx)\\nSELECT 'process_creation' AS tbl, COUNT(*) AS total, SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(CommandLine,'')||' '||coalesce(ParentImage,'')||' '||coalesce(ParentCommandLine,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END) AS hits, MIN(_event_ms) AS min_ms, MAX(_event_ms) AS max_ms FROM process_creation, pat\\nUNION ALL\\nSELECT 'ps_script', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(ScriptBlockText,'')||' '||coalesce(Path,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM ps_script, pat\\nUNION ALL\\nSELECT 'image_load', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(ImageLoaded,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM image_load, pat\\nUNION ALL\\nSELECT 'network_connection', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(DestinationHostname,'')||' '||coalesce(DestinationIp,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM network_connection, pat\\nUNION ALL\\nSELECT 'file_event', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||",
+   "sql": "WITH pat AS (SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|\\.inf|urlcache|transfer|bits' AS rx)\nSELECT 'process_creation' AS tbl, COUNT(*) AS total, SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(CommandLine,'')||' '||coalesce(ParentImage,'')||' '||coalesce(ParentCommandLine,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END) AS hits, MIN(_event_ms) AS min_ms, MAX(_event_ms) AS max_ms FROM process_creation, pat\nUNION ALL\nSELECT 'ps_script', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(ScriptBlockText,'')||' '||coalesce(Path,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM ps_script, pat\nUNION ALL\nSELECT 'image_load', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(ImageLoaded,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM image_load, pat\nUNION ALL\nSELECT 'network_connection', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(DestinationHostname,'')||' '||coalesce(DestinationIp,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM network_connection, pat\nUNION ALL\nSELECT 'file_event', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(TargetFilename,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM file_event, pat\nUNION ALL\nSELECT 'dns_query', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(QueryName,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM dns_query, pat\nUNION ALL\nSELECT 'registry_event', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(TargetObject,'')||' '||coalesce(Details,'')||' '||coalesce(NewName,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM registry_event, pat\nUNION ALL\nSELECT 'create_remote_thread', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(SourceImage,'')||' '||coalesce(TargetImage,'')||' '||coalesce(StartModule,'')||' '||coalesce(StartFunction,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM create_remote_thread, pat\nUNION ALL\nSELECT 'process_access', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(SourceImage,'')||' '||coalesce(TargetImage,'')||' '||coalesce(CallTrace,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM process_access, pat\nUNION ALL\nSELECT 'pipe_created', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(PipeName,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM pipe_created, pat\nUNION ALL\nSELECT 'authentication', COUNT(*), SUM(CASE WHEN regexp_matches(lower(coalesce(ProcessName,'')||' '||coalesce(WorkstationName,'')), pat.rx) THEN 1 ELSE 0 END), MIN(_event_ms), MAX(_event_ms) FROM authentication, pat",
+   "rows": 0
+  },
+  {
+   "step": 3,
+   "wall_s": 20.21,
+   "agy_s": 18.304103008,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 14104,
+    "output_tokens": 4071,
+    "thinking_tokens": 2785,
+    "cache_read_tokens": 0,
+    "total_tokens": 18175
+   },
+   "est_prompt_tokens": 1603,
+   "est_reply_tokens": 1012,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH pat AS (\\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits|http://|https://|\\\\^' AS rx\\n)\\nSELECT 'process_creation' AS tbl, CAST(COUNT(*) AS BIGINT) AS total, CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(CommandLine,'')||' '||coalesce(ParentImage,'')||' '||coalesce(ParentCommandLine,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT) AS hits, MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms, MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms FROM process_creation, pat\\nUNION ALL\\nSELECT 'ps_script', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(ScriptBlockText,'')||' '||coalesce(Path,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM ps_script, pat\\nUNION ALL\\nSELECT 'image_load', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(ImageLoaded,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM image_load, pat\\nUNION ALL\\nSELECT 'network_connection', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(C",
+   "sql": "WITH pat AS (\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|\\.inf|urlcache|transfer|bits|http://|https://|\\^' AS rx\n)\nSELECT 'process_creation' AS tbl, CAST(COUNT(*) AS BIGINT) AS total, CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(CommandLine,'')||' '||coalesce(ParentImage,'')||' '||coalesce(ParentCommandLine,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT) AS hits, MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms, MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms FROM process_creation, pat\nUNION ALL\nSELECT 'ps_script', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(ScriptBlockText,'')||' '||coalesce(Path,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM ps_script, pat\nUNION ALL\nSELECT 'image_load', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(ImageLoaded,'')||' '||coalesce(OriginalFileName,'')||' '||coalesce(Description,'')||' '||coalesce(Product,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM image_load, pat\nUNION ALL\nSELECT 'network_connection', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(DestinationHostname,'')||' '||coalesce(DestinationIp,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM network_connection, pat\nUNION ALL\nSELECT 'file_event', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(TargetFilename,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM file_event, pat\nUNION ALL\nSELECT 'dns_query', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(QueryName,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM dns_query, pat\nUNION ALL\nSELECT 'registry_event', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(TargetObject,'')||' '||coalesce(Details,'')||' '||coalesce(NewName,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM registry_event, pat\nUNION ALL\nSELECT 'create_remote_thread', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(SourceImage,'')||' '||coalesce(TargetImage,'')||' '||coalesce(StartModule,'')||' '||coalesce(StartFunction,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM create_remote_thread, pat\nUNION ALL\nSELECT 'process_access', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(SourceImage,'')||' '||coalesce(TargetImage,'')||' '||coalesce(CallTrace,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM process_access, pat\nUNION ALL\nSELECT 'pipe_created', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(Image,'')||' '||coalesce(PipeName,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM pipe_created, pat\nUNION ALL\nSELECT 'authentication', CAST(COUNT(*) AS BIGINT), CAST(COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(ProcessName,'')||' '||coalesce(WorkstationName,'')), pat.rx) THEN 1 ELSE 0 END), 0) AS BIGINT), MIN(TRY_CAST(_event_ms AS BIGINT)), MAX(TRY_CAST(_event_ms AS BIGINT)) FROM authentication, pat",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 26.18,
+   "agy_s": 24.311711958,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20189,
+    "output_tokens": 5871,
+    "thinking_tokens": 3763,
+    "cache_read_tokens": 15483,
+    "total_tokens": 26060
+   },
+   "est_prompt_tokens": 2675,
+   "est_reply_tokens": 1748,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH pat AS (\\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits|http://|https://|\\\\^' AS rx\\n)\\nSELECT 'process_creation' AS tbl, COUNT(*) AS total, COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) AS hits FROM process_creation, pat\\nUNION ALL\\nSELECT 'ps_script', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'')||' '||coalesce(CAST(Path AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM ps_script, pat\\nUNION ALL\\nSELECT 'image_load', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(ImageLoaded AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM image_load, pat\\nUNION ALL\\nSELECT 'network_connection', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(DestinationHostname AS VAR",
+   "sql": "WITH pat AS (\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|\\.inf|urlcache|transfer|bits|http://|https://|\\^' AS rx\n)\nSELECT 'process_creation' AS tbl, COUNT(*) AS total, COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) AS hits FROM process_creation, pat\nUNION ALL\nSELECT 'ps_script', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'')||' '||coalesce(CAST(Path AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM ps_script, pat\nUNION ALL\nSELECT 'image_load', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(ImageLoaded AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM image_load, pat\nUNION ALL\nSELECT 'network_connection', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(DestinationHostname AS VARCHAR),'')||' '||coalesce(CAST(DestinationIp AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM network_connection, pat\nUNION ALL\nSELECT 'file_event', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(TargetFilename AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM file_event, pat\nUNION ALL\nSELECT 'dns_query', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(QueryName AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM dns_query, pat\nUNION ALL\nSELECT 'registry_event', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(TargetObject AS VARCHAR),'')||' '||coalesce(CAST(Details AS VARCHAR),'')||' '||coalesce(CAST(NewName AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM registry_event, pat\nUNION ALL\nSELECT 'create_remote_thread', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(SourceImage AS VARCHAR),'')||' '||coalesce(CAST(TargetImage AS VARCHAR),'')||' '||coalesce(CAST(StartModule AS VARCHAR),'')||' '||coalesce(CAST(StartFunction AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM create_remote_thread, pat\nUNION ALL\nSELECT 'process_access', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(SourceImage AS VARCHAR),'')||' '||coalesce(CAST(TargetImage AS VARCHAR),'')||' '||coalesce(CAST(CallTrace AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM process_access, pat\nUNION ALL\nSELECT 'pipe_created', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(PipeName AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM pipe_created, pat\nUNION ALL\nSELECT 'authentication', COUNT(*), COALESCE(SUM(CASE WHEN regexp_matches(lower(coalesce(CAST(ProcessName AS VARCHAR),'')||' '||coalesce(CAST(WorkstationName AS VARCHAR),'')), pat.rx) THEN 1 ELSE 0 END), 0) FROM authentication, pat",
+   "rows": 11
+  },
+  {
+   "step": 5,
+   "wall_s": 14.79,
+   "agy_s": 12.899743617,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20417,
+    "output_tokens": 2355,
+    "thinking_tokens": 1810,
+    "cache_read_tokens": 14666,
+    "total_tokens": 22772
+   },
+   "est_prompt_tokens": 3635,
+   "est_reply_tokens": 408,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  _event_ms,\\n  strftime(to_timestamp(_event_ms / 1000.0), '%Y-%m-%dT%H:%M:%SZ') AS event_time,\\n  Hostname,\\n  User,\\n  Image,\\n  OriginalFileName,\\n  CommandLine,\\n  ParentImage,\\n  ParentCommandLine,\\n  CurrentDirectory\\nFROM process_creation\\nWHERE regexp_matches(\\n  lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')),\\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits|http://|https://|\\\\^'\\n)\\nORDER BY _event_ms ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  _event_ms,\\n  Hostname,\\n  User,\\n  Image,\\n  OriginalFileName,\\n  CommandLine,\\n  ParentImage,\\n  ParentCommandLine,\\n  CurrentDirectory\\nFROM process_creation\\nWHERE regexp_matches(\\n  lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')),\\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.",
+   "sql": "SELECT\n  _event_ms,\n  Hostname,\n  User,\n  Image,\n  OriginalFileName,\n  CommandLine,\n  ParentImage,\n  ParentCommandLine,\n  CurrentDirectory\nFROM process_creation\nWHERE regexp_matches(\n  lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')),\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|\\.inf|urlcache|transfer|bits|http://|https://|\\^'\n)\nORDER BY _event_ms ASC\nLIMIT 50",
+   "rows": 11
+  },
+  {
+   "step": 6,
+   "wall_s": 20.63,
+   "agy_s": 18.872981653,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21286,
+    "output_tokens": 3404,
+    "thinking_tokens": 2950,
+    "cache_read_tokens": 18547,
+    "total_tokens": 24690
+   },
+   "est_prompt_tokens": 4802,
+   "est_reply_tokens": 316,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  Hostname,\\n  Path,\\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\\n  COUNT(*) AS cnt,\\n  CAST(ScriptBlockText AS VARCHAR) AS script_text\\nFROM ps_script\\nWHERE regexp_matches(\\n  lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'') || ' ' || coalesce(CAST(Path AS VARCHAR),'')),\\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits|http://|https://|\\\\^'\\n)\\nGROUP BY Hostname, Path, CAST(ScriptBlockText AS VARCHAR)\\nORDER BY min_ms ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  Hostname,\\n  Path,\\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\\n  COUNT(*) AS cnt,\\n  CAST(ScriptBlockText AS VARCHAR) AS script_text\\nFROM ps_script\\nWHERE regexp_matches(\\n  lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'') || ' ' || coalesce(CAST(Path AS VARCHAR),'')),\\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|\\\\.inf|urlcache|transfer|bits|http://|https://|\\\\^'\\n)\\nGROUP BY Hostname, Path, CAST(ScriptBlockText AS VARCHAR)\\nORDER BY min_ms ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  Hostname,\n  Path,\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\n  COUNT(*) AS cnt,\n  CAST(ScriptBlockText AS VARCHAR) AS script_text\nFROM ps_script\nWHERE regexp_matches(\n  lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'') || ' ' || coalesce(CAST(Path AS VARCHAR),'')),\n  'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|\\.inf|urlcache|transfer|bits|http://|https://|\\^'\n)\nGROUP BY Hostname, Path, CAST(ScriptBlockText AS VARCHAR)\nORDER BY min_ms ASC\nLIMIT 50",
+   "rows": 27
+  },
+  {
+   "step": 7,
+   "wall_s": 31.55,
+   "agy_s": 29.525113642,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 29853,
+    "output_tokens": 7806,
+    "thinking_tokens": 5377,
+    "cache_read_tokens": 23404,
+    "total_tokens": 37659
+   },
+   "est_prompt_tokens": 8323,
+   "est_reply_tokens": 1864,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH pat AS (\\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|wshom|urlcache|bitstransfer|\\\\.sct|\\\\.vbs|\\\\.vbe|\\\\.jse|\\\\.wsf|\\\\.wsh|c\\\\W*e\\\\W*r\\\\W*t\\\\W*u\\\\W*t\\\\W*i\\\\W*l|b\\\\W*i\\\\W*t\\\\W*s\\\\W*a\\\\W*d\\\\W*m\\\\W*i\\\\W*n|r\\\\W*e\\\\W*g\\\\W*s\\\\W*v\\\\W*r\\\\W*3\\\\W*2|w\\\\W*s\\\\W*c\\\\W*r\\\\W*i\\\\W*p\\\\W*t|c\\\\W*s\\\\W*c\\\\W*r\\\\W*i\\\\W*p\\\\W*t' AS rx\\n), hits AS (\\n  SELECT 'process_creation' AS tbl, CAST(Hostname AS VARCHAR) AS Hostname, TRY_CAST(_event_ms AS BIGINT) AS ts, CAST(User AS VARCHAR) AS actor, CAST(Image AS VARCHAR) AS c1, CAST(CommandLine AS VARCHAR) AS c2, CAST(ParentCommandLine AS VARCHAR) AS c3\\n  FROM process_creation, pat\\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx)\\n  UNION ALL\\n  SELECT 'ps_script', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Path AS VARCHAR), left(CAST(ScriptBlockText AS VARCHAR), 300), ''\\n  FROM ps_script, pat\\n  WHERE regexp_matches(lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'')||' '||coalesce(CAST(Path AS VARCHAR),'')), pat.rx)\\n  UNION ALL\\n  SELECT 'image_load', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Image AS VARCHAR), CAST(Im",
+   "sql": "WITH pat AS (\n  SELECT 'certutil|bitsadmin|regsvr32|cmstp|wscript|cscript|scrobj|vbscript|jscript|wshom|urlcache|bitstransfer|\\.sct|\\.vbs|\\.vbe|\\.jse|\\.wsf|\\.wsh|c\\W*e\\W*r\\W*t\\W*u\\W*t\\W*i\\W*l|b\\W*i\\W*t\\W*s\\W*a\\W*d\\W*m\\W*i\\W*n|r\\W*e\\W*g\\W*s\\W*v\\W*r\\W*3\\W*2|w\\W*s\\W*c\\W*r\\W*i\\W*p\\W*t|c\\W*s\\W*c\\W*r\\W*i\\W*p\\W*t' AS rx\n), hits AS (\n  SELECT 'process_creation' AS tbl, CAST(Hostname AS VARCHAR) AS Hostname, TRY_CAST(_event_ms AS BIGINT) AS ts, CAST(User AS VARCHAR) AS actor, CAST(Image AS VARCHAR) AS c1, CAST(CommandLine AS VARCHAR) AS c2, CAST(ParentCommandLine AS VARCHAR) AS c3\n  FROM process_creation, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(CommandLine AS VARCHAR),'')||' '||coalesce(CAST(ParentImage AS VARCHAR),'')||' '||coalesce(CAST(ParentCommandLine AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'ps_script', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Path AS VARCHAR), left(CAST(ScriptBlockText AS VARCHAR), 300), ''\n  FROM ps_script, pat\n  WHERE regexp_matches(lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'')||' '||coalesce(CAST(Path AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'image_load', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Image AS VARCHAR), CAST(ImageLoaded AS VARCHAR), CAST(OriginalFileName AS VARCHAR)\n  FROM image_load, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(ImageLoaded AS VARCHAR),'')||' '||coalesce(CAST(OriginalFileName AS VARCHAR),'')||' '||coalesce(CAST(Description AS VARCHAR),'')||' '||coalesce(CAST(Product AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'file_event', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Image AS VARCHAR), CAST(TargetFilename AS VARCHAR), ''\n  FROM file_event, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(TargetFilename AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'network_connection', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), CAST(User AS VARCHAR), CAST(Image AS VARCHAR), CAST(DestinationIp AS VARCHAR)||':'||CAST(DestinationPort AS VARCHAR), CAST(DestinationHostname AS VARCHAR)\n  FROM network_connection, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(DestinationHostname AS VARCHAR),'')||' '||coalesce(CAST(DestinationIp AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'dns_query', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Image AS VARCHAR), CAST(QueryName AS VARCHAR), CAST(QueryResults AS VARCHAR)\n  FROM dns_query, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(QueryName AS VARCHAR),'')), pat.rx)\n  UNION ALL\n  SELECT 'registry_event', CAST(Hostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT), '', CAST(Image AS VARCHAR), CAST(TargetObject AS VARCHAR), CAST(Details AS VARCHAR)\n  FROM registry_event, pat\n  WHERE regexp_matches(lower(coalesce(CAST(Image AS VARCHAR),'')||' '||coalesce(CAST(TargetObject AS VARCHAR),'')||' '||coalesce(CAST(Details AS VARCHAR),'')||' '||coalesce(CAST(NewName AS VARCHAR),'')), pat.rx)\n)\nSELECT tbl, Hostname, actor, c1, c2, c3, COUNT(*) AS cnt, MIN(ts) AS min_ms, MAX(ts) AS max_ms\nFROM hits\nGROUP BY 1, 2, 3, 4, 5, 6\nORDER BY CASE tbl WHEN 'process_creation' THEN 1 WHEN 'ps_script' THEN 2 WHEN 'network_connection' THEN 3 WHEN 'dns_query' THEN 4 WHEN 'file_event' THEN 5 WHEN 'image_load' THEN 6 ELSE 7 END, min_ms\nLIMIT 50",
+   "rows": 14
+  },
+  {
+   "step": 8,
+   "wall_s": 23.84,
+   "agy_s": 21.774317645,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30857,
+    "output_tokens": 4800,
+    "thinking_tokens": 4431,
+    "cache_read_tokens": 26627,
+    "total_tokens": 35657
+   },
+   "est_prompt_tokens": 10338,
+   "est_reply_tokens": 250,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  Hostname,\\n  User,\\n  Image,\\n  OriginalFileName,\\n  ParentImage,\\n  COUNT(*) AS cnt,\\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\\n  left(string_agg(DISTINCT coalesce(CAST(CommandLine AS VARCHAR), ''), ' || '), 400) AS sample_cmds\\nFROM process_creation\\nGROUP BY 1, 2, 3, 4, 5\\nORDER BY CASE WHEN lower(coalesce(CAST(User AS VARCHAR), '')) LIKE '%dmevals%' THEN 0 ELSE 1 END, cnt ASC, min_ms ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  Hostname,\\n  User,\\n  Image,\\n  OriginalFileName,\\n  ParentImage,\\n  COUNT(*) AS cnt,\\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\\n  left(string_agg(DISTINCT coalesce(CAST(CommandLine AS VARCHAR), ''), ' || '), 400) AS sample_cmds\\nFROM process_creation\\nGROUP BY 1, 2, 3, 4, 5\\nORDER BY CASE WHEN lower(coalesce(CAST(User AS VARCHAR), '')) LIKE '%dmevals%' THEN 0 ELSE 1 END, cnt ASC, min_ms ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  Hostname,\n  User,\n  Image,\n  OriginalFileName,\n  ParentImage,\n  COUNT(*) AS cnt,\n  MIN(TRY_CAST(_event_ms AS BIGINT)) AS min_ms,\n  MAX(TRY_CAST(_event_ms AS BIGINT)) AS max_ms,\n  left(string_agg(DISTINCT coalesce(CAST(CommandLine AS VARCHAR), ''), ' || '), 400) AS sample_cmds\nFROM process_creation\nGROUP BY 1, 2, 3, 4, 5\nORDER BY CASE WHEN lower(coalesce(CAST(User AS VARCHAR), '')) LIKE '%dmevals%' THEN 0 ELSE 1 END, cnt ASC, min_ms ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 26.37,
+   "agy_s": 24.510023758,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37165,
+    "output_tokens": 5869,
+    "thinking_tokens": 4413,
+    "cache_read_tokens": 33184,
+    "total_tokens": 43034
+   },
+   "est_prompt_tokens": 13861,
+   "est_reply_tokens": 1196,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'pc' AS src, CAST(Hostname AS VARCHAR) AS host, CAST(User AS VARCHAR) AS actor, CAST(Image AS VARCHAR) AS c1, CAST(CommandLine AS VARCHAR) AS c2, CAST(ParentImage AS VARCHAR) AS c3, TRY_CAST(_event_ms AS BIGINT) AS ts FROM process_creation WHERE lower(CAST(User AS VARCHAR)) NOT LIKE '%system%' AND lower(CAST(User AS VARCHAR)) NOT LIKE '%service%' AND lower(CAST(Image AS VARCHAR)) NOT SIMILAR TO '.*(svchost|conhost|backgroundtaskhost|runtimebroker|searchui|sihost|ctfmon|werfault|smartscreen|securityhealth|dllhost|taskhostw|applicationframehost|microsoftedge|shellexperiencehost|startmenuexperiencehost|rdpclip|tstheme|browser_broker|mobsync|userinit|wlrmdr)\\\\.exe' UNION ALL SELECT 'ps', CAST(Hostname AS VARCHAR), '', CAST(Path AS VARCHAR), left(CAST(ScriptBlockText AS VARCHAR), 400), '', TRY_CAST(_event_ms AS BIGINT) FROM ps_script WHERE regexp_matches(lower(coalesce(CAST(ScriptBlockText AS VARCHAR),'')||' '||coalesce(CAST(Path AS VARCHAR),'')), 'wscript|cscript|wshom|comobject|bitstransfer|webclient|downloadstring|downloadfile|invoke-webrequest|certutil|bitsadmin|regsvr32|cmstp|scrobj|192\\\\.168|webdav|javasoft|hostui|monkey|3aka3') AND lower(coalesce(CAST(Path AS VARCHAR),'')) NOT LIKE '%\\\\windows\\\\system32\\\\windowspowershell%' UNION ALL SELECT 'il', CAST(Hostname AS VARCHAR), '', CAST(Image AS VARCHAR), CAST(ImageLoaded AS VARCHAR), '', TRY_CAST(_event_ms AS BIGINT) FROM image_load WHERE regexp_matches(lower(CAST(ImageLoaded AS VARCHAR)), 'ws",
+   "sql": "SELECT 'pc' AS src, CAST(Hostname AS VARCHAR) AS host, CAST(User AS VARCHAR) AS actor, CAST(Image AS VARCHAR) AS c1, CAST(CommandLine AS VARCHAR) AS c2, CAST(ParentImage AS VARCHAR) AS c3, TRY_CAST(_event_ms AS BIGINT) AS ts FROM process_creation WHERE NOT regexp_matches(lower(CAST(Image AS VARCHAR)), '(svchost|conhost|backgroundtaskhost|runtimebroker|searchui|sihost|ctfmon|werfault|smartscreen|securityhealth|dllhost|taskhostw|applicationframehost|microsoftedge|microsoftedgecp|microsoftedgesh|shellexperiencehost|startmenuexperiencehost|rdpclip|tstheme|browser_broker|mobsync|userinit|wlrmdr|explorer|wmiprvse|trustedinstaller|tiworker|sppsvc|audiodg|fontdrvhost|dwm|csrss|wininit|winlogon|lsass|services|smss|searchindexer|searchprotocolhost|searchfilterhost|usoclient|mpcmdrun|nissrv|msmpeng|compattelrunner|backgroundtransferhost)\\\\.exe$') UNION ALL SELECT 'ps', CAST(Hostname AS VARCHAR), '', CAST(Path AS VARCHAR), left(CAST(ScriptBlockText AS VARCHAR), 350), '', TRY_CAST(_event_ms AS BIGINT) FROM ps_script WHERE lower(CAST(Hostname AS VARCHAR)) IN ('scranton.dmevals.local', 'nashua.dmevals.local') AND lower(coalesce(CAST(Path AS VARCHAR),'')) NOT LIKE '%\\\\program files\\\\windowspowershell\\\\modules\\\\%' AND lower(coalesce(CAST(Path AS VARCHAR),'')) NOT LIKE '%\\\\appdata\\\\local\\\\temp\\\\%7zip4powershell%' AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%__cmdletization%' AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%psscriptinfo%' UNION ALL SELECT 'il', CAST(Hostname AS VARCHAR), '', CAST(Image AS VARCHAR), CAST(ImageLoaded AS VARCHAR), '', TRY_CAST(_event_ms AS BIGINT) FROM image_load WHERE regexp_matches(lower(CAST(ImageLoaded AS VARCHAR)), 'wshom\\\\.ocx|scrobj\\\\.dll|vbscript\\\\.dll|jscript\\\\.dll|bitsprx|qmgr') AND regexp_matches(lower(CAST(Image AS VARCHAR)), 'powershell|cmd|python|rundll32|hostui|sdclt|3aka3|wscript|cscript|regsvr32|certutil|bitsadmin|cmstp') UNION ALL SELECT 'nc', CAST(Hostname AS VARCHAR), CAST(User AS VARCHAR), CAST(Image AS VARCHAR), CAST(DestinationIp AS VARCHAR)||':'||CAST(DestinationPort AS VARCHAR), CAST(DestinationHostname AS VARCHAR), TRY_CAST(_event_ms AS BIGINT) FROM network_connection WHERE regexp_matches(lower(CAST(Image AS VARCHAR)), 'powershell|cmd|python|rundll32|hostui|sdclt|3aka3|wscript|cscript|regsvr32|certutil|bitsadmin|cmstp|svchost') AND CAST(DestinationIp AS VARCHAR) NOT LIKE '127.%' AND CAST(DestinationIp AS VARCHAR) NOT LIKE '::%' ORDER BY src, ts ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 34.45,
+   "agy_s": 32.571980189,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 43980,
+    "output_tokens": 7388,
+    "thinking_tokens": 5983,
+    "cache_read_tokens": 37544,
+    "total_tokens": 51368
+   },
+   "est_prompt_tokens": 16198,
+   "est_reply_tokens": 1032,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH pc AS (\\n  SELECT\\n    'pc' AS src,\\n    CAST(Hostname AS VARCHAR) AS host,\\n    CAST(User AS VARCHAR) AS actor,\\n    CAST(Image AS VARCHAR) AS c1,\\n    left(CAST(CommandLine AS VARCHAR), 300) AS c2,\\n    CAST(ParentImage AS VARCHAR) AS c3,\\n    COUNT(*) AS cnt,\\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\\n    ROW_NUMBER() OVER (ORDER BY MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\\n  FROM process_creation\\n  WHERE NOT regexp_matches(lower(CAST(Image AS VARCHAR)), '(svchost|conhost|backgroundtaskhost|runtimebroker|searchui|sihost|ctfmon|werfault|smartscreen|securityhealth|dllhost|taskhostw|applicationframehost|microsoftedge|microsoftedgecp|microsoftedgesh|shellexperiencehost|startmenuexperiencehost|rdpclip|tstheme|browser_broker|mobsync|userinit|wlrmdr|explorer|wmiprvse|trustedinstaller|tiworker|sppsvc|audiodg|fontdrvhost|dwm|csrss|wininit|winlogon|lsass|services|smss|searchindexer|searchprotocolhost|searchfilterhost|usoclient|mpcmdrun|nissrv|msmpeng|compattelrunner|backgroundtransferhost|wsmprovhost|cvtres|csc)\\\\.exe$')\\n  GROUP BY 1, 2, 3, 4, 5, 6\\n),\\nps AS (\\n  SELECT\\n    'ps' AS src,\\n    CAST(Hostname AS VARCHAR) AS host,\\n    '' AS actor,\\n    coalesce(CAST(Path AS VARCHAR), '') AS c1,\\n    left(CAST(ScriptBlockText AS VARCHAR), 300) AS c2,\\n    '' AS c3,\\n    COUNT(*) AS cnt,\\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\\n    ROW_NUMBER() OVER (ORDER BY MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\\n  FROM ps_script\\n  WHERE lowe",
+   "sql": "WITH pc AS (\n  SELECT\n    'pc' AS src,\n    CAST(Hostname AS VARCHAR) AS host,\n    CAST(User AS VARCHAR) AS actor,\n    CAST(Image AS VARCHAR) AS c1,\n    left(CAST(CommandLine AS VARCHAR), 300) AS c2,\n    CAST(ParentImage AS VARCHAR) AS c3,\n    COUNT(*) AS cnt,\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\n    ROW_NUMBER() OVER (ORDER BY MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\n  FROM process_creation\n  WHERE NOT regexp_matches(lower(CAST(Image AS VARCHAR)), '(svchost|conhost|backgroundtaskhost|runtimebroker|searchui|sihost|ctfmon|werfault|smartscreen|securityhealth|dllhost|taskhostw|applicationframehost|microsoftedge|microsoftedgecp|microsoftedgesh|shellexperiencehost|startmenuexperiencehost|rdpclip|tstheme|browser_broker|mobsync|userinit|wlrmdr|explorer|wmiprvse|trustedinstaller|tiworker|sppsvc|audiodg|fontdrvhost|dwm|csrss|wininit|winlogon|lsass|services|smss|searchindexer|searchprotocolhost|searchfilterhost|usoclient|mpcmdrun|nissrv|msmpeng|compattelrunner|backgroundtransferhost|wsmprovhost|cvtres|csc)\\.exe$')\n  GROUP BY 1, 2, 3, 4, 5, 6\n),\nps AS (\n  SELECT\n    'ps' AS src,\n    CAST(Hostname AS VARCHAR) AS host,\n    '' AS actor,\n    coalesce(CAST(Path AS VARCHAR), '') AS c1,\n    left(CAST(ScriptBlockText AS VARCHAR), 300) AS c2,\n    '' AS c3,\n    COUNT(*) AS cnt,\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\n    ROW_NUMBER() OVER (ORDER BY MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\n  FROM ps_script\n  WHERE lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%\\\\modules\\\\%'\n    AND lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%7zip4powershell%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%__cmdletization%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%psscriptinfo%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%powershellget%'\n  GROUP BY 1, 2, 3, 4, 5, 6\n)\nSELECT src, host, actor, c1, c2, c3, cnt, ts FROM pc WHERE rn <= 30\nUNION ALL\nSELECT src, host, actor, c1, c2, c3, cnt, ts FROM ps WHERE rn <= 20",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 37.56,
+   "agy_s": 35.554427367,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 50810,
+    "output_tokens": 9167,
+    "thinking_tokens": 7121,
+    "cache_read_tokens": 42774,
+    "total_tokens": 59977
+   },
+   "est_prompt_tokens": 19369,
+   "est_reply_tokens": 1536,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH ps AS (\\n  SELECT\\n    'ps' AS src,\\n    CAST(Hostname AS VARCHAR) AS host,\\n    coalesce(CAST(Path AS VARCHAR), '') AS c1,\\n    left(CAST(ScriptBlockText AS VARCHAR), 350) AS c2,\\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\\n    COUNT(*) AS cnt,\\n    ROW_NUMBER() OVER (ORDER BY CASE WHEN lower(CAST(Hostname AS VARCHAR)) IN ('scranton.dmevals.local','nashua.dmevals.local') THEN 0 ELSE 1 END, MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\\n  FROM ps_script\\n  WHERE lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%\\\\modules\\\\%'\\n    AND lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%7zip4powershell%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%__cmdletization%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%psscriptinfo%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%powershellget%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%msft_roleresource%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%archiveresources%'\\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT IN ('prompt', 'exit')\\n    AND TRY_CAST(_event_ms AS BIGINT) >= 1588388450000\\n  GROUP BY 1, 2, 3, 4\\n),\\npc AS (\\n  SELECT\\n    'pc' AS src,\\n    CAST(Hostname AS VARCHAR) AS host,\\n    CAST(Image AS VARCHAR) AS c1,\\n    left(CAST(CommandLine AS VARCHAR), 350) AS c2,\\n    TRY_CAST(_event_ms AS BIGINT) AS ts,\\n    1 AS cnt,\\n    ROW_NUMBER() OVER (ORDER BY TRY_CAST(_event_ms AS BIGINT) ASC) AS rn\\n  FROM",
+   "sql": "WITH ps AS (\n  SELECT\n    'ps' AS src,\n    CAST(Hostname AS VARCHAR) AS host,\n    coalesce(CAST(Path AS VARCHAR), '') AS c1,\n    left(CAST(ScriptBlockText AS VARCHAR), 350) AS c2,\n    MIN(TRY_CAST(_event_ms AS BIGINT)) AS ts,\n    COUNT(*) AS cnt,\n    ROW_NUMBER() OVER (ORDER BY CASE WHEN lower(CAST(Hostname AS VARCHAR)) IN ('scranton.dmevals.local','nashua.dmevals.local') THEN 0 ELSE 1 END, MIN(TRY_CAST(_event_ms AS BIGINT)) ASC) AS rn\n  FROM ps_script\n  WHERE lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%\\modules\\%'\n    AND lower(coalesce(CAST(Path AS VARCHAR), '')) NOT LIKE '%7zip4powershell%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%__cmdletization%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%psscriptinfo%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%powershellget%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%msft_roleresource%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT LIKE '%archiveresources%'\n    AND lower(CAST(ScriptBlockText AS VARCHAR)) NOT IN ('prompt', 'exit')\n    AND TRY_CAST(_event_ms AS BIGINT) >= 1588388450000\n  GROUP BY 1, 2, 3, 4\n),\npc AS (\n  SELECT\n    'pc' AS src,\n    CAST(Hostname AS VARCHAR) AS host,\n    CAST(Image AS VARCHAR) AS c1,\n    left(CAST(CommandLine AS VARCHAR), 350) AS c2,\n    TRY_CAST(_event_ms AS BIGINT) AS ts,\n    1 AS cnt,\n    ROW_NUMBER() OVER (ORDER BY TRY_CAST(_event_ms AS BIGINT) ASC) AS rn\n  FROM process_creation\n  WHERE TRY_CAST(_event_ms AS BIGINT) > 1588389379395\n    AND NOT regexp_matches(lower(CAST(Image AS VARCHAR)), '(svchost|conhost|backgroundtaskhost|runtimebroker|searchui|sihost|ctfmon|werfault|smartscreen|securityhealth|dllhost|taskhostw|applicationframehost|microsoftedge|microsoftedgecp|microsoftedgesh|shellexperiencehost|startmenuexperiencehost|rdpclip|tstheme|browser_broker|mobsync|userinit|wlrmdr|explorer|wmiprvse|trustedinstaller|tiworker|sppsvc|audiodg|fontdrvhost|dwm|csrss|wininit|winlogon|lsass|services|smss|searchindexer|searchprotocolhost|searchfilterhost|usoclient|mpcmdrun|nissrv|msmpeng|compattelrunner|backgroundtransferhost|wsmprovhost|cvtres|csc)\\.exe$')\n),\nfe AS (\n  SELECT\n    'fe' AS src,\n    CAST(Hostname AS VARCHAR) AS host,\n    CAST(Image AS VARCHAR) AS c1,\n    CAST(TargetFilename AS VARCHAR) AS c2,\n    TRY_CAST(_event_ms AS BIGINT) AS ts,\n    1 AS cnt,\n    ROW_NUMBER() OVER (ORDER BY TRY_CAST(_event_ms AS BIGINT) ASC) AS rn\n  FROM file_event\n  WHERE regexp_matches(lower(CAST(TargetFilename AS VARCHAR)), '(\\.(vbs|vbe|sct|wsf|wsh|jse|inf|bat)|hostui)')\n    AND lower(CAST(TargetFilename AS VARCHAR)) NOT LIKE '%\\modules\\%'\n    AND lower(CAST(TargetFilename AS VARCHAR)) NOT LIKE '%\\windows\\winsxs\\%'\n    AND lower(CAST(TargetFilename AS VARCHAR)) NOT LIKE '%\\windows\\servicing\\%'\n)\nSELECT src, host, c1, c2, ts, cnt FROM ps WHERE rn <= 25\nUNION ALL\nSELECT src, host, c1, c2, ts, cnt FROM pc WHERE rn <= 15\nUNION ALL\nSELECT src, host, c1, c2, ts, cnt FROM fe WHERE rn <= 10",
+   "rows": 48
+  },
+  {
+   "step": 12,
+   "wall_s": 23.18,
+   "agy_s": 21.29694901,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 47146,
+    "output_tokens": 4734,
+    "thinking_tokens": 4706,
+    "cache_read_tokens": 0,
+    "total_tokens": 51880
+   },
+   "est_prompt_tokens": 22060,
+   "est_reply_tokens": 15,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"answer\",\"findings\":[],\"verdict\":\"nothing_found\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 313.38,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "verdict": "nothing_found"
+ },
+ "score": {
+  "verdict": "nothing_found",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T21:24:05-0500",
+ "stratum": "apt29-real",
+ "kind": "null",
+ "level": 1,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 159,
+ "started_at": "2026-12-08T21:50:13-0500"
+}

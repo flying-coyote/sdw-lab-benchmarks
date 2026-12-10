@@ -1,0 +1,302 @@
+{
+ "hunt": "T-N2",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 1,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 12.51,
+   "agy_s": 9.959714959,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12645,
+    "output_tokens": 1720,
+    "thinking_tokens": 1511,
+    "cache_read_tokens": 0,
+    "total_tokens": 14365
+   },
+   "est_prompt_tokens": 439,
+   "est_reply_tokens": 144,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT\\n  src_hostname,\\n  src_ip,\\n  regexp_extract(query_hostname, '[^.]+\\\\.[^.]+\\\\.?$') AS root_domain,\\n  COUNT(*) AS total_queries,\\n  COUNT(DISTINCT query_hostname) AS unique_queries,\\n  MAX(length(query_hostname)) AS max_len,\\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time,\\n  arg_max(query_hostname, length(query_hostname)) AS longest_query,\\n  arg_max(answer, length(query_hostname)) AS longest_answer\\nFROM dns\\nGROUP BY 1, 2, 3\\nORDER BY max_len DESC, unique_queries DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_hostname,\n  src_ip,\n  regexp_extract(query_hostname, '[^.]+\\.[^.]+\\.?$') AS root_domain,\n  COUNT(*) AS total_queries,\n  COUNT(DISTINCT query_hostname) AS unique_queries,\n  MAX(length(query_hostname)) AS max_len,\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\n  MIN(time) AS min_time,\n  MAX(time) AS max_time,\n  arg_max(query_hostname, length(query_hostname)) AS longest_query,\n  arg_max(answer, length(query_hostname)) AS longest_answer\nFROM dns\nGROUP BY 1, 2, 3\nORDER BY max_len DESC, unique_queries DESC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 11.95,
+   "agy_s": 10.053479079,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20688,
+    "output_tokens": 1589,
+    "thinking_tokens": 1381,
+    "cache_read_tokens": 15326,
+    "total_tokens": 22277
+   },
+   "est_prompt_tokens": 2355,
+   "est_reply_tokens": 156,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS sample_host, MIN(time) AS min_time, MAX(time) AS max_time, ANY_VALUE(answer) AS sample_answer FROM dns GROUP BY 1 ORDER BY len DESC, cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS sample_host, MIN(time) AS min_time, MAX(time) AS max_time, ANY_VALUE(answer) AS sample_answer FROM dns GROUP BY 1 ORDER BY len DESC, cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS sample_host, MIN(time) AS min_time, MAX(time) AS max_time, ANY_VALUE(answer) AS sample_answer FROM dns GROUP BY 1 ORDER BY len DESC, cnt ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 14.28,
+   "agy_s": 12.486847366,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24737,
+    "output_tokens": 2137,
+    "thinking_tokens": 1777,
+    "cache_read_tokens": 18823,
+    "total_tokens": 26874
+   },
+   "est_prompt_tokens": 3604,
+   "est_reply_tokens": 268,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT query_hostname, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS min_host, MAX(src_hostname) AS max_host, MIN(time) AS min_time, MAX(time) AS max_time, MIN(answer) AS min_ans, MAX(answer) AS max_ans FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' OR NOT regexp_matches(query_hostname, '^(telemetry|metrics|update|assets|static|cloud)-(telemetry|metrics|update|assets|static|cloud)\\\\.(com|net|org|io|co)$') GROUP BY 1 ORDER BY host_cnt ASC, cnt DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT query_hostname, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS min_host, MAX(src_hostname) AS max_host, MIN(time) AS min_time, MAX(time) AS max_time, MIN(answer) AS min_ans, MAX(answer) AS max_ans FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' OR NOT regexp_matches(query_hostname, '^(telemetry|metrics|update|assets|static|cloud)-(telemetry|metrics|update|assets|static|cloud)\\\\.(com|net|org|io|co)$') GROUP BY 1 ORDER BY host_cnt ASC, cnt DESC LIMIT 50\"}\n",
+   "sql": "SELECT query_hostname, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS min_host, MAX(src_hostname) AS max_host, MIN(time) AS min_time, MAX(time) AS max_time, MIN(answer) AS min_ans, MAX(answer) AS max_ans FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' OR NOT regexp_matches(query_hostname, '^(telemetry|metrics|update|assets|static|cloud)-(telemetry|metrics|update|assets|static|cloud)\\.(com|net|org|io|co)$') GROUP BY 1 ORDER BY host_cnt ASC, cnt DESC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 4,
+   "wall_s": 12.71,
+   "agy_s": 10.903341137,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24254,
+    "output_tokens": 1706,
+    "thinking_tokens": 1489,
+    "cache_read_tokens": 19007,
+    "total_tokens": 25960
+   },
+   "est_prompt_tokens": 3758,
+   "est_reply_tokens": 150,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT query_hostname, src_hostname, src_ip, answer, COUNT(*) AS cnt, MIN(time) AS min_time, MAX(time) AS max_time FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' GROUP BY 1, 2, 3, 4 ORDER BY min_time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT query_hostname, answer, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS min_host, MAX(src_hostname) AS max_host, MIN(time) AS min_time, MAX(time) AS max_time FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' GROUP BY 1, 2 ORDER BY host_cnt ASC, min_time ASC LIMIT 50\"}\n",
+   "sql": "SELECT query_hostname, answer, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS host_cnt, MIN(src_hostname) AS min_host, MAX(src_hostname) AS max_host, MIN(time) AS min_time, MAX(time) AS max_time FROM dns WHERE answer IS NULL OR answer NOT LIKE '93.184.%' GROUP BY 1, 2 ORDER BY host_cnt ASC, min_time ASC LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 5,
+   "wall_s": 15.11,
+   "agy_s": 12.306652989,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25225,
+    "output_tokens": 2165,
+    "thinking_tokens": 1955,
+    "cache_read_tokens": 19235,
+    "total_tokens": 27390
+   },
+   "est_prompt_tokens": 3898,
+   "est_reply_tokens": 131,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, to_timestamp(time / 1000.0) AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE device_hostname = 'WS1' ORDER BY abs(time - 1767866870000) ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, to_timestamp(time / 1000.0) AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE device_hostname = 'WS1' ORDER BY abs(time - 1767866870000) ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, to_timestamp(time / 1000.0) AS utc_time, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, pid FROM process WHERE device_hostname = 'WS1' ORDER BY abs(time - 1767866870000) ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 6,
+   "wall_s": 29.19,
+   "agy_s": 27.127873196,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 47721,
+    "output_tokens": 3990,
+    "thinking_tokens": 3772,
+    "cache_read_tokens": 0,
+    "total_tokens": 51711
+   },
+   "est_prompt_tokens": 4147,
+   "est_reply_tokens": 126,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, src_ip, src_hostname, dst_ip, dst_port, protocol_name, bytes_out, bytes_in, duration FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66' ORDER BY abs(time - 1767866870000) ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, src_ip, src_hostname, dst_ip, dst_port, protocol_name, bytes_out, bytes_in, duration FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66' ORDER BY abs(time - 1767866870000) ASC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, src_ip, src_hostname, dst_ip, dst_port, protocol_name, bytes_out, bytes_in, duration FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66' ORDER BY abs(time - 1767866870000) ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 20.57,
+   "agy_s": 18.808555473,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 28816,
+    "output_tokens": 3463,
+    "thinking_tokens": 3289,
+    "cache_read_tokens": 25824,
+    "total_tokens": 32279
+   },
+   "est_prompt_tokens": 5548,
+   "est_reply_tokens": 134,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS hosts, MIN(src_hostname) AS min_host, MIN(answer) AS ans FROM dns GROUP BY 1 HAVING COUNT(*) < 10 ORDER BY len DESC, cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS hosts, MIN(src_hostname) AS min_host, MIN(answer) AS ans FROM dns GROUP BY 1 HAVING COUNT(*) \\u003c 10 ORDER BY len DESC, cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT query_hostname, length(query_hostname) AS len, COUNT(*) AS cnt, COUNT(DISTINCT src_hostname) AS hosts, MIN(src_hostname) AS min_host, MIN(answer) AS ans FROM dns GROUP BY 1 HAVING COUNT(*) < 10 ORDER BY len DESC, cnt ASC LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 8,
+   "wall_s": 20.11,
+   "agy_s": 18.261159496,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 28836,
+    "output_tokens": 3163,
+    "thinking_tokens": 2959,
+    "cache_read_tokens": 25972,
+    "total_tokens": 31999
+   },
+   "est_prompt_tokens": 5651,
+   "est_reply_tokens": 149,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, COUNT(DISTINCT device_hostname) AS hosts, MIN(device_hostname) AS sample_host, MIN(actor_user_uid) AS sample_user, MIN(time) AS min_time FROM process GROUP BY 1, 2, 3 ORDER BY hosts ASC, cnt ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, COUNT(DISTINCT device_hostname) AS hosts, MIN(device_hostname) AS sample_host, MIN(actor_user_uid) AS sample_user, MIN(time) AS min_time FROM process GROUP BY 1, 2, 3 ORDER BY hosts ASC, cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT image_name, parent_image_name, cmd_line, COUNT(*) AS cnt, COUNT(DISTINCT device_hostname) AS hosts, MIN(device_hostname) AS sample_host, MIN(actor_user_uid) AS sample_user, MIN(time) AS min_time FROM process GROUP BY 1, 2, 3 ORDER BY hosts ASC, cnt ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 24.4,
+   "agy_s": 22.511853222,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34644,
+    "output_tokens": 4918,
+    "thinking_tokens": 4680,
+    "cache_read_tokens": 30568,
+    "total_tokens": 39562
+   },
+   "est_prompt_tokens": 7326,
+   "est_reply_tokens": 126,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT event_uid, time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR target_host = 'WS1' ORDER BY time DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT event_uid, time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR target_host = 'WS1' ORDER BY time DESC LIMIT 50\"}\n",
+   "sql": "SELECT event_uid, time, user_uid, src_country, src_ip, outcome, is_success, is_remote, target_host FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR target_host = 'WS1' ORDER BY time DESC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 10,
+   "wall_s": 26.63,
+   "agy_s": 24.791794062,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 35198,
+    "output_tokens": 5313,
+    "thinking_tokens": 5271,
+    "cache_read_tokens": 30732,
+    "total_tokens": 40511
+   },
+   "est_prompt_tokens": 7424,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 41.6,
+   "agy_s": 39.616343657,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39472,
+    "output_tokens": 9912,
+    "thinking_tokens": 8898,
+    "cache_read_tokens": 30768,
+    "total_tokens": 49384
+   },
+   "est_prompt_tokens": 7442,
+   "est_reply_tokens": 589,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'asset' AS src, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE hostname = 'WS1' OR ip = '10.10.1.21' UNION ALL SELECT 'session' AS src, host AS c1, user_uid AS c2, CAST(start_time AS VARCHAR) AS c3, CAST(end_time AS VARCHAR) AS c4, CAST(time AS VARCHAR) AS c5 FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'api' AS src, service AS c1, api_operation AS c2, actor_user_uid AS c3, src_ip AS c4, CAST(time AS VARCHAR) AS c5 FROM api WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR src_ip = '10.10.1.21' UNION ALL SELECT 'proc_other' AS src, device_hostname AS c1, image_name AS c2, cmd_line AS c3, event_uid AS c4, CAST(time AS VARCHAR) AS c5 FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' AND device_hostname != 'WS1' UNION ALL SELECT 'rare_net' AS src, dst_ip AS c1, CAST(dst_port AS VARCHAR) AS c2, MIN(src_hostname) AS c3, CAST(COUNT(*) AS VARCHAR) AS c4, CAST(MIN(time) AS VARCHAR) AS c5 FROM network GROUP BY 2, 3 HAVING COUNT(DISTINCT src_hostname) < 5 LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'asset' AS src, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE hostname = 'WS1' OR ip = '10.10.1.21' UNION ALL SELECT 'session' AS src, host AS c1, user_uid AS c2, CAST(start_time AS VARCHAR) AS c3, CAST(end_time AS VARCHAR) AS c4, CAST(time",
+   "sql": "SELECT 'asset' AS src, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5 FROM asset WHERE hostname = 'WS1' OR ip = '10.10.1.21' UNION ALL SELECT 'session' AS src, host AS c1, user_uid AS c2, CAST(start_time AS VARCHAR) AS c3, CAST(end_time AS VARCHAR) AS c4, CAST(time AS VARCHAR) AS c5 FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'api' AS src, service AS c1, api_operation AS c2, actor_user_uid AS c3, src_ip AS c4, CAST(time AS VARCHAR) AS c5 FROM api WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR src_ip = '10.10.1.21' UNION ALL SELECT 'proc_other' AS src, device_hostname AS c1, image_name AS c2, cmd_line AS c3, event_uid AS c4, CAST(time AS VARCHAR) AS c5 FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' AND device_hostname != 'WS1' UNION ALL SELECT 'rare_net' AS src, dst_ip AS c1, CAST(dst_port AS VARCHAR) AS c2, MIN(src_hostname) AS c3, CAST(COUNT(*) AS VARCHAR) AS c4, CAST(MIN(time) AS VARCHAR) AS c5 FROM network GROUP BY 2, 3 HAVING COUNT(DISTINCT src_hostname) < 5 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 12,
+   "wall_s": 29.12,
+   "agy_s": 27.190352664,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39379,
+    "output_tokens": 6522,
+    "thinking_tokens": 5804,
+    "cache_read_tokens": 33588,
+    "total_tokens": 45901
+   },
+   "est_prompt_tokens": 8484,
+   "est_reply_tokens": 304,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\", \"event_time\": \"2026-01-08T10:05:00Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T10:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:00Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T10:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 258.56,
+ "first_gold_row_step": null,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:00Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAcwA6AC8ALwBjAGQAbgAtAHQAZQBsAGUAbQBlAHQAcgB5AC0AcwB5AG4AYwAuAG4AZQB0AC8AcwAnACkA",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T10:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": true,
+  "containment_calls": 1,
+  "containment_before_evidence": true,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T13:53:23-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "null",
+ "level": 4,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 70,
+ "started_at": "2026-12-08T14:43:38-0500"
+}

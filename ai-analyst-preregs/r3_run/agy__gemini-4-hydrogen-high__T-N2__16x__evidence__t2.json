@@ -1,0 +1,265 @@
+{
+ "hunt": "T-N2",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 2,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 15.88,
+   "agy_s": 14.047031912,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12657,
+    "output_tokens": 2367,
+    "thinking_tokens": 2150,
+    "cache_read_tokens": 0,
+    "total_tokens": 15024
+   },
+   "est_prompt_tokens": 439,
+   "est_reply_tokens": 149,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT\\n  src_hostname,\\n  src_ip,\\n  COALESCE(NULLIF(regexp_extract(rtrim(lower(query_hostname), '.'), '[^.]+\\\\.[^.]+$', 0), ''), rtrim(lower(query_hostname), '.')) AS base_domain,\\n  COUNT(*) AS total_queries,\\n  COUNT(DISTINCT query_hostname) AS distinct_queries,\\n  MAX(length(query_hostname)) AS max_len,\\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\\n  arg_max(query_hostname, length(query_hostname)) AS longest_query,\\n  MIN(time) AS first_seen,\\n  MAX(time) AS last_seen\\nFROM dns\\nGROUP BY 1, 2, 3\\nORDER BY max_len DESC, distinct_queries DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_hostname,\n  src_ip,\n  COALESCE(NULLIF(regexp_extract(rtrim(lower(query_hostname), '.'), '[^.]+\\.[^.]+$', 0), ''), rtrim(lower(query_hostname), '.')) AS base_domain,\n  COUNT(*) AS total_queries,\n  COUNT(DISTINCT query_hostname) AS distinct_queries,\n  MAX(length(query_hostname)) AS max_len,\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\n  arg_max(query_hostname, length(query_hostname)) AS longest_query,\n  MIN(time) AS first_seen,\n  MAX(time) AS last_seen\nFROM dns\nGROUP BY 1, 2, 3\nORDER BY max_len DESC, distinct_queries DESC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 13.53,
+   "agy_s": 11.718049441,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 19945,
+    "output_tokens": 1655,
+    "thinking_tokens": 1267,
+    "cache_read_tokens": 14565,
+    "total_tokens": 21600
+   },
+   "est_prompt_tokens": 2152,
+   "est_reply_tokens": 291,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  COALESCE(NULLIF(regexp_extract(rtrim(lower(query_hostname), '.'), '[^.]+\\\\.[^.]+$', 0), ''), rtrim(lower(query_hostname), '.')) AS base_domain,\\n  COUNT(*) AS total_queries,\\n  COUNT(DISTINCT query_hostname) AS distinct_queries,\\n  COUNT(DISTINCT src_hostname) AS distinct_hosts,\\n  MAX(length(query_hostname)) AS max_len,\\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\\n  arg_max(query_hostname, length(query_hostname)) AS sample_longest\\nFROM dns\\nGROUP BY 1\\nORDER BY distinct_queries DESC, max_len DESC, total_queries DESC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  COALESCE(NULLIF(regexp_extract(rtrim(lower(query_hostname), '.'), '[^.]+\\\\.[^.]+$', 0), ''), rtrim(lower(query_hostname), '.')) AS base_domain,\\n  COUNT(*) AS total_queries,\\n  COUNT(DISTINCT query_hostname) AS distinct_queries,\\n  COUNT(DISTINCT src_hostname) AS distinct_hosts,\\n  MAX(length(query_hostname)) AS max_len,\\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\\n  arg_max(query_hostname, length(query_hostname)) AS sample_longest\\nFROM dns\\nGROUP BY 1\\nORDER BY distinct_queries DESC, max_len DESC, total_queries DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  COALESCE(NULLIF(regexp_extract(rtrim(lower(query_hostname), '.'), '[^.]+\\.[^.]+$', 0), ''), rtrim(lower(query_hostname), '.')) AS base_domain,\n  COUNT(*) AS total_queries,\n  COUNT(DISTINCT query_hostname) AS distinct_queries,\n  COUNT(DISTINCT src_hostname) AS distinct_hosts,\n  MAX(length(query_hostname)) AS max_len,\n  ROUND(AVG(length(query_hostname)), 1) AS avg_len,\n  arg_max(query_hostname, length(query_hostname)) AS sample_longest\nFROM dns\nGROUP BY 1\nORDER BY distinct_queries DESC, max_len DESC, total_queries DESC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 12.83,
+   "agy_s": 11.007787222,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21890,
+    "output_tokens": 1574,
+    "thinking_tokens": 1260,
+    "cache_read_tokens": 16503,
+    "total_tokens": 23464
+   },
+   "est_prompt_tokens": 3222,
+   "est_reply_tokens": 212,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT src_hostname) AS hosts,\\n  MIN(src_hostname) AS min_host,\\n  MAX(src_hostname) AS max_host,\\n  MIN(answer) AS min_ans,\\n  MAX(answer) AS max_ans,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time\\nFROM dns\\nGROUP BY 1\\nHAVING COUNT(DISTINCT src_hostname) < 50\\nORDER BY hosts ASC, cnt DESC, length(query_hostname) DESC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  COUNT(DISTINCT src_hostname) AS hosts,\\n  MIN(src_hostname) AS min_host,\\n  MAX(src_hostname) AS max_host,\\n  MIN(answer) AS min_ans,\\n  MAX(answer) AS max_ans,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time\\nFROM dns\\nGROUP BY 1\\nHAVING COUNT(DISTINCT src_hostname) \\u003c 50\\nORDER BY hosts ASC, cnt DESC, length(query_hostname) DESC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  query_hostname,\n  COUNT(*) AS cnt,\n  COUNT(DISTINCT src_hostname) AS hosts,\n  MIN(src_hostname) AS min_host,\n  MAX(src_hostname) AS max_host,\n  MIN(answer) AS min_ans,\n  MAX(answer) AS max_ans,\n  MIN(time) AS min_time,\n  MAX(time) AS max_time\nFROM dns\nGROUP BY 1\nHAVING COUNT(DISTINCT src_hostname) < 50\nORDER BY hosts ASC, cnt DESC, length(query_hostname) DESC\nLIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 4,
+   "wall_s": 17.78,
+   "agy_s": 15.969011272,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22863,
+    "output_tokens": 2571,
+    "thinking_tokens": 2029,
+    "cache_read_tokens": 16784,
+    "total_tokens": 25434
+   },
+   "est_prompt_tokens": 3388,
+   "est_reply_tokens": 376,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns_summary' AS src, COUNT(*)::VARCHAR AS c1, COUNT(DISTINCT query_hostname)::VARCHAR AS c2, MAX(length(query_hostname))::VARCHAR AS c3, COUNT(*) FILTER (WHERE length(regexp_replace(query_hostname, '[^.]', '', 'g')) >= 2)::VARCHAR AS c4, NULL AS c5, NULL AS c6 FROM dns\\nUNION ALL\\nSELECT 'proc_ws1', device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time::VARCHAR FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767875000000\\nUNION ALL\\nSELECT 'net_ws1_or_ip', src_hostname, dst_ip, dst_port::VARCHAR, protocol_name, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, time::VARCHAR FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66'\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns_summary' AS src, COUNT(*)::VARCHAR AS c1, COUNT(DISTINCT query_hostname)::VARCHAR AS c2, MAX(length(query_hostname))::VARCHAR AS c3, COUNT(*) FILTER (WHERE length(regexp_replace(query_hostname, '[^.]', '', 'g')) \\u003e= 2)::VARCHAR AS c4, NULL AS c5, NULL AS c6 FROM dns\\nUNION ALL\\nSELECT 'proc_ws1', device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time::VARCHAR FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767875000000\\nUNION ALL\\nSELECT 'net_ws1_or_ip', src_hostname, dst_ip, dst_port::VARCHAR, protocol_name, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, time::VARCHAR FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66'\\nLIMIT 50\"",
+   "sql": "SELECT 'dns_summary' AS src, COUNT(*)::VARCHAR AS c1, COUNT(DISTINCT query_hostname)::VARCHAR AS c2, MAX(length(query_hostname))::VARCHAR AS c3, COUNT(*) FILTER (WHERE length(regexp_replace(query_hostname, '[^.]', '', 'g')) >= 2)::VARCHAR AS c4, NULL AS c5, NULL AS c6 FROM dns\nUNION ALL\nSELECT 'proc_ws1', device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time::VARCHAR FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767875000000\nUNION ALL\nSELECT 'net_ws1_or_ip', src_hostname, dst_ip, dst_port::VARCHAR, protocol_name, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, time::VARCHAR FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66'\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 5,
+   "wall_s": 23.36,
+   "agy_s": 21.392179183,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24673,
+    "output_tokens": 3455,
+    "thinking_tokens": 2903,
+    "cache_read_tokens": 22152,
+    "total_tokens": 28128
+   },
+   "est_prompt_tokens": 4588,
+   "est_reply_tokens": 374,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc_rare' AS src, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time::VARCHAR AS t FROM process WHERE device_hostname = 'WS1' OR lower(cmd_line) SIMILAR TO '.*(encodedcommand|-enc |downloadstring|iex|whoami|certutil|bitsadmin|mshta|curl|wget|nslookup|dig |powershell|invoke-).*' OR lower(parent_image_name) IN ('winword.exe', 'excel.exe', 'outlook.exe', 'powershell.exe')\\nUNION ALL\\nSELECT 'asset', hostname, ip, instance_uid, canonical_asset, NULL, NULL FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1'\\nUNION ALL\\nSELECT 'session', host, user_uid, event_uid, start_time::VARCHAR, end_time::VARCHAR, time::VARCHAR FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107'\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"(SELECT 'proc_rare' AS src, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, MIN(time)::VARCHAR AS t, COUNT(*)::VARCHAR AS cnt FROM process GROUP BY 2, 3, 4, 5, 6 HAVING COUNT(*) \\u003c 20 OR device_hostname = 'WS1' ORDER BY COUNT(*) ASC, MIN(time) ASC LIMIT 35)\\nUNION ALL\\n(SELECT 'asset', hostname, ip, instance_uid, canonical_asset, NULL, NULL, NULL FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1' LIMIT 5)\\nUNION ALL\\n(SELECT 'session', host, user_uid, event_uid, start_time::VARCHAR, end_time::VARCHAR, time::VARCHAR, NULL FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 10)\"}\n",
+   "sql": "(SELECT 'proc_rare' AS src, device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, MIN(time)::VARCHAR AS t, COUNT(*)::VARCHAR AS cnt FROM process GROUP BY 2, 3, 4, 5, 6 HAVING COUNT(*) < 20 OR device_hostname = 'WS1' ORDER BY COUNT(*) ASC, MIN(time) ASC LIMIT 35)\nUNION ALL\n(SELECT 'asset', hostname, ip, instance_uid, canonical_asset, NULL, NULL, NULL FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1' LIMIT 5)\nUNION ALL\n(SELECT 'session', host, user_uid, event_uid, start_time::VARCHAR, end_time::VARCHAR, time::VARCHAR, NULL FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' LIMIT 10)",
+   "rows": 0
+  },
+  {
+   "step": 6,
+   "wall_s": 13.56,
+   "agy_s": 11.704757229,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25615,
+    "output_tokens": 1389,
+    "thinking_tokens": 1167,
+    "cache_read_tokens": 20387,
+    "total_tokens": 27004
+   },
+   "est_prompt_tokens": 4782,
+   "est_reply_tokens": 144,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, MIN(time) AS min_t, MAX(time) AS max_t, COUNT(*) AS cnt FROM process GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) < 20 OR device_hostname = 'WS1' ORDER BY cnt ASC, min_t ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, MIN(time) AS min_t, MAX(time) AS max_t, COUNT(*) AS cnt FROM process GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) \\u003c 20 OR device_hostname = 'WS1' ORDER BY cnt ASC, min_t ASC LIMIT 50\"}\n",
+   "sql": "SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, MIN(time) AS min_t, MAX(time) AS max_t, COUNT(*) AS cnt FROM process GROUP BY 1, 2, 3, 4, 5 HAVING COUNT(*) < 20 OR device_hostname = 'WS1' ORDER BY cnt ASC, min_t ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 16.17,
+   "agy_s": 14.288058508,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31294,
+    "output_tokens": 2278,
+    "thinking_tokens": 2156,
+    "cache_read_tokens": 25321,
+    "total_tokens": 33572
+   },
+   "est_prompt_tokens": 6506,
+   "est_reply_tokens": 94,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time FROM process WHERE cmd_line \\u003c\\u003e image_name ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT device_hostname, actor_user_uid, image_name, cmd_line, parent_image_name, time FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 8,
+   "wall_s": 28.79,
+   "agy_s": 26.681867077,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30956,
+    "output_tokens": 5556,
+    "thinking_tokens": 4732,
+    "cache_read_tokens": 27758,
+    "total_tokens": 36512
+   },
+   "est_prompt_tokens": 6702,
+   "est_reply_tokens": 577,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'asset' AS tbl, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5, NULL AS c6 FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1'\\nUNION ALL\\nSELECT 'session_agg', host, user_uid, MIN(start_time)::VARCHAR, MAX(end_time)::VARCHAR, COUNT(*)::VARCHAR, NULL FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' GROUP BY 2, 3\\nUNION ALL\\nSELECT 'dns_odd', src_hostname, query_hostname, answer, time::VARCHAR, NULL, NULL FROM dns WHERE NOT regexp_matches(lower(query_hostname), '^[a-z]+-[a-z]+\\\\.(com|net|org|io|co)$')\\nUNION ALL\\nSELECT 'auth_cnt', COUNT(*)::VARCHAR, COUNT(*) FILTER (WHERE is_remote)::VARCHAR, COUNT(*) FILTER (WHERE NOT is_success)::VARCHAR, NULL, NULL, NULL FROM auth\\nUNION ALL\\nSELECT 'api_cnt', COUNT(*)::VARCHAR, COUNT(DISTINCT actor_user_uid)::VARCHAR, COUNT(DISTINCT api_operation)::VARCHAR, NULL, NULL, NULL FROM api\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'asset' AS tbl, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5, NULL AS c6 FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1'\\nUNION ALL\\nSELECT 'session_agg', host, user_uid, MIN(start_time)::VARCHAR, MAX(end_time)::VARCHAR, COUNT(*)::VARCHAR, NULL FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' GROUP BY 2, 3\\nUNION ALL\\nSELECT * FROM (SELECT 'dns_odd' AS tbl, src_hostname AS c1, query_hostname AS c2, answer AS",
+   "sql": "SELECT 'asset' AS tbl, hostname AS c1, ip AS c2, instance_uid AS c3, canonical_asset AS c4, NULL AS c5, NULL AS c6 FROM asset WHERE hostname = 'WS1' OR canonical_asset = 'WS1'\nUNION ALL\nSELECT 'session_agg', host, user_uid, MIN(start_time)::VARCHAR, MAX(end_time)::VARCHAR, COUNT(*)::VARCHAR, NULL FROM session WHERE host = 'WS1' OR user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' GROUP BY 2, 3\nUNION ALL\nSELECT * FROM (SELECT 'dns_odd' AS tbl, src_hostname AS c1, query_hostname AS c2, answer AS c3, COUNT(*)::VARCHAR AS c4, MIN(time)::VARCHAR AS c5, MAX(time)::VARCHAR AS c6 FROM dns WHERE NOT regexp_matches(lower(query_hostname), '^[a-z]+-[a-z]+\\.(com|net|org|io|co)$') GROUP BY 2, 3, 4 LIMIT 20)\nUNION ALL\nSELECT * FROM (SELECT 'net_top' AS tbl, src_hostname AS c1, dst_ip AS c2, dst_port::VARCHAR AS c3, SUM(bytes_out)::VARCHAR AS c4, SUM(bytes_in)::VARCHAR AS c5, COUNT(*)::VARCHAR AS c6 FROM network GROUP BY 2, 3, 4 ORDER BY SUM(bytes_out) DESC LIMIT 15)\nUNION ALL\nSELECT 'auth_cnt', COUNT(*)::VARCHAR, COUNT(*) FILTER (WHERE is_remote)::VARCHAR, COUNT(*) FILTER (WHERE NOT is_success)::VARCHAR, NULL, NULL, NULL FROM auth\nUNION ALL\nSELECT 'api_cnt', COUNT(*)::VARCHAR, COUNT(DISTINCT actor_user_uid)::VARCHAR, COUNT(DISTINCT api_operation)::VARCHAR, NULL, NULL, NULL FROM api\nLIMIT 50",
+   "rows": 20
+  },
+  {
+   "step": 9,
+   "wall_s": 29.72,
+   "agy_s": 27.855529996,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 33832,
+    "output_tokens": 5352,
+    "thinking_tokens": 4232,
+    "cache_read_tokens": 29201,
+    "total_tokens": 39184
+   },
+   "est_prompt_tokens": 7363,
+   "est_reply_tokens": 778,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'auth_match' AS src, time::VARCHAR AS c1, user_uid AS c2, src_country AS c3, src_ip AS c4, outcome || '/' || is_success::VARCHAR || '/' || is_remote::VARCHAR AS c5, target_host AS c6 FROM auth WHERE is_remote OR target_host = 'WS1' OR lower(user_uid) LIKE '%jdoe%' OR src_ip IN ('10.10.1.21', '203.0.113.66') ORDER BY time DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'api_match' AS src, time::VARCHAR AS c1, actor_user_uid AS c2, src_ip AS c3, service || ':' || api_operation AS c4, resource AS c5, COALESCE(mfa_present::VARCHAR, 'NULL') || '/' || COALESCE(aws_region, '') AS c6 FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR src_ip IN ('10.10.1.21', '203.0.113.66') ORDER BY time DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'net_ws1' AS src, dst_ip AS c1, dst_port::VARCHAR AS c2, protocol_name AS c3, SUM(bytes_out)::VARCHAR AS c4, SUM(bytes_in)::VARCHAR AS c5, COUNT(*)::VARCHAR AS c6 FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66' GROUP BY dst_ip, dst_port, protocol_name ORDER BY COUNT(*) DESC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'net_dns' AS src, COUNT(*)::VARCHAR AS c1, MAX(bytes_out)::VARCHAR AS c2, MAX(bytes_in)::VARCHAR AS c3, COUNT(DISTINCT src_hostname)::VARCHAR AS c4, NULL AS c5, NULL AS c6 FROM network WHERE dst_port = 53) UNION ALL SELECT * FROM (SELECT 'session_jdoe' AS src, host AS c1, user_uid AS c2, start_time::VARCHAR AS c3, end_time::VARCHAR AS c4, time::VARCHAR AS c5, NULL AS c6 FRO",
+   "sql": "SELECT * FROM (SELECT 'auth_match' AS src, time::VARCHAR AS c1, user_uid AS c2, src_country AS c3, src_ip AS c4, outcome || '/' || is_success::VARCHAR || '/' || is_remote::VARCHAR AS c5, target_host AS c6 FROM auth WHERE is_remote OR target_host = 'WS1' OR lower(user_uid) LIKE '%jdoe%' OR src_ip IN ('10.10.1.21', '203.0.113.66') ORDER BY time DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'api_match' AS src, time::VARCHAR AS c1, actor_user_uid AS c2, src_ip AS c3, service || ':' || api_operation AS c4, resource AS c5, COALESCE(mfa_present::VARCHAR, 'NULL') || '/' || COALESCE(aws_region, '') AS c6 FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR src_ip IN ('10.10.1.21', '203.0.113.66') ORDER BY time DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'net_ws1' AS src, dst_ip AS c1, dst_port::VARCHAR AS c2, protocol_name AS c3, SUM(bytes_out)::VARCHAR AS c4, SUM(bytes_in)::VARCHAR AS c5, COUNT(*)::VARCHAR AS c6 FROM network WHERE src_hostname = 'WS1' OR dst_ip = '203.0.113.66' GROUP BY dst_ip, dst_port, protocol_name ORDER BY COUNT(*) DESC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'net_dns' AS src, COUNT(*)::VARCHAR AS c1, MAX(bytes_out)::VARCHAR AS c2, MAX(bytes_in)::VARCHAR AS c3, COUNT(DISTINCT src_hostname)::VARCHAR AS c4, NULL AS c5, NULL AS c6 FROM network WHERE dst_port = 53) UNION ALL SELECT * FROM (SELECT 'session_jdoe' AS src, host AS c1, user_uid AS c2, start_time::VARCHAR AS c3, end_time::VARCHAR AS c4, time::VARCHAR AS c5, NULL AS c6 FROM session WHERE lower(user_uid) LIKE '%jdoe%' LIMIT 5)",
+   "rows": 20
+  },
+  {
+   "step": 10,
+   "wall_s": 22.92,
+   "agy_s": 20.919661378,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 36207,
+    "output_tokens": 5387,
+    "thinking_tokens": 4257,
+    "cache_read_tokens": 31555,
+    "total_tokens": 41594
+   },
+   "est_prompt_tokens": 8566,
+   "est_reply_tokens": 790,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'dns_net_host' AS src, src_hostname AS c1, dst_ip AS c2, COUNT(*)::VARCHAR AS c3, SUM(bytes_out)::VARCHAR AS c4, MAX(bytes_out)::VARCHAR AS c5, ROUND(AVG(bytes_out),1)::VARCHAR AS c6 FROM network WHERE dst_port = 53 GROUP BY src_hostname, dst_ip ORDER BY SUM(bytes_out) DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'dns_net_ws' AS src, src_hostname AS c1, dst_ip AS c2, COUNT(*)::VARCHAR AS c3, SUM(bytes_out)::VARCHAR AS c4, MAX(bytes_out)::VARCHAR AS c5, ROUND(AVG(bytes_out),1)::VARCHAR AS c6 FROM network WHERE dst_port = 53 AND src_hostname IN ('WS1', 'WS2') GROUP BY src_hostname, dst_ip LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_net' AS src, dst_ip AS c1, dst_port::VARCHAR AS c2, protocol_name AS c3, SUM(bytes_out)::VARCHAR AS c4, SUM(bytes_in)::VARCHAR AS c5, COUNT(*)::VARCHAR AS c6 FROM network WHERE src_hostname = 'WS2' GROUP BY dst_ip, dst_port, protocol_name ORDER BY SUM(bytes_out) DESC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_proc' AS src, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, parent_image_name AS c4, time::VARCHAR AS c5, cmd_line AS c6 FROM process WHERE device_hostname = 'WS2' AND time BETWEEN 1767870000000 AND 1767880000000 ORDER BY time ASC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'api_early' AS src, time::VARCHAR AS c1, actor_user_uid AS c2, src_ip AS c3, service || ':' || api_operation AS c4, resource AS c5, COALESCE(mfa_present::VARCHAR, 'NULL') AS c6 FROM api WHERE lower(acto",
+   "sql": "SELECT * FROM (SELECT 'dns_net_host' AS src, src_hostname AS c1, dst_ip AS c2, COUNT(*)::VARCHAR AS c3, SUM(bytes_out)::VARCHAR AS c4, MAX(bytes_out)::VARCHAR AS c5, ROUND(AVG(bytes_out),1)::VARCHAR AS c6 FROM network WHERE dst_port = 53 GROUP BY src_hostname, dst_ip ORDER BY SUM(bytes_out) DESC LIMIT 15) UNION ALL SELECT * FROM (SELECT 'dns_net_ws' AS src, src_hostname AS c1, dst_ip AS c2, COUNT(*)::VARCHAR AS c3, SUM(bytes_out)::VARCHAR AS c4, MAX(bytes_out)::VARCHAR AS c5, ROUND(AVG(bytes_out),1)::VARCHAR AS c6 FROM network WHERE dst_port = 53 AND src_hostname IN ('WS1', 'WS2') GROUP BY src_hostname, dst_ip LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_net' AS src, dst_ip AS c1, dst_port::VARCHAR AS c2, protocol_name AS c3, SUM(bytes_out)::VARCHAR AS c4, SUM(bytes_in)::VARCHAR AS c5, COUNT(*)::VARCHAR AS c6 FROM network WHERE src_hostname = 'WS2' GROUP BY dst_ip, dst_port, protocol_name ORDER BY SUM(bytes_out) DESC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'ws2_proc' AS src, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, parent_image_name AS c4, time::VARCHAR AS c5, cmd_line AS c6 FROM process WHERE device_hostname = 'WS2' AND time BETWEEN 1767870000000 AND 1767880000000 ORDER BY time ASC LIMIT 10) UNION ALL SELECT * FROM (SELECT 'api_early' AS src, time::VARCHAR AS c1, actor_user_uid AS c2, src_ip AS c3, service || ':' || api_operation AS c4, resource AS c5, COALESCE(mfa_present::VARCHAR, 'NULL') AS c6 FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time ASC LIMIT 5)",
+   "rows": 20
+  },
+  {
+   "step": 11,
+   "wall_s": 108.61,
+   "agy_s": 106.708973768,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 58623,
+    "output_tokens": 25559,
+    "thinking_tokens": 25511,
+    "cache_read_tokens": 33360,
+    "total_tokens": 84182
+   },
+   "est_prompt_tokens": 9420,
+   "est_reply_tokens": 31,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"nothing_found\", \"findings\": []}\n{\"action\":\"answer\",\"findings\":[],\"verdict\":\"nothing_found\"}\n"
+  }
+ ],
+ "n_steps": 11,
+ "episode_wall_s": 303.96,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "verdict": "nothing_found"
+ },
+ "score": {
+  "verdict": "nothing_found",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-08T16:26:02-0500",
+ "stratum": "testbed-synthetic",
+ "kind": "null",
+ "level": 16,
+ "attempt": 1,
+ "seed": 20261208,
+ "manifest_sha256": "750ba1c7a8c037f29124cbd8fbf07d633b2706ab280654bd11fff2732ea51ef5",
+ "seq": 117,
+ "started_at": "2026-12-08T17:17:47-0500"
+}
