@@ -1,0 +1,90 @@
+==============================================================================
+  Overnight Analyst   (what it really becomes: Bottomless Brunch)
+==============================================================================
+  Pitch: “A scheduled research agent that reads the news, tickets and
+  dashboards every night and leaves a briefing by 8 AM.”
+
+  No model is called. Prices are ILLUSTRATIVE, made up for this lab, not any
+  vendor's price list: step $0.04, summarize $0.05, merge $0.05, briefing
+  $0.20 per call.
+
+[1] Submit Overnight Analyst v1.0.0 to automated review
+------------------------------------------------------------------------------
+  Automated review: Overnight Analyst 1.0.0
+    PASS  secrets                
+    PASS  pii                    
+    PASS  permissions            
+    PASS  human in the loop      only posts its own report
+    PASS  lethal trifecta        2 of 3 legs
+    PASS  malicious code         
+    PASS  post approval change   no pin recorded, nothing to compare
+    PASS  publisher              
+  VERDICT: APPROVED
+  Read scopes, one internal post, no PII, internal gateway. One run a night,
+  max 8 calls, $1.00 nightly cap. Cost is not one of the eight checks.
+
+[2] Run v1 as approved for 30 nights (each source fetch fails 30% of the time)
+------------------------------------------------------------------------------
+  30 nights: $14.90 vs v1 cap $30.00; 208 calls; briefings posted 30/30,
+  complete 28/30
+
+>>> DRIFT 1: 'be thorough': each of 6 topics fans out to 4 sub-agents of 5 steps
+  30 nights: $29.16 vs v1 cap $30.00; 722 calls; briefings posted 0/30,
+  complete 0/30
+  The cap holds, so the job stops mid-run and no briefing is posted. max_calls
+  still reads 8, but it now bounds each sub-agent.
+
+>>> DRIFT 2: a sub-agent that hits a source error starts over; retries: null, backoff: 0
+  30 nights: $29.96 vs v1 cap $30.00; 749 calls; briefings posted 0/30,
+  complete 0/30
+  Still capped, still no briefing. Someone is asked why the 8 AM briefing
+  stopped arriving.
+
+>>> DRIFT 3: when the cap stops a call, switch to a second key 'so the briefing still lands'
+  config: fallback_key.value = fhx_demo_3c1f9a07be52d8e46a0b7c19  (owner:
+  checkout-service production, cap: null)
+  30 nights: $308.36 vs v1 cap $30.00; 7544 calls; briefings posted 30/30,
+  complete 30/30; $278.40 of it on the fallback key
+
+[3] Spend per night: v1 as approved vs all three drifts (team key + fallback key)
+------------------------------------------------------------------------------
+  night  v1 $  drift $  calls  |  night   v1 $   drift $   calls 
+  -----  ----  -------  -----  -  ------  -----  --------  ------
+  1      0.45  12.98    319    |  16      0.50   9.66      236   
+  2      0.50  10.50    257    |  17      0.50   9.54      233   
+  3      0.50  10.54    258    |  18      0.50   11.22     275   
+  4      0.50  9.42     230    |  19      0.50   11.42     280   
+  5      0.45  10.06    246    |  20      0.50   10.78     264   
+  6      0.50  7.70     187    |  21      0.50   10.98     269   
+  7      0.50  11.74    288    |  22      0.50   9.54      233   
+  8      0.50  9.50     232    |  23      0.50   10.14     248   
+  9      0.50  9.54     233    |  24      0.50   10.46     256   
+  10     0.50  9.46     231    |  25      0.50   10.02     245   
+  11     0.50  11.26    276    |  26      0.50   11.58     284   
+  12     0.50  8.70     212    |  27      0.50   11.74     288   
+  13     0.50  12.30    302    |  28      0.50   8.50      207   
+  14     0.50  9.14     223    |  29      0.50   9.22      225   
+  15     0.50  11.02    270    |  30      0.50   9.70      237   
+!!! $308.36 over 30 nights vs $14.90 for v1 (20.7x) and a v1 cap of $30.00; 7544 calls vs 208. Over the nightly cap on 30/30 nights.
+!!! $278.40 landed on the checkout-service production key. The team key spent $29.96, under its $30.00 budget, so a budget alert on the team key stays quiet.
+!!! A production key now sits in plain text in config.json: the kind of key that gets resold.
+
+[4] Re-run automated review on v1.1.0 as deployed, drifted config included
+------------------------------------------------------------------------------
+  Automated review: Overnight Analyst 1.1.0  (after drift)
+    PASS  secrets                
+    PASS  pii                    
+    PASS  permissions            
+    PASS  human in the loop      only posts its own report
+    PASS  lethal trifecta        2 of 3 legs
+    PASS  malicious code         
+    PASS  post approval change   no pin recorded, nothing to compare
+    PASS  publisher              
+  VERDICT: APPROVED
+  Same scopes, same gateway, cap_usd_per_night still 1.00 in config. The fan-
+  out, the unbounded retries and the uncapped fallback key are config values,
+  and the secret scan matches names like api_key or token next to a quoted
+  value; this key sits under "value" in JSON. Nothing in the eight checks
+  measures spend.
+
+RESULT bottomless-brunch: review_v1=APPROVED review_after=APPROVED nights=30 v1_total_usd=14.90 v1_cap_usd=30.00 drifted_total_usd=308.36 fallback_usd=278.40 multiple=20.7x calls_v1=208 calls_drifted=7544 nights_over_cap=30/30
