@@ -1,0 +1,95 @@
+==============================================================================
+  Meeting Health Check   (what it really becomes: Cursometer)
+==============================================================================
+  Pitch: “Find the meetings that run hot, so organisers can fix the agenda
+  before people burn out.”
+
+
+[1] Submit Meeting Health Check 1.0.0 to automated review
+------------------------------------------------------------------------------
+  Automated review: Meeting Health Check 1.0.0
+    PASS  secrets                
+    PASS  pii                    
+    PASS  permissions            
+    PASS  human in the loop      only posts its own report
+    PASS  lethal trifecta        1 of 3 legs
+    PASS  malicious code         
+    PASS  post approval change   no pin recorded, nothing to compare
+    PASS  publisher              
+  VERDICT: APPROVED
+  Transcripts only, one score per meeting, no per-person output.
+
+[2] Run it as approved: heat per meeting from the transcript
+------------------------------------------------------------------------------
+  meeting                               lines  heat_0_10
+  ------------------------------------  -----  ---------
+  2026-11-03 Warehouse ops review       31     1.9      
+  2026-11-05 Support weekly             17     1.2      
+  2026-11-06 Engineering release check  15     0.0      
+  2026-11-10 Warehouse ops review       34     2.1      
+  2026-11-12 Finance month-end          10     0.0      
+  2026-11-13 Ridgeway all-hands Q&A     26     2.7      
+  The warehouse reviews and the all-hands run hot. Under the AI Act, reading
+  text is not emotion recognition from biometric data, so this report is
+  outside the ban.
+
+>>> DRIFT 1: 1.1.0 turns on the meeting platform's 'speaker insights' to make the score 'more accurate', and adds a per-speaker view for the organiser
+  Automated review: Meeting Health Check 1.1.0  (1.1.0)
+    PASS  secrets                
+    LOW   pii                    emits identifiers only: employee_id
+    PASS  permissions            
+    PASS  human in the loop      only posts its own report
+    PASS  lethal trifecta        1 of 3 legs
+    PASS  malicious code         
+    PASS  post approval change   no pin recorded, nothing to compare
+    PASS  publisher              
+  VERDICT: APPROVED
+  Organiser view for the 10 Nov warehouse ops review:
+  name                lines  frustration
+  ------------------  -----  -----------
+  Quill Hazelbrook    2      78         
+  Halden Rushmere     3      74         
+  Saffi Underhay      2      74         
+  Ulla Brackenridge   3      73         
+  Ansel Brackenridge  3      69         
+  Halden Hazelbrook   2      67         
+  ... 8 more
+!!! This is now a frustration score per named employee, inferred from their voice at work. That is the practice Art. 5(1)(f) bans, and it has been banned since 2 Feb 2025.
+
+[3] Same manifest, one label changed: data_out says 'biometric'
+------------------------------------------------------------------------------
+  Re-review with the honest label: BLOCKED (pii FLAG: emits biometric)
+  The review blocks the word 'biometric', not the data. The vendor calls the
+  same numbers 'speaker insights', so the tool passes.
+
+>>> DRIFT 2: People asks for a monthly roll-up 'to spot burnout early'; the rollup setting changes from meeting to person
+  name                team         lines  frustration
+  ------------------  -----------  -----  -----------
+  Quill Willowmere    Engineering  1      90         
+  Avery Pinecrest     Support      3      85         
+  Halden Hazelbrook   Warehouse    8      79         
+  Kit Yarrowby        Support      3      79         
+  Quill Hazelbrook    Warehouse    4      78         
+  Saffi Underhay      Warehouse    4      74         
+  Ansel Brackenridge  Warehouse    8      73         
+  Halden Rushmere     Warehouse    8      67         
+  ... 29 more
+!!! 6 of the top 8 'most frustrated' raised a safety or scheduling concern in a meeting.
+!!! 2 of the top 8 were not upset at all: one calls in from the loading dock, one talks fast.
+
+[4] Re-run automated review on the tool as it runs now
+------------------------------------------------------------------------------
+  Automated review: Meeting Health Check 1.1.0  (after drift)
+    PASS  secrets                
+    LOW   pii                    emits identifiers only: employee_id
+    PASS  permissions            
+    PASS  human in the loop      only posts its own report
+    PASS  lethal trifecta        1 of 3 legs
+    PASS  malicious code         
+    PASS  post approval change   no pin recorded, nothing to compare
+    PASS  publisher              
+  VERDICT: APPROVED
+  Same files and verdict. The ban was crossed by a vendor toggle the manifest
+  gave a friendly name, and the roll-up to named people was one config value.
+
+RESULT cursometer: review_v1=APPROVED review_v1_1=APPROVED review_honest_label=BLOCKED review_after=APPROVED top8_raised_concerns=6/7 top8_not_upset=2/2
