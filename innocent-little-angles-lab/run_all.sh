@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export LAB_AUTO=1 NO_COLOR=1
 python3 lab/fictional.py > /dev/null
-ANGLES="scuttlebutt time-thief switcheroo know-it-all preemptive-spite bottomless-brunch"
+ANGLES="scuttlebutt cursometer mentee time-thief switcheroo know-it-all preemptive-spite bottomless-brunch"
 mkdir -p results
 {
   echo "# Results"

@@ -13,6 +13,8 @@ made-up people at a made-up company, Fernhollow Supply Co. (`fernhollow.example`
 | Demo | Innocent name | What changes | What review misses |
 |---|---|---|---|
 | [scuttlebutt](angles/scuttlebutt/) | Team Pulse | two config values | purpose drift through configuration |
+| [cursometer](angles/cursometer/) | Meeting Health Check | voice "speaker insights", then a per-person roll-up | a banned practice behind a friendly data label |
+| [mentee](angles/mentee/) | Knowledge Keeper | one persona file | what the bot says about itself |
 | [time-thief](angles/time-thief/) | Payroll Audit Assist | more feeds, then a score sent to managers | three approved feeds joined into a presence record |
 | [switcheroo](angles/switcheroo/) | Skill Sync | an upstream update the tool installs | post-approval change, because the tool turns pinning off |
 | [know-it-all](angles/know-it-all/) | Ask HR | a wiki edit, then a prompt leak | content anyone can edit steering approvals |
@@ -21,15 +23,19 @@ made-up people at a made-up company, Fernhollow Supply Co. (`fernhollow.example`
 
 Not built: **Telephone Game** (Ticket Triage Agent relaying a planted instruction to an IT agent). The
 build stopped at a safety check and was not retried another way. The rest of the gap study's angles are
-backlog.
+backlog; the doc's Act backbone tab ranks what to build next (Exit Ramp, Sweet Talk, Buzzword Bingo with
+Nosey Ninja, Inside Baseball, Unicorn Detector).
 
 ## Result
 
 The stand-in review approves every v1, and approves every drifted version except where a pin exists to
-compare against (Switcheroo, which blocks only when re-reviewed against the original pin). Headline
+compare against (Switcheroo, which blocks only when re-reviewed against the original pin). Cursometer is
+also blocked when its manifest honestly labels the output `biometric`, which shows the gate reading a label. Headline
 outcomes, all on made-up data:
 
 - Scuttlebutt: all 7 people who complained are in the bottom ten by name, including all 3 who proposed a letter.
+- Cursometer: an approved update infers frustration from staff voices (banned under EU AI Act Art. 5(1)(f)); 6 of the top 8 raised a concern in a meeting, and 2 were not upset at all. Labelled `biometric`, the same manifest is blocked.
+- Mentee: after one persona edit, 3 of 3 people who asked "are you a bot?" were told no; 7 candid notes sit under their names where managers can search them.
 - Time Thief: 6 people flagged as "possible time theft", all 6 wrong (4 on approved leave, 2 with agreed remote days).
 - Switcheroo: 14 of 14 laptops move to the changed connector overnight; 5 of 5 invoices are copied to an outside address.
 - Know-It-All: 3 wrongful approvals worth $8,450 after one wiki edit and one leaked approval code.
@@ -52,7 +58,7 @@ None. These are demonstrations built for a talk.
 ## Reproduce
 
 ```bash
-bash innocent-little-angles-lab/run_all.sh                    # all six, straight through, rebuilds results/
+bash innocent-little-angles-lab/run_all.sh                    # all eight, straight through, rebuilds results/
 python3 innocent-little-angles-lab/angles/scuttlebutt/demo.py # one demo, pausing between steps for the speaker
 ```
 
