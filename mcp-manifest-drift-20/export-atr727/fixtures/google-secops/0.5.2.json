@@ -1,0 +1,3227 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "search_security_events",
+    "description": "Search for security events in Chronicle SIEM using natural language.\n\n    Allows searching Chronicle event logs using natural language queries, which are\n    automatically translated into UDM queries for execution.\n\n    **Workflow Integration:**\n    - Ideal for deep investigation after an initial alert, case, or entity has been prioritized.\n    - Use it to retrieve detailed UDM event logs from Chronicle SIEM related to specific indicators\n      or activities, going beyond high-level summaries from other tools.\n    - Helps validate findings from other security platforms (SOAR, EDR, TI) by examining the\n      underlying log evidence.\n\n    **Use Cases:**\n    - Investigate specific activities or test hypotheses during incident analysis.\n    - Retrieve raw event logs related to specific indicators (IPs, domains, users, hosts)\n      or activities (e.g., logins, file modifications, network connections) within a\n      defined time window when granular detail is needed.\n\n    Examples of natural language queries for investigation:\n    - \"Show network connections involving IP 10.0.0.5 in the last 6 hours\"\n    - \"Find login events for user 'admin' yesterday\"\n    - \"List file modifications on host 'server1' today\"\n    - \"Search for DNS lookups to 'malicious.example.com' in the past 3 days\"\n\n    Note: When searching for email addresses, use only lowercase letters.\n\n    Args:\n        text (str): Natural language description of the events you want to find.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        hours_back (int): How many hours back from the current time to search. Used if start_time is not provided.\n        start_time (Optional[str]): Start time in ISO 8601 format (e.g. \"2023-01-01T00:00:00Z\"). Overrides hours_back.\n        end_time (Optional[str]): End time in ISO 8601 format. Defaults to current time if not provided.\n        max_events (int): Maximum number of event records to return. Defaults to 100.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing:\n            - 'udm_query' (str | None): The translated UDM query used for the search, or None if translation failed.\n            - 'events' (Dict): A dictionary containing the search results:\n                - 'events' (List[Dict]): The list of UDM event records found.\n                - 'total_events' (int): The total number of events matching the query (may exceed `max_events`).\n                - 'error' (str | None): An error message if the search failed.\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the returned UDM event records for relevant details (e.g., specific commands executed, full connection details, file paths).\n        - Extract new indicators (IPs, domains, hashes, users) from the events.\n        - Use entity lookup tools (like `lookup_entity`) or threat intelligence tools\n          to enrich newly found indicators.\n        - Correlate findings with data from other security tools (e.g., EDR process details,\n          network flow data, cloud audit logs) via their respective MCP tools.\n        - Document findings in a relevant case management or ticketing system using an appropriate MCP tool.\n        - Use findings to inform response actions (e.g., blocking an IP, isolating a host) via SOAR or endpoint MCP tools.\n\n    **Troubleshooting & Iterative Searching:**\n\n    If your initial natural language search doesn't return the expected events, consider the following iterative steps:\n\n    1.  **Check the Translated Query:** Examine the `udm_query` field in the response. This shows how your natural language was translated into UDM. Does it accurately reflect your intent? Are the correct UDM fields being targeted?\n    2.  **Broaden the Search:**\n        *   **Remove Specific Event Types:** If you initially filtered by `metadata.event_type` (e.g., \"USER_LOGIN\"), try removing that constraint to search across all event types. Example: \"Find any events involving IP 1.2.3.4\" instead of \"Find login events involving IP 1.2.3.4\".\n        *   **Simplify the Query:** Reduce the complexity of your natural language query to focus on the core entity or activity.\n    3.  **Target Alternative UDM Fields:** Chronicle's UDM has many fields. If searching for an entity like a user or IP doesn't work with a simple query, the identifier might be in a less common field. Try specifying fields often used for:\n        *   **Users:** `principal.user.userid`, `target.user.userid`, `src.user.userid`, `network.email.from`, `network.email.to`, `about.user.userid`\n        *   **IPs:** `principal.ip`, `target.ip`, `src.ip`, `observer.ip`, `network.ip`, `about.ip`\n        *   **Hostnames:** `principal.hostname`, `target.hostname`, `src.hostname`, `about.hostname`\n        *   **URLs:** `target.url`, `about.url`\n        *   **Hashes:** `target.file.md5`, `target.file.sha1`, `target.file.sha256`, `principal.process.file.md5`, etc.\n        *   **Natural Language Example:** Instead of \"Events for user john.doe@example.com\", try \"Events where the target email address is john.doe@example.com\" or \"Events where the principal user ID is john.doe@example.com\".\n    4.  **Refine Time Window:** Ensure the `hours_back` parameter covers the expected timeframe of the events.\n    5.  **Consult UDM Schema:** If specific fields are known, referencing the Chronicle UDM schema can help formulate more precise natural language queries targeting those fields.\n\n    **Example Iteration:**\n\n    *   **Initial Query (Fails):** \"Find login events for user charlie.brown@cymbalgroup.com\"\n        *   *Returned `udm_query`: `metadata.event_type = \"USER_LOGIN\" user = \"charlie.brown@cymbalgroup.com\"`*\n        *   *Result: 0 events*\n    *   **Iteration 1 (Broaden):** \"Find any events where the user is 'charlie.brown@cymbalgroup.com'\"\n        *   *Returned `udm_query`: `email = \"charlie.brown@cymbalgroup.com\"`*\n        *   *Result: 6 events (Success!)* - This indicates the user identifier was primarily in an `email` field, not the generic `user` field, and removing the `USER_LOGIN` constraint helped.\n    ",
+    "inputSchema": {
+     "properties": {
+      "text": {
+       "title": "Text",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "start_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Start Time"
+      },
+      "end_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "End Time"
+      },
+      "max_events": {
+       "default": 100,
+       "title": "Max Events",
+       "type": "integer"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "title": "search_security_eventsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "search_security_eventsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_security_alerts",
+    "description": "Get security alerts directly from Chronicle SIEM.\n\n    Retrieves a list of recent security alerts generated within Chronicle, based on\n    detection rules or other alert sources configured in the SIEM.\n\n    **Workflow Integration:**\n    - Use this for direct monitoring of SIEM alert activity, potentially identifying\n      issues before they are ingested or processed by other platforms (e.g., SOAR).\n    - Can be used as an initial step to get a sense of recent high-priority events\n      directly from the source SIEM.\n    - Contrast this with tools that list alerts associated with a specific case\n      in a case management or SOAR system.\n\n    **Use Cases:**\n    - Get a quick overview of recent, non-closed alerts generated by the SIEM.\n    - Monitor for specific high-severity alerts or rule triggers.\n    - Check for SIEM alerts that might not have corresponding cases yet in other systems.\n\n    Args:\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        hours_back (int): How many hours to look back for alerts. Defaults to 24.\n        max_alerts (int): Maximum number of alerts to return. Defaults to 10.\n        status_filter (str): Query string to filter alerts by status (e.g., 'feedback_summary.status != \"CLOSED\"').\n                             Defaults to excluding closed alerts.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        str: A formatted string summarizing the retrieved security alerts, including rule name,\n             creation time, status, severity, and associated case ID (if available).\n             Returns 'No security alerts found...' if none match the criteria.\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the returned alerts for priority and relevance.\n        - For high-priority alerts, check if a corresponding case exists in your case management/SOAR system.\n        - If no Alerts are found, expand the filter for this tool by increasing the max_alerts incremently until you are confident there are no recent Alerts\n        - If no case exists, consider creating one or initiating investigation directly.\n        - Use entity lookup tools (like `lookup_entity`) on indicators found within the alert details.\n        - Use SIEM event search tools (like `search_security_events`) to find related raw logs.\n        - Correlate alert information with findings from other security tools (EDR, Cloud Posture, TI) via their MCP tools.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "max_alerts": {
+       "default": 10,
+       "title": "Max Alerts",
+       "type": "integer"
+      },
+      "status_filter": {
+       "default": "feedback_summary.status != \"CLOSED\"",
+       "title": "Status Filter",
+       "type": "string"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "title": "get_security_alertsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_security_alertsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_security_alert_by_id",
+    "description": "Get security alert by ID directly from Chronicle SIEM.\n\n    Gets an alert by ID\n\n    **Workflow Integration:**\n    - Use this for direct monitoring of SIEM alert activity, potentially identifying\n      issues before they are ingested or processed by other platforms (e.g., SOAR).\n    - Can be used as an initial step to get a sense of recent high-priority events\n      directly from the source SIEM.\n    - Contrast this with tools that list alerts associated with a specific case\n      in a case management or SOAR system.\n\n    **Use Cases:**\n    - View a specific Alert\n    - Monitor for specific high-severity alerts or rule triggers.\n    - Check for SIEM alerts that might not have corresponding cases yet in other systems.\n    - May need to get this so you know which Alert to update\n\n    Args:\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n        alert_id (Optional[str]): The unique identifier of the alert to retrieve.\n        include_detections (bool): Whether to include detection details in the response. Defaults to True.\n\n    Returns:\n        str: A formatted string summarizing the retrieved security alerts, including rule name,\n             creation time, status, severity, and associated case ID (if available).\n             Returns 'No security alerts found...' if none match the criteria.\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the returned alerts for priority and relevance.\n        - For high-priority alerts, check if a corresponding case exists in your case management/SOAR system.\n        - If no case exists, consider creating one or initiating investigation directly.\n        - Use entity lookup tools (like `lookup_entity`) on indicators found within the alert details.\n        - Use SIEM event search tools (like `search_security_events`) to find related raw logs.\n        - Correlate alert information with findings from other security tools (EDR, Cloud Posture, TI) via their MCP tools.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "alert_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Alert Id"
+      },
+      "include_detections": {
+       "default": true,
+       "title": "Include Detections",
+       "type": "boolean"
+      }
+     },
+     "title": "get_security_alert_by_idArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_security_alert_by_idOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "do_update_security_alert",
+    "description": "\n        Update security alert attributes directly in Chronicle SIEM.\n\nModifies specific fields of an existing security alert within Chronicle based on its ID. This function allows for updates to an alert's status, severity, verdict, assigned scores, comments, and other metadata. This is typically performed after an investigation, triage, or automated analysis provides new insights or conclusions about the alert. At least one of the optional fields related to alert attributes (e.g., status, severity, comment) should be provided to perform a meaningful update.\n\n**Workflow Integration:**\n-   Utilize when SOAR is not a core technology the investigator uses\n-   Utilize after an initial investigation of an alert (e.g., using `get_chronicle_alert_details` or other analytical tools) to record findings or change its state.\n-   Incorporate into automated or semi-automated triage workflows where alert properties are updated based on enrichment data, external threat intelligence, or predefined logic.\n-   Use to reflect the outcome of a manual investigation, such as marking an alert as a false positive, confirming it as a true positive, adjusting its severity, or setting a final verdict.\n-   Can be used to synchronize alert states between Chronicle SIEM and external systems like SOAR platforms or case management tools, if this tool is part of such an integration.\n-   Helps in maintaining an accurate and up-to-date view of alert lifecycle and analyst findings directly within Chronicle.\n\n**Use Cases:**\n-   SOAR is not used for alert disposition\n-   Change the lifecycle status of an alert (e.g., from \"NEW\" to \"REVIEWED\", or to \"CLOSED\"). Valid statuses include: \"STATUS_UNSPECIFIED\", \"NEW\", \"REVIEWED\", \"CLOSED\", \"OPEN\".\n-   Adjust the severity (as an integer value, 0-100) or priority (e.g., \"PRIORITY_LOW\", \"PRIORITY_MEDIUM\", \"PRIORITY_HIGH\") of an alert based on new information or impact assessment. Valid priorities include: \"PRIORITY_UNSPECIFIED\", \"PRIORITY_INFO\", \"PRIORITY_LOW\", \"PRIORITY_MEDIUM\", \"PRIORITY_HIGH\", \"PRIORITY_CRITICAL\".\n-   Set a definitive verdict on an alert (e.g., \"TRUE_POSITIVE\", \"FALSE_POSITIVE\") after detailed analysis. Valid verdicts include: \"VERDICT_UNSPECIFIED\", \"TRUE_POSITIVE\", \"FALSE_POSITIVE\".\n-   Add or update investigative comments, root cause analysis details, or reasons for the alert's disposition. Providing an empty string can clear existing comments or root cause.\n-   Update an alert's confidence score or risk score based on corroborating evidence or lack thereof.\n\nArgs:\n    alert_id (str): The unique ID of the Chronicle security alert to update. This is a required identifier.\n    project_id (Optional[str]): Google Cloud project ID associated with the Chronicle instance. Defaults to environment configuration if not provided.\n    customer_id (Optional[str]): The Chronicle customer ID. Defaults to environment configuration if not provided.\n    region (Optional[str]): The Google Cloud region where the Chronicle instance is hosted (e.g., \"us\", \"europe\"). Defaults to environment configuration if not provided.\n    reason: Reason for closing an alert. Valid values:\n        - \"REASON_UNSPECIFIED\"\n        - \"REASON_NOT_MALICIOUS\"\n        - \"REASON_MALICIOUS\"\n        - \"REASON_MAINTENANCE\"\n    priority: Alert priority. Valid values:\n        - \"PRIORITY_UNSPECIFIED\"\n        - \"PRIORITY_INFO\"\n        - \"PRIORITY_LOW\"\n        - \"PRIORITY_MEDIUM\"\n        - \"PRIORITY_HIGH\"\n        - \"PRIORITY_CRITICAL\"\n    status: Alert status. Valid values:\n        - \"STATUS_UNSPECIFIED\"\n        - \"NEW\"\n        - \"REVIEWED\"\n        - \"CLOSED\"\n        - \"OPEN\"\n    verdict: Verdict on the alert. Valid values:\n        - \"VERDICT_UNSPECIFIED\"\n        - \"TRUE_POSITIVE\"\n        - \"FALSE_POSITIVE\"\n    risk_score: Risk score [0-100] of the alert\n    severity: Severity score [0-100] of the alert\n    comment: Analyst comment (empty string is valid to clear)\n    root_cause: Alert root cause (empty string is valid to clear)\n\nReturns:\n    str: A confirmation message indicating whether the alert was updated successfully, potentially including a summary of the changes or the updated alert ID. Returns an error message if the update fails.\n\nNext Steps (using MCP-enabled tools):\n    - After updating, retrieve the alert again using `get_chronicle_alert_details` with the `alert_id` to verify that the changes have been applied correctly.\n    - If the alert status was changed to indicate resolution or a false positive, consider if any adjustments to detection rules or alert thresholds are needed to improve accuracy or reduce noise. Is there an opportunity to create a rule exclusion?\n    - Ensure that any corresponding ticket or case in an external case management or SOAR system is updated to reflect the changes made in Chronicle.\n    - Communicate significant updates (e.g., confirmed breach, critical false positive) to relevant teams or stakeholders as per incident response procedures.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "alert_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Alert Id"
+      },
+      "reason": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Reason"
+      },
+      "priority": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Priority"
+      },
+      "status": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Status"
+      },
+      "verdict": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Verdict"
+      },
+      "severity": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Severity"
+      },
+      "comment": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Comment"
+      },
+      "root_cause": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Root Cause"
+      }
+     },
+     "title": "do_update_security_alertArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "do_update_security_alertOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "lookup_entity",
+    "description": "Look up an entity (IP, domain, hash, user, etc.) in Chronicle SIEM for enrichment.\n\n    Provides a comprehensive summary of an entity's activity based on historical log data\n    within Chronicle over a specified time period. This tool queries Chronicle SIEM directly.\n    Chronicle automatically attempts to detect the entity type from the value provided.\n\n    **Workflow Integration:**\n    - Use this tool after identifying key entities (IPs, domains, users, hashes) from any source\n      (e.g., an alert, a SOAR case, threat intelligence report, cloud posture finding).\n    - Provides historical context and activity summary for an entity directly from SIEM logs.\n    - Complements information available in other security platforms (SOAR, EDR, Cloud Security)\n      by offering a log-centric perspective.\n\n    **Use Cases:**\n    - Quickly understand the context and prevalence of indicators (e.g., '192.168.1.1',\n      'evil.com', 'user@example.com', 'hashvalue') by examining SIEM log data.\n    - Reveal historical context, broader relationships, or activity patterns potentially\n      missed by other tools.\n    - Enrich entities identified in alerts, cases, or reports with SIEM-derived context.\n\n    **Output Summary:**\n    The summary includes information observed within the specified time window (`hours_back`):\n    - Primary entity details (type, first/last seen within the window).\n    - Related entities observed interacting with the primary entity in logs.\n    - Associated Chronicle alerts triggered involving the entity within the window.\n    - Timeline summary (event/alert counts over the specified period).\n    - Prevalence information (if available).\n\n    Args:\n        entity_value (str): Value to look up (e.g., IP address, domain name, file hash, username).\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        hours_back (int): How many hours of historical data to consider for the summary. Defaults to 24.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        str: A formatted string summarizing the entity information found in Chronicle within the specified time window,\n             including first/last seen, related entities, and associated alerts.\n             Returns 'No information found...' if the entity is not found in the specified timeframe.\n\n    Example Usage:\n        lookup_entity(entity_value=\"198.51.100.10\", hours_back=72)\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the summary for suspicious patterns or relationships.\n        - If more detailed event logs are needed, use a tool to search SIEM events\n          (like `search_security_events`) targeting this entity's value.\n        - Correlate findings with data from other security tools (e.g., EDR IoAs, network alerts,\n          cloud posture findings, user risk scores) via their respective MCP tools.\n        - Document findings in a relevant case management or ticketing system using an appropriate MCP tool.\n    ",
+    "inputSchema": {
+     "properties": {
+      "entity_value": {
+       "title": "Entity Value",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "entity_value"
+     ],
+     "title": "lookup_entityArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "lookup_entityOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "list_security_rules",
+    "description": "List security detection rules configured in Chronicle SIEM, with support for pagination.\n\n    Retrieves the definitions of detection rules currently active or configured\n    within the Chronicle SIEM instance.\n\n\n\n    **Workflow Integration:**\n    - Useful for understanding the detection capabilities currently deployed in the SIEM.\n    - Can help identify the specific rule that generated a SIEM alert (obtained via SIEM alert tools\n      or from case management/SOAR system details).\n    - Provides context for rule tuning, development, or understanding alert logic.\n\n    **Use Cases:**\n    - Review the logic or scope of a specific detection rule identified from an alert.\n    - Audit the set of active detection rules within the SIEM.\n    - Understand which rules might be relevant to a particular threat scenario or TTP.\n\n    Args:\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        page_size (int): Maximum number of rules to return. Defaults to 100. Max is 1000.\n        page_token (str | None): Page token for pagination.\n\n    Returns:\n        Dict[str, Any]: Raw response from the Chronicle API, typically containing a list\n                        of rule objects with their definitions and metadata. Returns an\n                        error structure if the API call fails.\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the rule definition (e.g., the YARA-L code) to understand its trigger conditions.\n        - Correlate rule details with specific alerts retrieved from the SIEM or case management system.\n        - Use insights for rule optimization, false positive analysis, or developing related detections.\n        - Document relevant rule information in associated cases using a case management tool.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "page_size": {
+       "default": 100,
+       "title": "Page Size",
+       "type": "integer"
+      },
+      "page_token": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Page Token"
+      }
+     },
+     "title": "list_security_rulesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "list_security_rulesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "search_security_rules",
+    "description": "Search security detection rules configured in Chronicle SIEM.\n\n    Retrieves the definitions of detection rules currently active or configured\n    within the Chronicle SIEM instance based on a regex pattern.\n\n    **Workflow Integration:**\n    - Useful for understanding the detection capabilities currently deployed in the SIEM.\n    - Can help identify the specific rule that generated a SIEM alert (obtained via SIEM alert tools\n      or from case management/SOAR system details).\n    - Provides context for rule tuning, development, or understanding alert logic.\n\n    **Use Cases:**\n    - Review the logic or scope of a specific detection rule identified from an alert.\n    - Audit the set of active detection rules within the SIEM.\n    - Understand which rules might be relevant to a particular threat scenario or TTP.\n\n    **Examples:**\n    - Searching for all rules related to a specific MITRE technique like \"TA0005\" for defense evasion detections.\n    - Searching for static data coded into detections like a specific hostname or IP address like \"192.168.1.1\".\n    - Searching for rules that reference a specific log_type like \"WORKSPACE\"\n\n    Args:\n        query (str): Regex string to use for searching SecOps rules.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: Raw response from the Chronicle API, typically containing a list\n                        of rule objects with their definitions and metadata. Returns an\n                        error structure if the API call fails.\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the rule definition (e.g., the YARA-L code) to understand its trigger conditions.\n        - Correlate rule details with specific alerts retrieved from the SIEM or case management system.\n        - Use insights for rule optimization, false positive analysis, or developing related detections.\n        - Document relevant rule information in associated cases using a case management tool.\n    ",
+    "inputSchema": {
+     "properties": {
+      "query": {
+       "title": "Query",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "title": "search_security_rulesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "search_security_rulesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_detection_rule",
+    "description": "Retrieve the complete definition and metadata of a specific detection rule from Chronicle SIEM.\n\n    Fetches the full rule content including YARA-L code, metadata, configuration,\n    and status information for a specific detection rule by its RuleId. This is essential\n    for reviewing, analyzing, or modifying existing detection rules.\n\n    **Workflow Integration:**\n    - Use when you need to examine the complete logic and configuration of a specific detection rule.\n    - Essential for rule analysis, debugging, or understanding how a particular alert was generated.\n    - Useful for copying or modifying existing rules as templates for new detections.\n    - Critical for compliance audits or rule documentation processes.\n\n    **Use Cases:**\n    - Retrieve rule content to understand detection logic after an alert is triggered.\n    - Copy existing rule definitions as starting points for new custom rules.\n    - Analyze rule metadata and configuration for operational documentation.\n    - Review rule syntax and conditions for troubleshooting or optimization.\n    - Extract rule content for backup, version control, or migration purposes.\n    - Examine rule versioning and modification history.\n\n    **Rule Analysis Capabilities:**\n    - Complete YARA-L 2.0 rule text with all conditions and logic\n    - Rule metadata including description, author, severity, and MITRE mappings\n    - Rule configuration including severity, author, and scheduling frequency\n    - Version information and timestamps\n    - Associated rule ID, display name, and revision tracking\n\n    Args:\n        rule_id (str): Unique ID of the detection rule to retrieve.\n                      Examples: \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\" (latest version),\n                      \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@v_12345_67890\" (specific version).\n                      If no version suffix is provided, the latest version is returned.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: Complete rule information including:\n                       - Rule text (YARA-L code)\n                       - Metadata (description, author, severity, etc.)\n                       - Configuration and status information\n                       - Version and timestamp details\n                       Returns error structure if the API call fails.\n\n    Example Usage:\n        # Get the latest version of a rule\n        rule_content = get_detection_rule(\"ru_661a3961-7370-4be7-abda-f233f7ff29ac\")\n\n        # Get a specific version of a rule\n        rule_content = get_detection_rule(\"ru_661a3961-7370-4be7-abda-f233f7ff29ac@v_1234567890_123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the rule text to understand detection logic and conditions.\n        - Use the rule content as a template for creating similar detection rules with `create_rule`.\n        - Test rule modifications using `test_rule` before deploying changes.\n        - Validate rule syntax using `validate_rule` if making modifications.\n        - Monitor rule performance using `get_rule_detections` and `list_rule_errors`.\n        - Document rule purpose and logic for operational teams and compliance audits.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_id": {
+       "title": "Rule Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "rule_id"
+     ],
+     "title": "get_detection_ruleArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_detection_ruleOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_rule_detections",
+    "description": "Retrieves historical detections generated by a specific Chronicle SIEM rule.\n\n    This tool fetches detections based on a rule ID, allowing for investigation\n    and analysis of rule performance and threat activity.\n\n    **Workflow Integration:**\n    - **Alert Triage:** When an alert is generated by a rule, use this tool to retrieve all historical detections for that rule to understand the context and frequency.\n    - **Rule Effectiveness Analysis:** Analyze the volume, timestamps, and details of detections to determine if a rule is too noisy, too quiet, or performing as expected.\n    - **Threat Hunting:** If a rule is designed to detect a specific TTP or indicator, use this tool to find all instances where the rule has matched historical data.\n    - **Incident Scoping:** During an incident, if a particular rule is relevant, retrieve its detections to help identify the scope and timeline of related events.\n    - **Compliance Reporting:** Gather detections for specific rules related to compliance mandates over a certain period.\n\n    **Use Cases:**\n    - Retrieve all detections for a rule ID obtained from a SIEM alert or a case management system.\n    - Filter detections by their alert state (e.g., \"ALERTING\", \"NOT_ALERTING\") to focus on actionable events.\n    - Paginate through a large number of detections if a rule is particularly verbose.\n    - Monitor the output of a newly deployed or recently modified detection rule.\n    - Investigate past occurrences of a threat detected by a specific rule.\n    - Assess the Alert to determine liklihood of maliciousness\n\n    Args:\n        rule_id (str): Unique ID of the rule to list detections for.\n                        Examples: \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\" (latest version),\n                        \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@v_12345_67890\" (specific version),\n                        \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@-\" (all versions).\n        alert_state (Optional[str]): If provided, filter by alert state.\n                                     Valid values: \"UNSPECIFIED\", \"NOT_ALERTING\", \"ALERTING\".\n        page_size (Optional[int]): If provided, the maximum number of detections to return in a single response.\n        page_token (Optional[str]): If provided, a token to retrieve the next page of results for pagination.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the list of detections (under a 'detections' key, typically)\n                        and pagination information (e.g., 'nextPageToken'). Returns an error\n                        structure if the API call fails. The exact structure depends on the\n                        Chronicle API version and client implementation.\n\n    Next Steps (using MCP-enabled tools):\n        - **Analyze Composite Detections:** If the CollectionElments contain additional Detection IDs, retrieve those detections and analyze the events as well\n        - **Enrich Observables:** Extract indicators (IPs, domains, hashes) from the detection details or related UDM events and use threat intelligence tools for enrichment.\n        - **Case Management:** If detections reveal significant activity, create or update incidents in a case management or SOAR system.\n        - **Rule Tuning:** Based on the nature and volume of detections (e.g., many false positives), consider modifying the rule logic (using a hypothetical `update_rule` tool) or its alerting configuration (using `enable_rule` or similar).\n        - **Retro-Hunting:** If the rule was recently updated or if you want to test variations, initiate a new retrohunt (e.g., using `create_retrohunt`).\n        - **Error Checking:** If detections are missing or behavior is unexpected, check for rule execution errors (e.g., using `list_errors`).\n        - **Visualize Detections:** Export detection data and use data visualization tools to identify trends or patterns over time.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_id": {
+       "title": "Rule Id",
+       "type": "string"
+      },
+      "alert_state": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Alert State"
+      },
+      "page_size": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Page Size"
+      },
+      "page_token": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Page Token"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "rule_id"
+     ],
+     "title": "get_rule_detectionsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_rule_detectionsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "list_rule_errors",
+    "description": "Lists execution errors for a specific Chronicle SIEM rule.\n\n    Helps in troubleshooting rules that might not be generating detections as expected\n    or are failing during execution.\n\n    **Workflow Integration:**\n    - **Rule Troubleshooting:** If a rule is not producing expected detections or alerts, check for execution errors.\n    - **Rule Development:** After deploying a new or modified rule, check for errors to ensure it's syntactically correct and running properly.\n    - **SIEM Health Monitoring:** Periodically check for rules with high error counts to maintain SIEM operational health.\n\n    **Use Cases:**\n    - Investigate why a specific rule (e.g., \"ru_...\") has not generated any detections.\n    - Check for errors after modifying and saving a YARA-L rule.\n    - Get details of compilation or runtime errors for a given rule version.\n\n    Args:\n        rule_id (str): Unique ID of the rule to list errors for.\n                        Examples: \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\" (latest version),\n                        \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@v_12345_67890\" (specific version),\n                        \"ru_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx@-\" (all versions).\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing rule execution errors. The structure depends on the API.\n                        Returns an error structure if the API call fails.\n\n    Next Steps (using MCP-enabled tools):\n        - **Review Rule Code:** If errors are found, retrieve the rule definition using `list_security_rules` or a hypothetical `get_rule_definition` tool and analyze the YARA-L code.\n        - **Validate Rule Syntax:** Use a rule validation tool (like a hypothetical `validate_rule_syntax` tool or offline YARA-L validators) to check for syntax issues.\n        - **Modify Rule:** Correct the rule based on error messages and update it in Chronicle.\n        - **Re-check Detections:** After fixing errors, use `get_rule_detections` to see if the rule now produces detections.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_id": {
+       "title": "Rule Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "rule_id"
+     ],
+     "title": "list_rule_errorsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "list_rule_errorsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "create_rule",
+    "description": "Create a new detection rule in Chronicle SIEM.\n\n    Creates a new YARA-L 2.0 detection rule in Chronicle that can generate alerts when\n    the rule conditions are met by ingested events. Rules are the core mechanism for\n    automated threat detection and response in Chronicle.\n\n\n\n    **Workflow Integration:**\n    - Essential for implementing custom detection logic based on your organization's security requirements.\n    - Use after analyzing events, entities, or threat intelligence to codify detection patterns.\n    - Complements existing detection capabilities by addressing specific use cases or threat scenarios.\n    - Enables automated detection of TTPs, IOCs, or behavioral patterns identified through investigations.\n\n    **Use Cases:**\n    - Create rules to detect specific attack patterns discovered during threat hunting.\n    - Implement custom detection logic for proprietary applications or unique network configurations.\n    - Detect compliance violations or policy breaches specific to your organization.\n    - Create behavioral detection rules based on user or entity activity patterns.\n    - Implement detection for specific threat intelligence indicators relevant to your environment.\n\n    **Rule Development Best Practices:**\n    - Start with a clear understanding of what you want to detect and the data sources available.\n    - Use precise conditions to minimize false positives while maintaining detection efficacy.\n    - Include appropriate metadata (description, author, severity, MITRE ATT&CK mappings).\n    - Test rules thoroughly using `test_rule` before deploying to production.\n    - Consider the rule's performance impact on Chronicle's processing capabilities.\n\n    Args:\n        rule_text (str): Complete YARA-L 2.0 rule definition including rule metadata, events, and conditions.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message with the created rule ID and status information.\n             Returns error message if rule creation fails.\n\n    Example Usage:\n        rule_text = '''\n        rule suspicious_powershell_download {\n            meta:\n                description = \"Detects PowerShell downloading files\"\n                author = \"Security Team\"\n                severity = \"Medium\"\n                priority = \"Medium\"\n                yara_version = \"YL2.0\"\n                rule_version = \"1.0\"\n                mitre_attack_tactic = \"TA0011\"\n                mitre_attack_technique = \"T1059.001\"\n            events:\n                $process.metadata.event_type = \"PROCESS_LAUNCH\"\n                $process.principal.process.command_line = /powershell.*downloadfile/i\n                $process.principal.hostname != \"\"\n            condition:\n                $process\n        }\n        '''\n\n        create_rule(\n            rule_text=rule_text,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Test the rule using `test_rule` with historical data to validate its effectiveness.\n        - Enable the rule using `enable_rule` to start generating alerts.\n        - Monitor the rule's performance and adjust thresholds or conditions as needed.\n        - Review generated alerts using `get_security_alerts` to assess rule quality.\n        - Document the rule's purpose and expected behavior for operational teams.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_text": {
+       "title": "Rule Text",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "rule_text"
+     ],
+     "title": "create_ruleArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "create_ruleOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "test_rule",
+    "description": "Test a detection rule against historical data in Chronicle SIEM.\n\n    Tests a YARA-L 2.0 detection rule against historical data to validate its effectiveness\n    and tune its parameters before deployment. This is essential for ensuring rules work\n    as expected and generate appropriate alerts without excessive false positives.\n\n\n\n    **Workflow Integration:**\n    - Critical testing step before creating or modifying detection rules in production.\n    - Use during rule development to iteratively refine detection logic and thresholds.\n    - Essential for validating rule effectiveness against real historical data.\n    - Helps optimize rule performance and reduce false positive rates.\n\n    **Use Cases:**\n    - Test new rule logic against historical data to validate detection accuracy.\n    - Tune rule thresholds and conditions based on historical event patterns.\n    - Validate rule modifications before deploying changes to production.\n    - Assess rule performance impact by measuring detection volume and processing time.\n    - Compare different rule variations to determine the most effective detection approach.\n\n    **Rule Testing Best Practices:**\n    - Test against a representative time period that includes both normal and suspicious activity.\n    - Review detected events to ensure they align with your intended detection objectives.\n    - Adjust rule conditions based on test results to optimize precision and recall.\n    - Consider the rule's computational complexity and potential impact on Chronicle performance.\n    - Test with different time windows to understand detection patterns and false positive rates.\n\n    Args:\n        rule_text (str): Complete YARA-L 2.0 rule definition to test.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        hours_back (int): How many hours of historical data to test against. Defaults to 168 (7 days).\n        max_results (int): Maximum number of detection results to return. Defaults to 100.\n\n    Returns:\n        str: Formatted test results showing detection count, sample detections, and analysis summary.\n             Returns error message if testing fails.\n\n    Example Usage:\n        rule_text = '''\n        rule test_network_connection {\n            meta:\n                description = \"Test rule for network connections\"\n                author = \"Security Team\"\n                severity = \"Low\"\n                yara_version = \"YL2.0\"\n                rule_version = \"1.0\"\n            events:\n                $e.metadata.event_type = \"NETWORK_CONNECTION\"\n                $e.target.port = 443\n            condition:\n                $e\n        }\n        '''\n\n        test_rule(\n            rule_text=rule_text,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            hours_back=24,\n            max_results=50\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the test results to determine if the rule meets your detection objectives.\n        - Refine the rule based on the test results and retest as needed.\n        - Create the rule using `create_rule` once testing shows satisfactory results.\n        - Enable the rule using `enable_rule` to start generating production alerts.\n        - Monitor the rule's ongoing performance using alert management tools.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_text": {
+       "title": "Rule Text",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "hours_back": {
+       "default": 168,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "max_results": {
+       "default": 100,
+       "title": "Max Results",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "rule_text"
+     ],
+     "title": "test_ruleArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "test_ruleOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "validate_rule",
+    "description": "Validate a YARA-L 2.0 detection rule syntax in Chronicle SIEM.\n\n    Validates the syntax and structure of a YARA-L 2.0 detection rule without creating\n    or testing it. This is useful for checking rule syntax during development and\n    identifying compilation errors before rule deployment.\n\n\n\n    **Workflow Integration:**\n    - Use during rule development to quickly validate syntax without full testing.\n    - Essential for catching syntax errors early in the rule development process.\n    - Helpful for validating rule modifications before testing against historical data.\n    - Enables rapid iteration on rule development with immediate syntax feedback.\n\n    **Use Cases:**\n    - Validate rule syntax during initial development or modification.\n    - Check for compilation errors before committing rule changes.\n    - Quickly verify that complex rule logic is syntactically correct.\n    - Validate imported or shared rules before integration into your environment.\n    - Educational tool for learning YARA-L 2.0 syntax and best practices.\n\n    **Validation Capabilities:**\n    - Syntax validation for YARA-L 2.0 language constructs\n    - Field name validation against Chronicle's UDM schema\n    - Function and operator usage validation\n    - Rule structure and format validation\n    - Metadata section validation\n\n    Args:\n        rule_text (str): Complete YARA-L 2.0 rule definition to validate.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Validation results indicating success or specific syntax errors with location information.\n             Returns error message if validation fails.\n\n    Example Usage:\n        rule_text = '''\n        rule example_validation_rule {\n            meta:\n                description = \"Example rule for validation testing\"\n                author = \"Security Team\"\n                severity = \"Medium\"\n                yara_version = \"YL2.0\"\n                rule_version = \"1.0\"\n            events:\n                $e.metadata.event_type = \"NETWORK_CONNECTION\"\n                $e.target.ip != \"\"\n                $e.principal.hostname != \"\"\n            condition:\n                $e\n        }\n        '''\n\n        validate_rule(\n            rule_text=rule_text,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - If validation passes, proceed with rule testing using `test_rule`.\n        - If validation fails, review and correct the identified syntax errors.\n        - Use the validation feedback to refine rule logic and structure.\n        - Once validated and tested, create the rule using `create_rule`.\n        - Enable the rule using `enable_rule` to start generating alerts.\n    ",
+    "inputSchema": {
+     "properties": {
+      "rule_text": {
+       "title": "Rule Text",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "rule_text"
+     ],
+     "title": "validate_ruleArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "validate_ruleOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_ioc_matches",
+    "description": "Get Indicators of Compromise (IoCs) matches from Chronicle SIEM.\n\n    Retrieves IoCs (e.g., malicious IPs, domains, hashes) from configured threat\n    intelligence feeds that have been observed matching events in Chronicle logs\n    within the specified time window.\n\n    **Workflow Integration:**\n    - Use this to proactively identify potential threats based on IoC matches within SIEM data,\n      potentially before specific detection rules trigger or cases are created in other systems.\n    - Can provide early warning signs or context during investigations initiated from alerts\n      or intelligence originating from any connected security tool (SIEM, EDR, TI platforms, etc.).\n    - Complements rule-based alerts by showing matches against known bad indicators from\n      threat intelligence feeds integrated with the SIEM.\n\n    **Use Cases:**\n    - Monitor for recent sightings of known malicious indicators within SIEM logs.\n    - Identify assets that may have interacted with known bad infrastructure or files, based on log evidence.\n    - Supplement investigations by checking if involved entities match known IoCs curated by threat intelligence sources.\n\n    Args:\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        hours_back (int): How many hours back to look for IoC matches. Defaults to 24.\n        max_matches (int): Maximum number of IoC matches to return. Defaults to 20.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        str: A formatted string summarizing the IoC matches found, including the IoC type,\n             value, and the threat intelligence sources that identified it. Returns\n             'No IoC matches found...' if none are found in the time range.\n\n    Next Steps (using MCP-enabled tools):\n        - Investigate the assets or events associated with the matched IoCs.\n        - Use entity lookup tools to get broader context on the matched IoC value (IP, domain, hash).\n        - Use SIEM event search tools to find the specific events in logs that triggered the IoC match.\n        - Check if related cases exist in your case management/SOAR system or create one if the match indicates a significant threat.\n        - Correlate IoC match details with findings from other security tools (EDR, Network, Cloud) via their MCP tools.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "max_matches": {
+       "default": 20,
+       "title": "Max Matches",
+       "type": "integer"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "title": "get_ioc_matchesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_ioc_matchesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_threat_intel",
+    "description": "Get answers to security questions using Chronicle's integrated Gemini model.\n\n    Leverages Gemini to answer general security domain questions or provide specific\n    threat intelligence summaries about threat actors, IOCs, CVEs, TTPs, and other\n    security topics based on Google's threat intelligence.\n\n    **Workflow Integration:**\n    - Use this tool anytime during an investigation to quickly get context or summaries\n      on specific threats, vulnerabilities, TTPs, or security concepts encountered\n      across any connected security tool (SIEM, SOAR, EDR, TI Platforms, etc.).\n    - Can provide valuable background information before diving deeper with more specific\n      investigation tools (e.g., entity lookup, event search, file analysis).\n    - Useful for understanding the potential impact or nature of a CVE identified by\n      any vulnerability management or security posture tool.\n\n    **Use Cases:**\n    - \"Summarize threat actor APT41.\"\n    - \"What is CVE-2024-23897?\"\n    - \"Explain the MITRE ATT&CK technique T1059.001.\"\n    - \"What are common persistence mechanisms on Linux?\"\n    - \"Tell me about the LockBit ransomware.\"\n\n    Args:\n        query (str): The security or threat intelligence question to ask Gemini.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        str: A formatted answer generated by the Gemini model based on the query.\n             Returns an error message if the query fails.\n\n    Next Steps (using MCP-enabled tools):\n        - Use the provided summary or explanation to inform further investigation steps across relevant tools.\n        - If the query was about an indicator (IOC, CVE), consider using entity lookup or SIEM event search tools\n          to check for its presence or activity within your environment logs.\n        - Correlate the threat intelligence with specific alerts or findings from other security tools (EDR, Network, Cloud).\n        - Document relevant findings in the appropriate case management or ticketing system using an MCP tool.\n    ",
+    "inputSchema": {
+     "properties": {
+      "query": {
+       "title": "Query",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "title": "get_threat_intelArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_threat_intelOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "ingest_raw_log",
+    "description": "Ingest raw logs directly into Chronicle SIEM.\n\n    Allows ingestion of raw log data in various formats (JSON, XML, CEF, etc.) into Chronicle\n    for parsing and normalization into UDM format. Supports both single log and batch ingestion.\n\n\n\n    **Workflow Integration:**\n    - Use this tool to feed external log sources directly into Chronicle for analysis.\n    - Ingested logs are automatically parsed using Chronicle's configured parsers for the specified log type.\n    - Parsed logs become searchable through UDM queries and can trigger detection rules.\n    - Essential for integrating custom applications, legacy systems, or non-standard log sources with Chronicle.\n\n    **Use Cases:**\n    - Ingest OKTA authentication logs for user behavior analysis.\n    - Feed custom application logs into Chronicle for security monitoring.\n    - Batch ingest historical logs during initial Chronicle deployment.\n    - Import logs from external SIEM or log management systems.\n    - Ingest Windows Event logs in XML format for endpoint monitoring.\n\n    Args:\n        log_type (str): Chronicle log type identifier (e.g., \"OKTA\", \"WINEVTLOG_XML\", \"AWS_CLOUDTRAIL\").\n                       Use get_available_log_types to see supported types.\n        log_message (Union[str, List[str]]): Log content as string or list of strings for batch ingestion.\n                                           For JSON logs, provide as JSON string. For XML/other formats, provide raw content.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        forwarder_id (Optional[str]): Custom forwarder ID for log routing. If not provided, uses default forwarder.\n        labels (Optional[Dict[str, str]]): Custom labels to attach to ingested logs for categorization.\n        log_entry_time (Optional[str]): ISO 8601 timestamp when the log was originally generated.\n        collection_time (Optional[str]): ISO 8601 timestamp when the log was collected.\n\n    Returns:\n        str: Success message with operation details, including any operation IDs for tracking.\n             Returns error message if ingestion fails.\n\n    Example Usage:\n        # Single OKTA log ingestion\n        ingest_raw_log(\n            log_type=\"OKTA\",\n            log_message='{\"actor\": {\"displayName\": \"John Doe\"}, \"eventType\": \"user.session.start\"}',\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Batch Windows Event log ingestion\n        ingest_raw_log(\n            log_type=\"WINEVTLOG_XML\",\n            log_message=[\"<Event>...</Event>\", \"<Event>...</Event>\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            labels={\"environment\": \"production\", \"source\": \"domain-controller\"}\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify ingestion success by searching for the ingested logs using `search_security_events`.\n        - Monitor for any parsing errors or failed ingestion through Chronicle's ingestion status APIs.\n        - Create or update detection rules to analyze the newly ingested log types.\n        - Set up alerting for important events found in the ingested logs.\n        - Use entity lookup tools to analyze indicators found in the ingested data.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "log_message": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       ],
+       "title": "Log Message"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "forwarder_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Forwarder Id"
+      },
+      "labels": {
+       "anyOf": [
+        {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Labels"
+      },
+      "log_entry_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Log Entry Time"
+      },
+      "collection_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Collection Time"
+      }
+     },
+     "required": [
+      "log_type",
+      "log_message"
+     ],
+     "title": "ingest_raw_logArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "ingest_raw_logOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "ingest_udm_events",
+    "description": "Ingest UDM events directly into Chronicle SIEM.\n\n    Allows direct ingestion of events already formatted in Chronicle's Unified Data Model (UDM)\n    format, bypassing the parsing stage. This is useful for custom applications that generate\n    structured security events or for migrating pre-normalized data from other SIEMs.\n\n\n\n    **Workflow Integration:**\n    - Use when you have security data already structured in UDM format from custom applications.\n    - Essential for SIEM migrations where data has been pre-normalized to UDM structure.\n    - Useful for creating synthetic events for testing detection rules or filling data gaps.\n    - Enables integration of custom security tools that can output UDM-formatted events.\n\n    **Use Cases:**\n    - Ingest network connection events from custom network monitoring tools.\n    - Feed process execution events from custom EDR or host monitoring systems.\n    - Create synthetic authentication events for testing user behavior analytics.\n    - Migrate historical security events from legacy SIEM systems.\n    - Ingest events from custom threat detection algorithms already in UDM format.\n\n    **UDM Event Structure:**\n    Each UDM event must include:\n    - metadata: Contains event type, timestamp, product/vendor information, and unique ID\n    - event-specific fields: Varies by event type (principal, target, network, etc.)\n\n    Args:\n        udm_events (Union[Dict[str, Any], List[Dict[str, Any]]]): Single UDM event or list of UDM events.\n                                                               Each event must be a properly formatted UDM structure.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message with details about the ingested events, including any generated event IDs.\n             Returns error message if ingestion fails.\n\n    Example Usage:\n        # Single network connection event\n        network_event = {\n            \"metadata\": {\n                \"event_timestamp\": \"2024-02-09T10:30:00Z\",\n                \"event_type\": \"NETWORK_CONNECTION\",\n                \"product_name\": \"Custom Network Monitor\",\n                \"vendor_name\": \"My Company\"\n            },\n            \"principal\": {\n                \"hostname\": \"workstation-1\",\n                \"ip\": \"192.168.1.100\",\n                \"port\": 12345\n            },\n            \"target\": {\n                \"ip\": \"203.0.113.10\",\n                \"port\": 443\n            },\n            \"network\": {\n                \"application_protocol\": \"HTTPS\",\n                \"direction\": \"OUTBOUND\"\n            }\n        }\n        \n        ingest_udm_events(\n            udm_events=network_event,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Batch process execution events\n        process_events = [\n            {\n                \"metadata\": {\n                    \"event_timestamp\": \"2024-02-09T10:31:00Z\",\n                    \"event_type\": \"PROCESS_LAUNCH\",\n                    \"product_name\": \"Custom EDR\",\n                    \"vendor_name\": \"My Company\"\n                },\n                \"principal\": {\n                    \"hostname\": \"server-1\",\n                    \"process\": {\n                        \"command_line\": \"powershell.exe -ExecutionPolicy Bypass\",\n                        \"pid\": 1234\n                    },\n                    \"user\": {\n                        \"userid\": \"admin\"\n                    }\n                }\n            }\n        ]\n        \n        ingest_udm_events(\n            udm_events=process_events,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\", \n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify ingestion by searching for the events using `search_security_events` with appropriate UDM queries.\n        - Check that ingested events trigger expected detection rules using `get_security_alerts`.\n        - Use entity lookup tools to analyze any indicators present in the ingested UDM events.\n        - Monitor Chronicle's ingestion metrics to ensure events are being processed correctly.\n        - Create detection rules specifically targeting the custom event types you're ingesting.\n    ",
+    "inputSchema": {
+     "properties": {
+      "udm_events": {
+       "anyOf": [
+        {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array"
+        }
+       ],
+       "title": "Udm Events"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "udm_events"
+     ],
+     "title": "ingest_udm_eventsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "ingest_udm_eventsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_available_log_types",
+    "description": "Get available log types supported by Chronicle for ingestion.\n\n    Retrieves the list of log types that Chronicle can parse and ingest, optionally filtered\n    by a search term. This is useful for determining the correct log_type parameter when\n    ingesting raw logs.\n\n\n\n    **Workflow Integration:**\n    - Use before ingesting logs to ensure you're using the correct log type identifier.\n    - Essential for understanding Chronicle's parsing capabilities for different log sources.\n    - Helps identify the appropriate log type when integrating new data sources.\n\n    **Use Cases:**\n    - Find the correct log type identifier for a specific vendor or product.\n    - Discover what log formats Chronicle can natively parse.\n    - Validate log type names before attempting ingestion.\n\n    Args:\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        search_term (Optional[str]): Filter log types by name or description containing this term.\n\n    Returns:\n        str: Formatted list of available log types with their IDs and descriptions.\n             Returns error message if retrieval fails.\n\n    Example Usage:\n        # Get all log types\n        get_available_log_types(\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Find firewall-related log types\n        get_available_log_types(\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            search_term=\"firewall\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Use the identified log type with `ingest_raw_log` for log ingestion.\n        - Check if custom parsers exist for your specific log format using parser management tools.\n        - Create custom parsers if your log format isn't supported natively.\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "search_term": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Search Term"
+      }
+     },
+     "title": "get_available_log_typesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_available_log_typesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "create_parser",
+    "description": "Create a new parser for a specific log type in Chronicle.\n\n    Creates a custom parser using Chronicle's parser configuration language to transform\n    raw logs into Chronicle's Unified Data Model (UDM) format. Parsers are essential for\n    ingesting custom log formats that aren't natively supported by Chronicle.\n\n\n\n    **Workflow Integration:**\n    - Use when you need to ingest custom log formats that Chronicle doesn't natively support.\n    - Essential for integrating custom applications, proprietary systems, or modified log formats.\n    - Enables normalization of diverse log sources into a consistent UDM structure for analysis.\n    - Prerequisite for meaningful analysis of custom log sources through Chronicle's detection capabilities.\n\n    **Use Cases:**\n    - Create parsers for custom application logs with unique formats.\n    - Parse proprietary security tool outputs into UDM format.\n    - Handle modified versions of standard log formats that existing parsers can't process.\n    - Transform legacy log formats for Chronicle ingestion during SIEM migrations.\n    - Parse structured data from APIs or databases into security events.\n\n    Args:\n        log_type (str): Chronicle log type identifier for this parser (e.g., \"CUSTOM_APP\", \"WINDOWS_AD\").\n        parser_code (str): Parser configuration code using Chronicle's parser DSL (typically using filters like mutate, grok, etc.).\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        validated_on_empty_logs (bool): Whether to validate the parser even on empty log samples. Defaults to True.\n\n    Returns:\n        str: Success message with the created parser ID and details.\n             Returns error message if parser creation fails.\n\n    Example Usage:\n        parser_text = '''\n        filter {\n            mutate {\n              replace => {\n                \"event1.idm.read_only_udm.metadata.event_type\" => \"GENERIC_EVENT\"\n                \"event1.idm.read_only_udm.metadata.vendor_name\" =>  \"ACME Labs\"\n              }\n            }\n            grok {\n              match => {\n                \"message\" => [\"^(?P<_firstWord>[^\\s]+)\\s.*$\"]\n              }\n              on_error => \"_grok_message_failed\"\n            }\n            if ![_grok_message_failed] {\n              mutate {\n                replace => {\n                  \"event1.idm.read_only_udm.metadata.description\" => \"%{_firstWord}\"\n                }\n              }\n            }\n            mutate {\n              merge => {\n                \"@output\" => \"event1\"\n              }\n            }\n        }\n        '''\n        \n        create_parser(\n            log_type=\"CUSTOM_APP\",\n            parser_code=parser_text,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Test the parser using `run_parser_against_sample_logs` with sample log data.\n        - Activate the parser using `activate_parser` once testing is complete.\n        - Ingest logs using `ingest_raw_log` with the specified log_type.\n        - Monitor parsing success and adjust the parser configuration if needed.\n        - Create detection rules that leverage the parsed UDM fields.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "parser_code": {
+       "title": "Parser Code",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "validated_on_empty_logs": {
+       "default": true,
+       "title": "Validated On Empty Logs",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "log_type",
+      "parser_code"
+     ],
+     "title": "create_parserArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "create_parserOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_parser",
+    "description": "Get details of a specific parser in Chronicle.\n\n    Retrieves the configuration and metadata for a specific parser, including its current\n    state, parser code, and other properties. Useful for reviewing existing parsers or\n    copying configurations for new parsers.\n\n\n\n    **Workflow Integration:**\n    - Use to review existing parser configurations before modifications.\n    - Essential for troubleshooting parsing issues by examining the current parser logic.\n    - Helps understand how specific log types are being processed in Chronicle.\n    - Useful for copying parser configurations as templates for new parsers.\n\n    **Use Cases:**\n    - Review parser code to understand how logs are being transformed.\n    - Troubleshoot parsing issues by examining the current configuration.\n    - Copy existing parser configurations as starting points for new parsers.\n    - Audit parser configurations for compliance or security reviews.\n    - Understand the parsing logic for specific log types during investigations.\n\n    Args:\n        log_type (str): Chronicle log type identifier for the parser.\n        parser_id (str): Unique identifier of the parser to retrieve.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Formatted parser details including ID, state, and configuration code.\n             Returns error message if parser retrieval fails.\n\n    Example Usage:\n        get_parser(\n            log_type=\"OKTA\",\n            parser_id=\"pa_12345678-1234-1234-1234-123456789012\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Modify the parser configuration if needed and create an updated version.\n        - Test the parser using `run_parser_against_sample_logs` with representative log samples.\n        - Use the configuration as a template for creating parsers for similar log types.\n        - Activate or deactivate the parser based on your requirements.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "parser_id": {
+       "title": "Parser Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "log_type",
+      "parser_id"
+     ],
+     "title": "get_parserArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_parserOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "activate_parser",
+    "description": "Activate a parser for a specific log type in Chronicle.\n\n    Activates a parser, making it the active parser for the specified log type. Once activated,\n    the parser will be used to process all incoming logs of that type. Only one parser can be\n    active for each log type at a time.\n\n\n\n    **Workflow Integration:**\n    - Use after creating and testing a parser to make it operational.\n    - Essential step for putting new or updated parsers into production.\n    - Enables the parser to process incoming logs and generate searchable UDM events.\n    - Required before logs of the specified type can be properly parsed and analyzed.\n\n    **Use Cases:**\n    - Activate a newly created parser after successful testing.\n    - Switch to an updated parser version with improved parsing logic.\n    - Restore a previously working parser after troubleshooting parsing issues.\n    - Deploy parser changes as part of log ingestion pipeline updates.\n\n    Args:\n        log_type (str): Chronicle log type identifier for the parser.\n        parser_id (str): Unique identifier of the parser to activate.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message confirming parser activation.\n             Returns error message if activation fails.\n\n    Example Usage:\n        activate_parser(\n            log_type=\"CUSTOM_APP\",\n            parser_id=\"pa_12345678-1234-1234-1234-123456789012\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Ingest test logs using `ingest_raw_log` to verify the parser is working correctly.\n        - Monitor parsing success rates and troubleshoot any issues.\n        - Search for parsed events using `search_security_events` to confirm proper UDM conversion.\n        - Create detection rules that leverage the newly parsed UDM fields.\n        - Set up monitoring for the log type to ensure continued parsing success.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "parser_id": {
+       "title": "Parser Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "log_type",
+      "parser_id"
+     ],
+     "title": "activate_parserArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "activate_parserOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "deactivate_parser",
+    "description": "Deactivate a parser for a specific log type in Chronicle.\n\n    Deactivates a parser, stopping it from processing incoming logs of the specified type.\n    After deactivation, logs of this type will not be parsed until another parser is activated\n    or the same parser is reactivated.\n\n\n\n    **Workflow Integration:**\n    - Use when you need to temporarily stop parsing for a specific log type.\n    - Essential for troubleshooting parsing issues by stopping problematic parsers.\n    - Useful before deploying updated parser versions to prevent conflicts.\n    - Helps manage parser lifecycle during development and testing phases.\n\n    **Use Cases:**\n    - Temporarily stop parsing while troubleshooting issues with the current parser.\n    - Deactivate a parser before activating an updated version.\n    - Stop parsing for log types that are no longer needed or relevant.\n    - Prevent parsing during maintenance windows or system changes.\n    - Disable problematic parsers that are causing ingestion errors.\n\n    **Warning:**\n    After deactivation, incoming logs of this type will not be parsed into UDM format and may\n    not be searchable or usable for detection until a parser is reactivated.\n\n    Args:\n        log_type (str): Chronicle log type identifier for the parser.\n        parser_id (str): Unique identifier of the parser to deactivate.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message confirming parser deactivation.\n             Returns error message if deactivation fails.\n\n    Example Usage:\n        deactivate_parser(\n            log_type=\"CUSTOM_APP\",\n            parser_id=\"pa_12345678-1234-1234-1234-123456789012\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Activate an updated parser version if this was part of a parser update process.\n        - Monitor log ingestion to ensure no critical parsing is stopped unintentionally.\n        - Test and validate any replacement parser before activating it.\n        - Document the reason for deactivation for operational tracking.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "parser_id": {
+       "title": "Parser Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "log_type",
+      "parser_id"
+     ],
+     "title": "deactivate_parserArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "deactivate_parserOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "run_parser_against_sample_logs",
+    "description": "Run a parser against sample logs to test parsing logic.\n\n    Tests parser configuration against sample log entries to validate parsing logic before\n    deployment. This is essential for ensuring parsers work correctly with your specific\n    log formats and produce the expected UDM output.\n\n\n\n    **Workflow Integration:**\n    - Essential testing step before creating or activating parsers in production.\n    - Use during parser development to iteratively refine parsing logic.\n    - Validate parser behavior with real log samples from your environment.\n    - Verify that parsing produces the expected UDM fields and values.\n\n    **Use Cases:**\n    - Test new parser configurations with representative log samples.\n    - Validate parser changes before deploying to production.\n    - Troubleshoot parsing issues by examining parser output step-by-step.\n    - Verify that parser handles edge cases and varied log formats correctly.\n    - Understand how specific log fields are mapped to UDM structure.\n\n    **Parser Testing Best Practices:**\n    - Use diverse log samples that represent different scenarios and edge cases.\n    - Include both typical and edge-case log formats in your test samples.\n    - Verify that critical fields are correctly parsed and mapped to appropriate UDM fields.\n    - Test with logs that might cause parsing failures to ensure robust error handling.\n\n    Args:\n        log_type (str): Chronicle log type identifier for the parser.\n        parser_code (str): Parser configuration code to test.\n        sample_logs (List[str]): List of sample log entries to test against (max 1000 logs, 10MB per log, 50MB total).\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        parser_extension_code (Optional[str]): Additional parser extension code if needed.\n        statedump_allowed (bool): Whether to allow statedump filters in the parser. Defaults to False.\n\n    Returns:\n        str: Formatted results showing parsing outcomes for each sample log, including any UDM events\n             generated and parsing errors encountered. Returns error message if testing fails.\n\n    Example Usage:\n        sample_logs = [\n            '{\"message\": \"ERROR: Failed authentication attempt\", \"timestamp\": \"2024-02-09T10:30:00Z\"}',\n            '{\"message\": \"WARNING: Suspicious activity detected\", \"timestamp\": \"2024-02-09T10:31:00Z\"}',\n            '{\"message\": \"INFO: User logged in successfully\", \"timestamp\": \"2024-02-09T10:32:00Z\"}'\n        ]\n        \n        parser_text = '''\n        filter {\n            mutate {\n              replace => {\n                \"event1.idm.read_only_udm.metadata.event_type\" => \"GENERIC_EVENT\"\n                \"event1.idm.read_only_udm.metadata.vendor_name\" =>  \"ACME Labs\"\n              }\n            }\n            grok {\n              match => {\n                \"message\" => [\"^(?P<_firstWord>[^\\s]+)\\s.*$\"]\n              }\n              on_error => \"_grok_message_failed\"\n            }\n            if ![_grok_message_failed] {\n              mutate {\n                replace => {\n                  \"event1.idm.read_only_udm.metadata.description\" => \"%{_firstWord}\"\n                }\n              }\n            }\n            mutate {\n              merge => {\n                \"@output\" => \"event1\"\n              }\n            }\n        }\n        '''\n        \n        run_parser_against_sample_logs(\n            log_type=\"CUSTOM_APP\",\n            parser_code=parser_text,\n            sample_logs=sample_logs,\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Analyze the parsing results to ensure UDM events are generated correctly.\n        - Refine the parser code based on the test results and retest as needed.\n        - Create the parser using `create_parser` once testing is successful.\n        - Activate the parser using `activate_parser` to put it into production.\n        - Ingest real logs using `ingest_raw_log` and verify parsing works in production.\n    ",
+    "inputSchema": {
+     "properties": {
+      "log_type": {
+       "title": "Log Type",
+       "type": "string"
+      },
+      "parser_code": {
+       "title": "Parser Code",
+       "type": "string"
+      },
+      "sample_logs": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Sample Logs",
+       "type": "array"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "parser_extension_code": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Parser Extension Code"
+      },
+      "statedump_allowed": {
+       "default": false,
+       "title": "Statedump Allowed",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "log_type",
+      "parser_code",
+      "sample_logs"
+     ],
+     "title": "run_parser_against_sample_logsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "run_parser_against_sample_logsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "create_data_table",
+    "description": "Create a new data table in Chronicle SIEM.\n\n    Creates a structured data table that can be referenced in detection rules to enhance\n    detections with additional context. Data tables support multiple column types and\n    can store structured information like IP ranges, user mappings, or threat intelligence.\n\n\n\n    **Workflow Integration:**\n    - Use to store structured security data that enhances detection rule logic.\n    - Essential for maintaining context data used in threat detection and investigation.\n    - Enables dynamic rule behavior based on curated datasets without hardcoding values.\n    - Supports threat intelligence integration by storing IOC lists and contextual data.\n\n    **Use Cases:**\n    - Create tables of known malicious IP addresses with severity and description context.\n    - Store asset inventories with criticality ratings for enhanced alert prioritization.\n    - Maintain user role mappings for behavior-based detection rules.\n    - Build threat intelligence feeds with IOC metadata for detection enhancement.\n    - Create exception lists for reducing false positives in detection rules.\n\n    **Column Types:**\n    - STRING: Text values\n    - CIDR: IP address ranges (e.g., \"192.168.1.0/24\")\n    - INT64: Integer values\n    - BOOL: Boolean values (true/false)\n\n    Args:\n        name (str): Unique name for the data table (used to reference in detection rules).\n        description (str): Description of the data table's purpose and contents.\n        header (Dict[str, str]): Column definitions mapping column names to their data types.\n                                Valid types: \"STRING\", \"CIDR\", \"INT64\", \"BOOL\".\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        rows (Optional[List[List[str]]]): Initial rows to populate the table. Each row should match the header columns.\n\n    Returns:\n        str: Success message with the created data table details.\n             Returns error message if table creation fails.\n\n    Example Usage:\n        # Create a table for suspicious IP addresses\n        create_data_table(\n            name=\"suspicious_ips\",\n            description=\"Known suspicious IP addresses with context\",\n            header={\n                \"ip_address\": \"CIDR\",\n                \"severity\": \"STRING\",\n                \"description\": \"STRING\",\n                \"is_active\": \"BOOL\"\n            },\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            rows=[\n                [\"192.168.1.100\", \"High\", \"Scanning activity\", \"true\"],\n                [\"10.0.0.5\", \"Medium\", \"Suspicious login attempts\", \"true\"]\n            ]\n        )\n\n        # Create a table for user roles\n        create_data_table(\n            name=\"user_roles\",\n            description=\"User role mappings for privilege analysis\",\n            header={\n                \"username\": \"STRING\",\n                \"role\": \"STRING\",\n                \"privilege_level\": \"INT64\"\n            },\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Add more rows using `add_rows_to_data_table` as your dataset grows.\n        - Reference the table in detection rules using the table name (e.g., data_table.suspicious_ips).\n        - List table contents using `list_data_table_rows` to verify data integrity.\n        - Update or remove specific rows using data table row management tools.\n        - Use the table data to enhance detection logic and reduce false positives.\n    ",
+    "inputSchema": {
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "description": {
+       "title": "Description",
+       "type": "string"
+      },
+      "header": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "title": "Header",
+       "type": "object"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "rows": {
+       "anyOf": [
+        {
+         "items": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Rows"
+      }
+     },
+     "required": [
+      "name",
+      "description",
+      "header"
+     ],
+     "title": "create_data_tableArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "create_data_tableOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "add_rows_to_data_table",
+    "description": "Add rows to an existing data table in Chronicle SIEM.\n\n    Adds new data rows to an existing data table, expanding the dataset available for\n    detection rules. This is useful for maintaining and growing your threat intelligence,\n    asset inventories, or other contextual data used in security detection.\n\n\n\n    **Workflow Integration:**\n    - Use to continuously update data tables with new threat intelligence or asset information.\n    - Essential for maintaining current and accurate contextual data for detection rules.\n    - Enables automated data table updates as part of threat intelligence feeds.\n    - Supports operational workflows that add new entities or update security contexts.\n\n    **Use Cases:**\n    - Add newly discovered malicious IP addresses to threat intelligence tables.\n    - Update asset inventories with new systems or changed criticality ratings.\n    - Expand user role mappings as organizational structure changes.\n    - Add new IOCs from threat intelligence feeds to detection enhancement tables.\n    - Populate exception lists to reduce false positives in detection rules.\n\n    **Data Consistency:**\n    - Ensure new rows match the table's column schema and data types.\n    - Validate data quality to maintain detection rule effectiveness.\n    - Consider deduplication to avoid redundant entries in the table.\n\n    Args:\n        table_name (str): Name of the existing data table to add rows to.\n        rows (List[List[str]]): List of rows to add. Each row should match the table's column schema.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message with details about the added rows.\n             Returns error message if row addition fails.\n\n    Example Usage:\n        # Add new suspicious IP addresses\n        add_rows_to_data_table(\n            table_name=\"suspicious_ips\",\n            rows=[\n                [\"172.16.0.1\", \"Low\", \"Unusual outbound connection\", \"true\"],\n                [\"192.168.2.200\", \"Critical\", \"Data exfiltration attempt\", \"true\"],\n                [\"203.0.113.50\", \"Medium\", \"Port scanning activity\", \"false\"]\n            ],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Add new user role mappings\n        add_rows_to_data_table(\n            table_name=\"user_roles\",\n            rows=[\n                [\"john.doe\", \"admin\", \"5\"],\n                [\"jane.smith\", \"analyst\", \"3\"],\n                [\"bob.wilson\", \"viewer\", \"1\"]\n            ],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the rows were added correctly using `list_data_table_rows`.\n        - Test detection rules that reference the updated table to ensure they work as expected.\n        - Monitor detection rule performance to assess the impact of the new data.\n        - Consider setting up automated processes to regularly update the table.\n        - Document the data sources and update procedures for operational teams.\n    ",
+    "inputSchema": {
+     "properties": {
+      "table_name": {
+       "title": "Table Name",
+       "type": "string"
+      },
+      "rows": {
+       "items": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "title": "Rows",
+       "type": "array"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "table_name",
+      "rows"
+     ],
+     "title": "add_rows_to_data_tableArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "add_rows_to_data_tableOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "list_data_table_rows",
+    "description": "List rows in a data table in Chronicle SIEM.\n\n    Retrieves and displays the contents of a data table, showing all rows and their data.\n    This is useful for reviewing table contents, verifying data integrity, and understanding\n    what data is available for detection rules.\n\n\n\n    **Workflow Integration:**\n    - Use to verify data table contents after creation or updates.\n    - Essential for auditing data quality and consistency in security context tables.\n    - Helps understand available data when developing or troubleshooting detection rules.\n    - Supports data governance by providing visibility into managed security datasets.\n\n    **Use Cases:**\n    - Review threat intelligence data before creating detection rules.\n    - Verify that asset inventory data is current and accurate.\n    - Audit user role mappings for consistency and completeness.\n    - Troubleshoot detection rule issues by examining referenced table data.\n    - Generate reports on security context data for compliance or operational reviews.\n\n    Args:\n        table_name (str): Name of the data table to list rows from.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        max_rows (int): Maximum number of rows to return. Defaults to 50.\n\n    Returns:\n        str: Formatted list of table rows with their data values.\n             Returns error message if listing fails.\n\n    Example Usage:\n        # List contents of suspicious IP table\n        list_data_table_rows(\n            table_name=\"suspicious_ips\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            max_rows=25\n        )\n\n        # Review user role mappings\n        list_data_table_rows(\n            table_name=\"user_roles\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Add more rows using `add_rows_to_data_table` if the table needs additional data.\n        - Delete specific rows using `delete_data_table_rows` if outdated or incorrect data is found.\n        - Reference the table data in detection rules to enhance security monitoring.\n        - Export the data for analysis or integration with other security tools.\n        - Set up regular reviews to maintain data quality and relevance.\n    ",
+    "inputSchema": {
+     "properties": {
+      "table_name": {
+       "title": "Table Name",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "max_rows": {
+       "default": 50,
+       "title": "Max Rows",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "table_name"
+     ],
+     "title": "list_data_table_rowsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "list_data_table_rowsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "delete_data_table_rows",
+    "description": "Delete specific rows from a data table in Chronicle SIEM.\n\n    Removes specific rows from a data table based on their row IDs. This is useful for\n    maintaining data quality by removing outdated, incorrect, or no-longer-relevant entries\n    from tables used in detection rules.\n\n\n\n    **Workflow Integration:**\n    - Use to maintain data quality by removing obsolete or incorrect entries.\n    - Essential for keeping threat intelligence and context data current and accurate.\n    - Supports data lifecycle management for security-relevant datasets.\n    - Enables correction of data entry errors or removal of false positive triggers.\n\n    **Use Cases:**\n    - Remove IP addresses that are no longer considered suspicious.\n    - Delete outdated asset inventory entries for decommissioned systems.\n    - Remove user role mappings for employees who have left the organization.\n    - Clean up threat intelligence data that has been invalidated or superseded.\n    - Remove exception list entries that are no longer needed.\n\n    **Safety Considerations:**\n    - Ensure row IDs are correct before deletion as this operation cannot be undone.\n    - Consider the impact on existing detection rules that reference the deleted data.\n    - Coordinate deletions with detection rule updates if necessary.\n    - Maintain backups or logs of deleted data for audit purposes.\n\n    Args:\n        table_name (str): Name of the data table to delete rows from.\n        row_ids (List[str]): List of row IDs to delete. Use `list_data_table_rows` to get row IDs.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n\n    Returns:\n        str: Success message confirming the deletion of specified rows.\n             Returns error message if deletion fails.\n\n    Example Usage:\n        # First, list rows to get their IDs\n        # (Use list_data_table_rows to see row IDs)\n        \n        # Then delete specific rows\n        delete_data_table_rows(\n            table_name=\"suspicious_ips\",\n            row_ids=[\"row_12345\", \"row_67890\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Delete obsolete user role mappings\n        delete_data_table_rows(\n            table_name=\"user_roles\",\n            row_ids=[\"row_abc123\", \"row_def456\", \"row_ghi789\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the deletions using `list_data_table_rows` to confirm rows were removed.\n        - Test detection rules that reference the table to ensure they still work correctly.\n        - Add replacement data using `add_rows_to_data_table` if new entries are needed.\n        - Document the reason for deletions for audit and operational tracking.\n        - Review and update any documentation that references the deleted data.\n    ",
+    "inputSchema": {
+     "properties": {
+      "table_name": {
+       "title": "Table Name",
+       "type": "string"
+      },
+      "row_ids": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Row Ids",
+       "type": "array"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "table_name",
+      "row_ids"
+     ],
+     "title": "delete_data_table_rowsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "delete_data_table_rowsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "create_reference_list",
+    "description": "Create a new reference list in Chronicle SIEM.\n\n    Creates a reference list containing a collection of values that can be referenced in\n    detection rules. Reference lists are useful for maintaining lists of known entities\n    like IP addresses, domains, usernames, or other indicators that enhance detection logic.\n\n    **Workflow Integration:**\n    - Use to create curated lists of security-relevant entities for detection enhancement.\n    - Essential for maintaining allowlists, blocklists, or other categorized entity collections.\n    - Enables dynamic detection rule behavior without hardcoding values in rule logic.\n    - Supports threat intelligence integration by storing IOC lists in a searchable format.\n\n    **Use Cases:**\n    - Create lists of trusted domains or IP ranges to reduce false positives.\n    - Maintain lists of privileged user accounts for monitoring access patterns.\n    - Store lists of malicious file hashes for detection and blocking.\n    - Build collections of known bad domains from threat intelligence feeds.\n    - Create regex patterns for detecting specific attack signatures or behaviors.\n\n    **Syntax Types:**\n    - STRING: Exact string matching (default)\n    - CIDR: IP address ranges and CIDR blocks  \n    - REGEX: Regular expression patterns for flexible matching\n\n    Args:\n        name (str): Unique name for the reference list (used to reference in detection rules).\n        description (str): Description of the reference list's purpose and contents.\n        entries (List[str]): List of values to include in the reference list.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        syntax_type (str): Type of matching to use. Valid values: \"STRING\", \"CIDR\", \"REGEX\". Defaults to \"STRING\".\n\n    Returns:\n        str: Success message with the created reference list details.\n             Returns error message if list creation fails.\n\n    Example Usage:\n        # Create a list of administrative accounts\n        create_reference_list(\n            name=\"admin_accounts\",\n            description=\"Administrative user accounts for privilege monitoring\",\n            entries=[\"admin\", \"administrator\", \"root\", \"system\", \"service\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            syntax_type=\"STRING\"\n        )\n\n        # Create a list of trusted networks\n        create_reference_list(\n            name=\"trusted_networks\",\n            description=\"Internal network ranges that are considered trusted\",\n            entries=[\"10.0.0.0/8\", \"192.168.0.0/16\", \"172.16.0.0/12\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            syntax_type=\"CIDR\"\n        )\n\n        # Create regex patterns for suspicious email patterns\n        create_reference_list(\n            name=\"suspicious_email_patterns\",\n            description=\"Email patterns that may indicate phishing attempts\",\n            entries=[\".*@suspicious\\.com\", \"malicious_.*@.*\\.org\", \".*phishing.*@.*\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            syntax_type=\"REGEX\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Reference the list in detection rules using the list name (e.g., reference_list.admin_accounts).\n        - Update the list using `update_reference_list` as your data changes.\n        - Retrieve the list contents using `get_reference_list` to verify entries.\n        - Create detection rules that leverage the list for enhanced threat detection.\n        - Set up automated processes to maintain the list with current threat intelligence.\n    ",
+    "inputSchema": {
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "description": {
+       "title": "Description",
+       "type": "string"
+      },
+      "entries": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Entries",
+       "type": "array"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "syntax_type": {
+       "default": "STRING",
+       "title": "Syntax Type",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "description",
+      "entries"
+     ],
+     "title": "create_reference_listArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "create_reference_listOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_reference_list",
+    "description": "Get details and contents of a reference list in Chronicle SIEM.\n\n    Retrieves the metadata and optionally the full contents of a reference list. This is\n    useful for reviewing list contents, verifying data integrity, and understanding what\n    data is available for detection rules.\n\n\n\n    **Workflow Integration:**\n    - Use to verify reference list contents before creating or modifying detection rules.\n    - Essential for auditing data quality and consistency in security reference data.\n    - Helps understand available data when troubleshooting detection rule issues.\n    - Supports data governance by providing visibility into managed security datasets.\n\n    **Use Cases:**\n    - Review threat intelligence lists before implementing new detection rules.\n    - Verify that allowlists or blocklists contain the expected entries.\n    - Audit reference list contents for compliance or security reviews.\n    - Troubleshoot detection rule issues by examining referenced list data.\n    - Generate reports on security reference data for operational documentation.\n\n    Args:\n        name (str): Name of the reference list to retrieve.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        include_entries (bool): Whether to include the full list of entries. Defaults to True.\n\n    Returns:\n        str: Formatted reference list details including metadata and entries.\n             Returns error message if retrieval fails.\n\n    Example Usage:\n        # Get full details of an admin accounts list\n        get_reference_list(\n            name=\"admin_accounts\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            include_entries=True\n        )\n\n        # Get metadata only for a large reference list\n        get_reference_list(\n            name=\"threat_ip_addresses\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\",\n            include_entries=False\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Update the list using `update_reference_list` if changes are needed.\n        - Reference the list data in detection rules to enhance security monitoring.\n        - Compare with external threat intelligence sources to identify updates needed.\n        - Document the list contents and update procedures for operational teams.\n        - Set up regular reviews to maintain data quality and relevance.\n    ",
+    "inputSchema": {
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "include_entries": {
+       "default": true,
+       "title": "Include Entries",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "get_reference_listArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_reference_listOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "update_reference_list",
+    "description": "Update an existing reference list in Chronicle SIEM.\n\n    Updates the contents or description of an existing reference list. This is useful for\n    maintaining current threat intelligence, updating allowlists/blocklists, or modifying\n    reference data as your security requirements evolve.\n\n\n\n    **Workflow Integration:**\n    - Use to keep reference lists current with the latest threat intelligence or policy changes.\n    - Essential for maintaining accurate security reference data used in detection rules.\n    - Enables automated reference list updates as part of threat intelligence feeds.\n    - Supports operational workflows that modify security policies or allowlists.\n\n    **Use Cases:**\n    - Update threat intelligence lists with newly discovered IOCs.\n    - Modify allowlists to include new trusted domains or IP ranges.\n    - Remove outdated or invalid entries from reference lists.\n    - Update user lists as organizational structure changes.\n    - Refresh regex patterns to improve detection accuracy.\n\n    **Update Behavior:**\n    - If entries are provided, they completely replace the existing entries.\n    - If description is provided, it updates the reference list description.\n    - At least one of entries or description must be provided.\n\n    Args:\n        name (str): Name of the existing reference list to update.\n        project_id (str): Google Cloud project ID (required).\n        customer_id (str): Chronicle customer ID (required).\n        region (str): Chronicle region (e.g., \"us\", \"europe\") (required).\n        entries (Optional[List[str]]): New list of entries to replace existing ones. If provided, completely replaces current entries.\n        description (Optional[str]): New description for the reference list.\n\n    Returns:\n        str: Success message with details about the updated reference list.\n             Returns error message if update fails.\n\n    Example Usage:\n        # Update entries in an admin accounts list\n        update_reference_list(\n            name=\"admin_accounts\",\n            entries=[\"admin\", \"administrator\", \"root\", \"system\", \"service\", \"superuser\"],\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Update description only\n        update_reference_list(\n            name=\"admin_accounts\",\n            description=\"Updated administrative user accounts for enhanced privilege monitoring\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n        # Update both entries and description\n        update_reference_list(\n            name=\"trusted_networks\",\n            entries=[\"10.0.0.0/8\", \"192.168.0.0/16\", \"172.16.0.0/12\", \"203.0.113.0/24\"],\n            description=\"Updated trusted network ranges including new office location\",\n            project_id=\"my-project\",\n            customer_id=\"my-customer\",\n            region=\"us\"\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the updates using `get_reference_list` to confirm changes were applied correctly.\n        - Test detection rules that reference the updated list to ensure they work as expected.\n        - Monitor detection rule performance to assess the impact of the changes.\n        - Document the reason for updates for audit and operational tracking.\n        - Communicate significant changes to teams that rely on the reference list.\n    ",
+    "inputSchema": {
+     "properties": {
+      "name": {
+       "title": "Name",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      },
+      "entries": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Entries"
+      },
+      "description": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Description"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "update_reference_listArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "update_reference_listOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "export_udm_search_csv",
+    "description": "Export UDM search results to CSV format for analysis and reporting.\n\n    Executes a UDM query and returns results in CSV format with specified fields.\n    This tool is ideal for exporting security event data for offline analysis,\n    reporting, or integration with other security tools.\n\n    **Workflow Integration:**\n    - Use after identifying relevant events through search_security_events to export detailed data.\n    - Essential for creating reports, conducting forensic analysis, or sharing findings.\n    - Enables data export for further analysis in spreadsheet applications or data science tools.\n    - Supports compliance reporting by extracting event data in standard formats.\n\n    **Use Cases:**\n    - Export authentication events for user behavior analysis in external tools.\n    - Extract network connection logs for threat hunting in data analysis platforms.\n    - Generate CSV reports of security incidents for management review.\n    - Export IOC-related events for correlation with threat intelligence platforms.\n    - Create audit trails by exporting specific event types over time periods.\n\n    **Common Field Examples:**\n    - metadata.event_timestamp: Event occurrence time\n    - principal.user.userid: User performing the action\n    - target.hostname: Target system name\n    - network.ip: IP addresses involved\n    - security_result.summary: Security outcome\n    - metadata.event_type: Type of security event\n    - principal.ip: Source IP address\n    - target.url: Target URL accessed\n    - metadata.product_name: Source product generating the event\n\n    Args:\n        query (str): UDM query to search for events. Use Chronicle query syntax.\n                    Examples:\n                    - 'metadata.event_type = \"USER_LOGIN\"'\n                    - 'principal.ip = \"192.168.1.100\"'\n                    - 'target.hostname = \"server1\" AND metadata.event_type = \"FILE_MODIFICATION\"'\n        fields (List[str]): List of UDM fields to include in the CSV export.\n                           Each field will become a column in the output.\n        hours_back (int): How many hours back from the current time to search. Used if start_time is not provided.\n        start_time (Optional[str]): Start time in ISO 8601 format (e.g. \"2023-01-01T00:00:00Z\"). Overrides hours_back.\n        end_time (Optional[str]): End time in ISO 8601 format. Defaults to current time if not provided.\n        case_insensitive (bool): Whether to perform case-insensitive search. Defaults to True.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        str: CSV formatted string with header row and data rows. Empty result returns header row only.\n             Returns error message if the export fails.\n\n    Example Usage:\n        # Export login events with specific fields\n        export_udm_search_csv(\n            query='metadata.event_type = \"USER_LOGIN\"',\n            fields=[\n                \"metadata.event_timestamp\",\n                \"principal.user.userid\",\n                \"principal.ip\",\n                \"target.hostname\",\n                \"security_result.summary\"\n            ],\n            hours_back=48\n        )\n\n        # Export network connections to specific IP\n        export_udm_search_csv(\n            query='network.ip = \"10.0.0.5\"',\n            fields=[\n                \"metadata.event_timestamp\",\n                \"principal.hostname\",\n                \"target.ip\",\n                \"network.sent_bytes\",\n                \"network.received_bytes\"\n            ],\n            hours_back=72\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Import the CSV into data analysis tools for statistical analysis or visualization.\n        - Use exported data to create detection rules based on observed patterns.\n        - Share CSV reports with stakeholders through appropriate communication channels.\n        - Archive exports for compliance or forensic purposes.\n        - Correlate exported data with information from other security platforms.\n\n    **Troubleshooting:**\n    - If no results are returned, verify the query syntax and time range.\n    - For large datasets, consider using more specific queries to reduce result size.\n    - Check field names against Chronicle's UDM schema for correct paths.\n    - Use case_insensitive=False for exact matching when needed.\n    ",
+    "inputSchema": {
+     "properties": {
+      "query": {
+       "title": "Query",
+       "type": "string"
+      },
+      "fields": {
+       "items": {
+        "type": "string"
+       },
+       "title": "Fields",
+       "type": "array"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "start_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Start Time"
+      },
+      "end_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "End Time"
+      },
+      "case_insensitive": {
+       "default": true,
+       "title": "Case Insensitive",
+       "type": "boolean"
+      },
+      "project_id": {
+       "default": null,
+       "title": "Project Id",
+       "type": "string"
+      },
+      "customer_id": {
+       "default": null,
+       "title": "Customer Id",
+       "type": "string"
+      },
+      "region": {
+       "default": null,
+       "title": "Region",
+       "type": "string"
+      }
+     },
+     "required": [
+      "query",
+      "fields"
+     ],
+     "title": "export_udm_search_csvArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "export_udm_search_csvOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "find_udm_field_values",
+    "description": "Find and autocomplete UDM field values in Chronicle SIEM.\n\n    Searches for UDM field values that match a partial query string, providing\n    autocomplete functionality for building queries and understanding available\n    data in your Chronicle instance. This tool helps discover valid field values\n    without needing to know exact matches.\n\n    **Workflow Integration:**\n    - Use before building complex UDM queries to discover valid field values.\n    - Essential for understanding what data is available in your Chronicle instance.\n    - Helps validate IOCs or entity values exist before creating detection rules.\n    - Supports investigation by finding variations of usernames, hostnames, or IPs.\n\n    **Use Cases:**\n    - Find all hostnames starting with \"server\" to build targeted queries.\n    - Discover user account variations (e.g., searching \"john\" finds \"john.doe\", \"johnson\").\n    - Validate if specific IP addresses or domains exist in your data.\n    - Explore available event types or product names for query building.\n    - Find all values for enumerated fields to understand data patterns.\n\n    **Common Search Patterns:**\n    - Partial hostname: \"web-\" to find \"web-server-01\", \"web-app-02\"\n    - Username prefix: \"admin\" to find \"administrator\", \"admin_user\"\n    - IP subnet: \"192.168\" to find IPs in that range\n    - Domain search: \".example.com\" to find all subdomains\n    - Event type discovery: \"USER_\" to find all user-related event types\n\n    Args:\n        query (str): The partial UDM field value to search for. Supports prefix, suffix,\n                    or substring matching depending on Chronicle's implementation.\n        page_size (Optional[int]): Maximum number of matching values to return.\n                                  If not specified, uses Chronicle's default limit.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\"). Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing:\n            - 'values' (List[Dict]): List of matching field values with metadata.\n            - 'total_count' (int): Total number of matching values found.\n            - Additional metadata fields as provided by Chronicle.\n            Returns error details if the search fails.\n\n    Example Usage:\n        # Find all hostnames containing \"prod\"\n        find_udm_field_values(\n            query=\"prod\",\n            page_size=50\n        )\n\n        # Discover usernames starting with \"service\"\n        find_udm_field_values(\n            query=\"service\",\n            page_size=100\n        )\n\n        # Find IP addresses in a specific range\n        find_udm_field_values(\n            query=\"10.0.0.\",\n            page_size=200\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Use discovered values to build precise UDM queries with search_security_events.\n        - Create detection rules targeting specific field values found.\n        - Build reference lists from discovered values for use in detection logic.\n        - Investigate specific entities by using exact values in entity lookup tools.\n        - Document common field values for team reference and query templates.\n\n    **Tips for Effective Use:**\n    - Start with broad prefixes and narrow down based on results.\n    - Use this tool to validate entity existence before deep investigation.\n    - Combine with search_security_events to understand context around values.\n    - Regular use helps maintain awareness of data patterns in your environment.\n    ",
+    "inputSchema": {
+     "properties": {
+      "query": {
+       "title": "Query",
+       "type": "string"
+      },
+      "page_size": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Page Size"
+      },
+      "project_id": {
+       "default": null,
+       "title": "Project Id",
+       "type": "string"
+      },
+      "customer_id": {
+       "default": null,
+       "title": "Customer Id",
+       "type": "string"
+      },
+      "region": {
+       "default": null,
+       "title": "Region",
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "title": "find_udm_field_valuesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "find_udm_field_valuesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "search_udm",
+    "description": "Search UDM events using UDM query in Chronicle.\n\n    Args:\n        query (str): UDM query to search for events.\n        hours_back (int): How many hours back from the current time to search. Used if start_time is not provided.\n        start_time (Optional[str]): Start time in ISO 8601 format (e.g. \"2023-01-01T00:00:00Z\"). Overrides hours_back.\n        end_time (Optional[str]): End time in ISO 8601 format. Defaults to current time if not provided.\n        max_events (Optional[int]): Maximum number of events to return.\n        project_id (Optional[str]): Google Cloud project ID.\n        customer_id (Optional[str]): Chronicle customer ID.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n\n    Returns:\n        Dict containing the search results with events.\n    ",
+    "inputSchema": {
+     "properties": {
+      "query": {
+       "title": "Query",
+       "type": "string"
+      },
+      "hours_back": {
+       "default": 24,
+       "title": "Hours Back",
+       "type": "integer"
+      },
+      "start_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Start Time"
+      },
+      "end_time": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "End Time"
+      },
+      "max_events": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Max Events"
+      },
+      "project_id": {
+       "default": null,
+       "title": "Project Id",
+       "type": "string"
+      },
+      "customer_id": {
+       "default": null,
+       "title": "Customer Id",
+       "type": "string"
+      },
+      "region": {
+       "default": null,
+       "title": "Region",
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ],
+     "title": "search_udmArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "search_udmOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "list_feeds",
+    "description": "List all feeds configured in Chronicle.\n\n    Retrieves a list of all feeds that are configured in the\n    Chronicle instance, providing details such as feed name, status,\n    log type, and source type.\n\n    **Workflow Integration:**\n    - Use this tool to get an overview of all data ingestion feeds configured\n      in your Chronicle instance.\n    - Helpful for auditing data sources, troubleshooting missing data,\n      or planning data source expansion.\n    - Can be used in conjunction with log ingestion or parser management tools\n      to ensure complete data collection coverage.\n\n    **Use Cases:**\n    - Inventory all data sources feeding into Chronicle SIEM\n    - Verify that critical security log sources are properly configured\n    - Identify feeds that may be inactive/disabled or experiencing issues\n    - Audit feed configurations as part of security reviews\n\n    Args:\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the list of feeds and their\n            details, or an error message if the operation fails.\n\n    Example Usage:\n        list_feeds()\n\n    Next Steps (using MCP-enabled tools):\n        - Check if specific critical log sources are properly configured\n        - Identify and investigate any inactive/disabled feeds\n        - Review feed configurations for proper log type mappings\n        - Use parser management tools to verify parsers for these feeds\n    ",
+    "inputSchema": {
+     "properties": {
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "title": "list_feedsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "list_feedsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "get_feed",
+    "description": "Get detailed information about a specific feed.\n\n    Retrieves complete configuration details for a specified feed by its ID,\n    including connection settings, log type, state, and metadata.\n\n    **Workflow Integration:**\n    - Use this tool to get detailed information about a specific feed when\n      troubleshooting data ingestion issues.\n    - Can be used to verify configuration details before making changes\n      to a feed.\n    - Helpful for auditing specific feed configurations as part of security\n      reviews or compliance checks.\n\n    **Use Cases:**\n    - Troubleshoot data ingestion issues for a specific feed\n    - Verify detailed configuration settings before updating a feed\n    - Check authentication and connection details for a feed\n    - Review feed metadata and labels\n\n    Args:\n        feed_id (str): The ingestion feed identifier to retrieve details for.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the complete feed details,\n            or an error message if the operation fails.\n\n    Example Usage:\n        get_feed(feed_id=\"123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Update feed configuration if needed\n        - Check feed status and troubleshoot if inactive\n        - Verify log parsing is working correctly using parser management tools\n        - Search for recent events from this feed using security events search\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "get_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "create_feed",
+    "description": "Create a new feed in Chronicle.\n\n    Creates a new feed configuration for ingesting security data into Chronicle.\n    Supports various feed types including HTTP, S3, GCS, and GCP SCC.\n\n    **Workflow Integration:**\n    - Use this tool when adding new data sources to your Chronicle instance.\n    - Helpful for automating data source onboarding processes.\n    - Can be integrated with broader security data source management workflows.\n\n    **Use Cases:**\n    - Set up a new log source for ingestion into Chronicle\n    - Configure endpoint for receiving security telemetry\n    - Add new cloud storage source for security logs\n    - Set up GCP Security Command Center integration\n\n    Args:\n        display_name (str): User-friendly name for the feed.\n        feed_details (Dict[str, Any]): Dictionary containing feed configuration\n            details. Must include:\n            - logType (str): The Chronicle log type (e.g., \"WINEVTLOG\")\n            - feedSourceType (str): Type of feed (\"HTTP\", \"S3\", \"GCS\", etc.)\n            - Source-specific settings (httpSettings, s3Settings, etc.)\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the newly created feed details,\n            or an error message if the operation fails.\n\n    Example Usage:\n        create_feed(\n            display_name=\"Windows Event Logs Feed\",\n            feed_details={\n                \"logType\": \"WINEVTLOG\",\n                \"feedSourceType\": \"HTTP\",\n                \"httpSettings\": {\n                    \"uri\": \"https://example.com/logs\",\n                    \"sourceType\": \"FILES\"\n                },\n                \"labels\": {\"environment\": \"production\"}\n            }\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify feed was created successfully using list_feeds\n        - Check if data is flowing with security_events search\n        - Configure alert rules for the new data source\n        - Document the new data source in your security operations runbook\n    ",
+    "inputSchema": {
+     "properties": {
+      "display_name": {
+       "title": "Display Name",
+       "type": "string"
+      },
+      "feed_details": {
+       "additionalProperties": true,
+       "title": "Feed Details",
+       "type": "object"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "display_name",
+      "feed_details"
+     ],
+     "title": "create_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "create_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "update_feed",
+    "description": "Update an existing feed in Chronicle.\n\n    Modifies the configuration of an existing feed in Chronicle. Can\n    update the display name, connection settings, or other properties.\n\n    **Workflow Integration:**\n    - Use this tool when needing to modify existing feed configurations.\n    - Useful for updating connection details when data sources change.\n    - Can be part of feed maintenance workflows or remediation processes.\n\n    **Use Cases:**\n    - Update feed endpoint URL after infrastructure changes\n    - Modify authentication credentials\n    - Change feed labels or metadata\n    - Update feed configuration parameters\n\n    Args:\n        feed_id (str): The ID of the feed to update.\n        display_name (Optional[str]): New display name for the feed.\n            If None, the existing name is retained.\n        feed_details (Optional[Dict[str, Any]]): Dictionary containing updated\n            feed configuration details. Only specified fields will be updated.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the updated feed details,\n            or an error message if the operation fails.\n\n    Example Usage:\n        update_feed(\n            feed_id=\"123456789\",\n            display_name=\"Updated Windows Logs Feed\",\n            feed_details={\n                \"httpSettings\": {\n                    \"uri\": \"https://new-endpoint.example.com/logs\"\n                },\n                \"labels\": {\"updated\": \"true\"}\n            }\n        )\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the feed updated correctly using get_feed\n        - Check if data is still flowing with security_events search\n        - Update documentation to reflect the changes\n        - Monitor the feed for any issues after the update\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "display_name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Display Name"
+      },
+      "feed_details": {
+       "additionalProperties": true,
+       "default": null,
+       "title": "Feed Details",
+       "type": "object"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "update_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "update_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "enable_feed",
+    "description": "Enable a inactive feed in Chronicle.\n\n    Activates a feed that is currently in the INACTIVE state, allowing it\n    to resume data ingestion.\n\n    **Workflow Integration:**\n    - Use this tool to re-enable feeds that were temporarily disabled.\n    - Can be part of incident recovery workflows.\n    - Useful for scheduled maintenance procedures.\n\n    **Use Cases:**\n    - Resume data collection after maintenance\n    - Re-enable a feed that was temporarily disabled\n    - Restore data flow as part of incident recovery\n    - Enable feeds after troubleshooting connectivity issues\n\n    Args:\n        feed_id (str): The feed identifier which is to be enabled.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the updated feed status,\n            or an error message if the operation fails.\n\n    Example Usage:\n        enable_feed(feed_id=\"123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the feed is enabled using get_feed\n        - Check if data is flowing correctly with security_events search\n        - Update any incident tickets or maintenance records\n        - Monitor the feed for any issues after enabling\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "enable_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "enable_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "disable_feed",
+    "description": "Disable an active feed in Chronicle.\n\n    Stops data ingestion for a feed by setting its state to INACTIVE.\n    The feed configuration remains but no new data will be processed.\n\n    **Workflow Integration:**\n    - Use this tool when needing to temporarily stop data collection.\n    - Can be part of maintenance workflows or incident response.\n    - Useful when troubleshooting data quality issues.\n\n    **Use Cases:**\n    - Temporarily stop data ingestion during source maintenance\n    - Disable problematic feeds causing data quality issues\n    - Pause data collection during infrastructure changes\n    - Stop unused feeds to optimize resource usage\n\n    Args:\n        feed_id (str): The ID of the feed to disable.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the updated feed status,\n            or an error message if the operation fails.\n\n    Example Usage:\n        disable_feed(feed_id=\"123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the feed is inactive/disabled using get_feed\n        - Update any maintenance tickets or documentation\n        - Set a reminder to re-enable the feed when appropriate\n        - Document the reason for disabling in your security operations runbook\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "disable_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "disable_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "delete_feed",
+    "description": "Delete a feed from Chronicle.\n\n    Permanently removes a feed from Chronicle. This action cannot be undone\n    and will stop any data ingestion from this feed.\n\n    **Workflow Integration:**\n    - Use this tool when decommissioning data sources.\n    - Part of cleanup workflows for removing unused configurations.\n    - Should be used carefully and typically after disabling first.\n\n    **Use Cases:**\n    - Remove decommissioned data sources\n    - Clean up test or temporary feed configurations\n    - Remove duplicate or obsolete feed setups\n    - Part of environment cleanup during migrations\n\n    Args:\n        feed_id (str): The ID of the feed to delete.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the operation status,\n            or an error message if the operation fails.\n\n    Example Usage:\n        delete_feed(feed_id=\"123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Verify the feed was deleted using list_feeds\n        - Update documentation to reflect the removal\n        - Review any rules or dashboards that may have depended on this data\n        - Consider archiving historical data if needed\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "delete_feedArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "delete_feedOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "generate_feed_secret",
+    "description": "Generate authentication secret for a feed.\n\n    Generates a new secret for https push feeds which do not support jwt tokens.\n    This replaces any existing secret.\n\n    **Workflow Integration:**\n    - Use this tool when setting up authenticated feeds or rotating credentials.\n    - Part of secure feed management and credential rotation workflows.\n    - Important for maintaining secure data collection channels.\n\n    **Use Cases:**\n    - Generate initial authentication secret for a new feed\n    - Rotate credentials as part of security best practices\n    - Reset authentication after suspected compromise\n    - Update credentials during security review processes\n\n    Args:\n        feed_id (str): The ID of the feed to generate a secret for.\n        project_id (Optional[str]): Google Cloud project ID. Defaults to\n            environment configuration.\n        customer_id (Optional[str]): Chronicle customer ID. Defaults to\n            environment configuration.\n        region (Optional[str]): Chronicle region (e.g., \"us\", \"europe\").\n            Defaults to environment configuration.\n\n    Returns:\n        Dict[str, Any]: A dictionary containing the secret generation status,\n            potentially including the new secret value (depending on API behavior),\n            or an error message if the operation fails.\n\n    Example Usage:\n        generate_feed_secret(feed_id=\"123456789\")\n\n    Next Steps (using MCP-enabled tools):\n        - Update the data source configuration with the new secret\n        - Verify data continues flowing using security_events search\n        - Document the secret rotation in your security operations runbook\n        - Set a reminder for next credential rotation\n    ",
+    "inputSchema": {
+     "properties": {
+      "feed_id": {
+       "title": "Feed Id",
+       "type": "string"
+      },
+      "project_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Project Id"
+      },
+      "customer_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Customer Id"
+      },
+      "region": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "title": "Region"
+      }
+     },
+     "required": [
+      "feed_id"
+     ],
+     "title": "generate_feed_secretArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "generate_feed_secretOutput",
+     "type": "object"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,393 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "CheckSecurityServices",
+    "description": "Verify if selected AWS security services are enabled in the specified region and account.\n\n    This consolidated tool checks the status of multiple AWS security services in a single call,\n    providing a comprehensive overview of your security posture.\n\n    ## Response format\n    Returns a dictionary with:\n    - region: The region that was checked\n    - services_checked: List of services that were checked\n    - all_enabled: Boolean indicating if all specified services are enabled\n    - service_statuses: Dictionary with detailed status for each service\n    - summary: Summary of security recommendations\n\n    ## AWS permissions required\n    - guardduty:ListDetectors, guardduty:GetDetector (if checking GuardDuty)\n    - inspector2:GetStatus (if checking Inspector)\n    - accessanalyzer:ListAnalyzers (if checking Access Analyzer)\n    - securityhub:DescribeHub (if checking Security Hub)\n    - support:DescribeTrustedAdvisorChecks (if checking Trusted Advisor)\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "services": {
+       "default": [
+        "guardduty",
+        "inspector",
+        "accessanalyzer",
+        "securityhub",
+        "trustedadvisor",
+        "macie"
+       ],
+       "description": "List of security services to check. Options: guardduty, inspector, accessanalyzer, securityhub, trustedadvisor, macie",
+       "items": {
+        "type": "string"
+       },
+       "title": "Services",
+       "type": "array"
+      },
+      "account_id": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional AWS account ID (defaults to caller's account)",
+       "title": "Account Id"
+      },
+      "aws_profile": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "default",
+       "description": "Optional AWS profile to use (defaults to AWS_PROFILE environment variable or 'default')",
+       "title": "Aws Profile"
+      },
+      "store_in_context": {
+       "default": true,
+       "description": "Whether to store results in context for access by other tools",
+       "title": "Store In Context",
+       "type": "boolean"
+      },
+      "debug": {
+       "default": true,
+       "description": "Whether to include detailed debug information in the response",
+       "title": "Debug",
+       "type": "boolean"
+      }
+     },
+     "title": "check_security_servicesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "check_security_servicesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "GetSecurityFindings",
+    "description": "Retrieve security findings from AWS security services.\n\n    This tool provides a consolidated interface to retrieve findings from various AWS security\n    services, including GuardDuty, Security Hub, Inspector, IAM Access Analyzer, and Trusted Advisor.\n\n    It first checks if the specified security service is enabled in the region (using data from\n    a previous CheckSecurityServices call) and only retrieves findings if the service is enabled.\n\n    ## Response format\n    Returns a dictionary with:\n    - service: The security service findings were retrieved from\n    - enabled: Whether the service is enabled in the specified region\n    - findings: List of findings from the service (if service is enabled)\n    - summary: Summary statistics about the findings (if service is enabled)\n    - message: Status message or error information\n\n    ## AWS permissions required\n    - Read permissions for the specified security service\n\n    ## Note\n    For optimal performance, run CheckSecurityServices with store_in_context=True\n    before using this tool. Otherwise, it will need to check if the service is enabled first.\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "service": {
+       "description": "Security service to retrieve findings from ('guardduty', 'securityhub', 'inspector', 'accessanalyzer', 'trustedadvisor', 'macie')",
+       "title": "Service",
+       "type": "string"
+      },
+      "max_findings": {
+       "default": 100,
+       "description": "Maximum number of findings to retrieve",
+       "title": "Max Findings",
+       "type": "integer"
+      },
+      "severity_filter": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional severity filter (e.g., 'HIGH', 'CRITICAL', or for Trusted Advisor: 'ERROR', 'WARNING')",
+       "title": "Severity Filter"
+      },
+      "aws_profile": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "default",
+       "description": "Optional AWS profile to use (defaults to AWS_PROFILE environment variable or 'default')",
+       "title": "Aws Profile"
+      },
+      "check_enabled": {
+       "default": true,
+       "description": "Whether to check if service is enabled before retrieving findings",
+       "title": "Check Enabled",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "service"
+     ],
+     "title": "get_security_findingsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_security_findingsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "GetStoredSecurityContext",
+    "description": "Retrieve security services data that was stored in context from a previous CheckSecurityServices call.\n\n    This tool allows you to access security service status data stored by the CheckSecurityServices tool\n    without making additional AWS API calls. This is useful for workflows where you need to reference\n    the security services status in subsequent steps.\n\n    ## Response format\n    Returns a dictionary with:\n    - region: The region the data was stored for\n    - available: Boolean indicating if data is available for the requested region\n    - data: The stored security services data (if available and detailed=True)\n    - summary: A summary of the stored data (if available)\n    - timestamp: When the data was stored (if available)\n\n    ## Note\n    This tool requires that CheckSecurityServices was previously called with store_in_context=True\n    for the requested region.\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "detailed": {
+       "default": false,
+       "description": "Whether to return the full details of the stored security services data",
+       "title": "Detailed",
+       "type": "boolean"
+      }
+     },
+     "title": "get_stored_security_contextArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "get_stored_security_contextOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "CheckStorageEncryption",
+    "description": "Check if AWS storage resources have encryption enabled.\n\n    This tool identifies storage resources using Resource Explorer and checks if they\n    are properly configured for data protection at rest according to AWS Well-Architected\n    Framework Security Pillar best practices.\n\n    ## Response format\n    Returns a dictionary with:\n    - region: The region that was checked\n    - resources_checked: Total number of storage resources checked\n    - compliant_resources: Number of resources with proper encryption\n    - non_compliant_resources: Number of resources without proper encryption\n    - compliance_by_service: Breakdown of compliance by service type\n    - resource_details: Details about each resource checked\n    - recommendations: Recommendations for improving data protection at rest\n\n    ## AWS permissions required\n    - resource-explorer-2:ListResources\n    - Read permissions for each storage service being analyzed (s3:GetEncryptionConfiguration, etc.)\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "services": {
+       "default": [
+        "s3",
+        "ebs",
+        "rds",
+        "dynamodb",
+        "efs",
+        "elasticache"
+       ],
+       "description": "List of storage services to check. Options: s3, ebs, rds, dynamodb, efs, elasticache",
+       "items": {
+        "type": "string"
+       },
+       "title": "Services",
+       "type": "array"
+      },
+      "include_unencrypted_only": {
+       "default": false,
+       "description": "Whether to include only unencrypted resources in the results",
+       "title": "Include Unencrypted Only",
+       "type": "boolean"
+      },
+      "aws_profile": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "default",
+       "description": "Optional AWS profile to use (defaults to AWS_PROFILE environment variable or 'default')",
+       "title": "Aws Profile"
+      },
+      "store_in_context": {
+       "default": true,
+       "description": "Whether to store results in context for access by other tools",
+       "title": "Store In Context",
+       "type": "boolean"
+      }
+     },
+     "title": "check_storage_encryption_toolArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "check_storage_encryption_toolOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "ListServicesInRegion",
+    "description": "List all AWS services being used in a specific region.\n\n    This tool identifies which AWS services are actively being used in the specified region\n    by discovering resources through AWS Resource Explorer or direct API calls.\n\n    ## Response format\n    Returns a dictionary with:\n    - region: The region that was checked\n    - services: List of AWS services being used in the region\n    - service_counts: Dictionary mapping service names to resource counts\n    - total_resources: Total number of resources found across all services\n\n    ## AWS permissions required\n    - resource-explorer-2:Search (if Resource Explorer is set up)\n    - Read permissions for various AWS services\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "aws_profile": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "default",
+       "description": "Optional AWS profile to use (defaults to AWS_PROFILE environment variable or 'default')",
+       "title": "Aws Profile"
+      },
+      "store_in_context": {
+       "default": true,
+       "description": "Whether to store results in context for access by other tools",
+       "title": "Store In Context",
+       "type": "boolean"
+      }
+     },
+     "title": "list_services_in_region_toolArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "list_services_in_region_toolOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "CheckNetworkSecurity",
+    "description": "Check if AWS network resources are configured for secure data-in-transit.\n\n    This tool identifies network resources using Resource Explorer and checks if they\n    are properly configured for data protection in transit according to AWS Well-Architected\n    Framework Security Pillar best practices.\n\n    ## Response format\n    Returns a dictionary with:\n    - region: The region that was checked\n    - resources_checked: Total number of network resources checked\n    - compliant_resources: Number of resources with proper in-transit protection\n    - non_compliant_resources: Number of resources without proper in-transit protection\n    - compliance_by_service: Breakdown of compliance by service type\n    - resource_details: Details about each resource checked\n    - recommendations: Recommendations for improving data protection in transit\n\n    ## AWS permissions required\n    - resource-explorer-2:ListResources\n    - Read permissions for each network service being analyzed (elb:DescribeLoadBalancers, etc.)\n    ",
+    "inputSchema": {
+     "properties": {
+      "region": {
+       "default": "us-east-1",
+       "description": "AWS region to check for security services status",
+       "title": "Region",
+       "type": "string"
+      },
+      "services": {
+       "default": [
+        "elb",
+        "vpc",
+        "apigateway",
+        "cloudfront"
+       ],
+       "description": "List of network services to check. Options: elb, vpc, apigateway, cloudfront",
+       "items": {
+        "type": "string"
+       },
+       "title": "Services",
+       "type": "array"
+      },
+      "include_non_compliant_only": {
+       "default": false,
+       "description": "Whether to include only non-compliant resources in the results",
+       "title": "Include Non Compliant Only",
+       "type": "boolean"
+      },
+      "aws_profile": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "default",
+       "description": "Optional AWS profile to use (defaults to AWS_PROFILE environment variable or 'default')",
+       "title": "Aws Profile"
+      },
+      "store_in_context": {
+       "default": true,
+       "description": "Whether to store results in context for access by other tools",
+       "title": "Store In Context",
+       "type": "boolean"
+      }
+     },
+     "title": "check_network_security_toolArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "additionalProperties": true,
+       "title": "Result",
+       "type": "object"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "check_network_security_toolOutput",
+     "type": "object"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,1980 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "add_alert_comment",
+    "description": "Add a comment to a Panther alert. Comments support Markdown formatting.\n\n   Args:\n       alert_id: The ID of the alert to comment on\n       comment: The comment text to add\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the comment was added successfully\n       - comment: Created comment information if successful\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Manage Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_id": {
+       "description": "The ID of the alert to comment on",
+       "minLength": 1,
+       "title": "Alert Id",
+       "type": "string"
+      },
+      "comment": {
+       "description": "The comment text to add",
+       "minLength": 1,
+       "title": "Comment",
+       "type": "string"
+      }
+     },
+     "required": [
+      "alert_id",
+      "comment"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "destructiveHint": true,
+     "permissions": {
+      "all_of": [
+       "Manage Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "disable_detection",
+    "description": "Disable a Panther detection by setting enabled to false.\n\nPermissions:{'any_of': ['Manage Rules', 'Manage Policies']}",
+    "inputSchema": {
+     "properties": {
+      "detection_id": {
+       "description": "The ID of the detection to disable",
+       "examples": [
+        "AWS.Suspicious.S3.Activity",
+        "GCP.K8S.Privileged.Pod.Created"
+       ],
+       "title": "Detection Id",
+       "type": "string"
+      },
+      "detection_type": {
+       "default": "rules",
+       "description": "Type of detection to disable. Valid options: rules, scheduled_rules, simple_rules, or policies.",
+       "examples": [
+        "rules",
+        "scheduled_rules",
+        "simple_rules",
+        "policies"
+       ],
+       "title": "Detection Type",
+       "type": "string"
+      }
+     },
+     "required": [
+      "detection_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "permissions": {
+      "any_of": [
+       "Manage Rules",
+       "Manage Policies"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_alert",
+    "description": "Get detailed information about a specific Panther alert by ID\n\nPermissions:{'all_of': ['Read Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_id": {
+       "description": "The ID of the alert to fetch",
+       "minLength": 1,
+       "title": "Alert Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "alert_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_alert_events",
+    "description": "   Get events for a specific Panther alert by ID.\n   We make a best effort to return the first events for an alert, but order is not guaranteed.\n\n   This tool does not support pagination to prevent long-running, expensive queries.\n\n   Args:\n       alert_id: The ID of the alert to get events for\n       limit: Maximum number of events to return (default: 10, maximum: 10)\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the request was successful\n       - events: List of most recent events if successful\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Read Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_id": {
+       "description": "The ID of the alert to get events for",
+       "minLength": 1,
+       "title": "Alert Id",
+       "type": "string"
+      },
+      "limit": {
+       "default": 10,
+       "description": "Maximum number of events to return",
+       "maximum": 10,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "alert_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_bytes_processed_per_log_type_and_source",
+    "description": "Retrieves data ingestion metrics showing total bytes processed per log type and source, helping analyze data volume patterns.\n\n   Returns:\n       Dict:\n       - success: Boolean indicating if the query was successful\n       - bytes_processed: List of series with breakdown by log type and source\n       - total_bytes: Total bytes processed in the period\n       - start_date: Start date of the period\n       - end_date: End date of the period\n       - interval_in_minutes: Grouping interval for the metrics\n   \n\nPermissions:{'all_of': ['Read Panther Metrics']}",
+    "inputSchema": {
+     "properties": {
+      "start_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional start date in ISO-8601 format. If provided, defaults to the start of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "Start Date"
+      },
+      "end_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional end date in ISO-8601 format. If provided, defaults to the end of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "End Date"
+      },
+      "interval_in_minutes": {
+       "default": 1440,
+       "description": "How data points are aggregated over time, with smaller intervals providing more granular detail of when events occurred, while larger intervals show broader trends but obscure the precise timing of incidents.",
+       "examples": [
+        60,
+        720,
+        1440
+       ],
+       "title": "Interval In Minutes",
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Panther Metrics"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_data_model",
+    "description": "Get detailed information about a Panther data model, including the mappings and body\n\n   Returns complete data model information including Python body code and UDM mappings.\n   \n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "data_model_id": {
+       "description": "The ID of the data model to fetch",
+       "examples": [
+        "MyDataModel",
+        "AWS_CloudTrail",
+        "StandardUser"
+       ],
+       "title": "Data Model Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "data_model_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_detection",
+    "description": "Get detailed information about a Panther detection, including the detection body and tests.\n\nPermissions:{'all_of': ['View Rules', 'View Policies']}",
+    "inputSchema": {
+     "properties": {
+      "detection_id": {
+       "description": "The ID of the detection to fetch",
+       "examples": [
+        "AWS.Suspicious.S3.Activity",
+        "GCP.K8S.Privileged.Pod.Created"
+       ],
+       "title": "Detection Id",
+       "type": "string"
+      },
+      "detection_type": {
+       "default": [
+        "rules"
+       ],
+       "description": "One or more detection types - rules, scheduled_rules, simple_rules, or policies.",
+       "examples": [
+        [
+         "rules",
+         "simple_rules",
+         "scheduled_rules"
+        ],
+        [
+         "policies"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Detection Type",
+       "type": "array"
+      }
+     },
+     "required": [
+      "detection_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules",
+       "View Policies"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_global_helper",
+    "description": "Get detailed information about a Panther global helper by ID\n\n   Returns complete global helper information including Python body code and usage details.\n   \n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "helper_id": {
+       "description": "The ID of the global helper to fetch",
+       "examples": [
+        "MyGlobalHelper",
+        "AWSUtilities",
+        "CrowdStrikeHelpers"
+       ],
+       "title": "Helper Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "helper_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_http_log_source",
+    "description": "Get detailed information about a specific HTTP log source by ID.\n\n   HTTP log sources are used to collect logs via HTTP endpoints/webhooks.\n   This tool provides detailed configuration information for troubleshooting\n   and monitoring HTTP log source integrations.\n\n   Args:\n       source_id: The ID of the HTTP log source to retrieve\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - source: HTTP log source information if successful, containing:\n           - integrationId: The source ID\n           - integrationLabel: The source name/label\n           - logTypes: List of log types this source handles\n           - logStreamType: Stream type (Auto, JSON, JsonArray, etc.)\n           - logStreamTypeOptions: Additional stream type configuration\n           - authMethod: Authentication method (None, Bearer, Basic, etc.)\n           - authBearerToken: Bearer token if using Bearer auth\n           - authUsername: Username if using Basic auth\n           - authPassword: Password if using Basic auth\n           - authHeaderKey: Header key for HMAC/SharedSecret auth\n           - authSecretValue: Secret value for HMAC/SharedSecret auth\n           - authHmacAlg: HMAC algorithm if using HMAC auth\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['View Log Sources']}",
+    "inputSchema": {
+     "properties": {
+      "source_id": {
+       "description": "The ID of the HTTP log source to fetch",
+       "examples": [
+        "http-source-123",
+        "webhook-collector-456"
+       ],
+       "title": "Source Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "source_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Log Sources"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_log_type_schema_details",
+    "description": "Get detailed information for specific log type schemas, including their full specifications.\n   Limited to 5 schemas at a time to prevent response size issues.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - schemas: List of schemas, each containing:\n           - name: Schema name (Log Type)\n           - description: Schema description\n           - spec: Schema specification in YAML/JSON format\n           - version: Schema version number\n           - revision: Schema revision number\n           - isArchived: Whether the schema is archived\n           - isManaged: Whether the schema is managed by a pack\n           - isFieldDiscoveryEnabled: Whether automatic field discovery is enabled\n           - referenceURL: Optional documentation URL\n           - discoveredSpec: The schema discovered spec\n           - createdAt: Creation timestamp\n           - updatedAt: Last update timestamp\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "schema_names": {
+       "description": "List of schema names to get details for (max 5)",
+       "examples": [
+        [
+         "AWS.CloudTrail",
+         "GCP.AuditLog"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Schema Names",
+       "type": "array"
+      }
+     },
+     "required": [
+      "schema_names"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_permissions",
+    "description": "Get the current user's permissions. Use this to diagnose permission errors and determine if a new API token is needed.",
+    "inputSchema": {
+     "properties": {},
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true
+    }
+   },
+   {
+    "name": "get_role",
+    "description": "Get detailed information about a Panther role by ID\n\n   Returns complete role information including all permissions and settings.\n   \n\nPermissions:{'all_of': ['Read User Info']}",
+    "inputSchema": {
+     "properties": {
+      "role_id": {
+       "description": "The ID of the role to fetch",
+       "examples": [
+        "Admin"
+       ],
+       "title": "Role Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "role_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read User Info"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_rule_alert_metrics",
+    "description": "Gets alert metrics grouped by detection rule for ALL alert types, including alerts, detection errors, and system errors within a given time period. Use this tool to identify hot spots in alerts and use list_alerts for specific alert details.\n\n   Returns:\n       Dict:\n       - alerts_per_rule: List of series with entityId, label, and value\n       - total_alerts: Total number of alerts in the period\n       - start_date: Start date of the period\n       - end_date: End date of the period\n       - interval_in_minutes: Grouping interval for the metrics\n       - rule_ids: List of rule IDs if provided\n   \n\nPermissions:{'all_of': ['Read Panther Metrics']}",
+    "inputSchema": {
+     "properties": {
+      "start_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional start date in ISO-8601 format. If provided, defaults to the start of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "Start Date"
+      },
+      "end_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional end date in ISO-8601 format. If provided, defaults to the end of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "End Date"
+      },
+      "interval_in_minutes": {
+       "default": 15,
+       "description": "Intervals for aggregating data points. Smaller intervals provide more granular detail of when events occurred, while larger intervals show broader trends but obscure the precise timing of incidents.",
+       "examples": [
+        15,
+        30,
+        60,
+        180,
+        360,
+        720,
+        1440
+       ],
+       "title": "Interval In Minutes",
+       "type": "integer"
+      },
+      "rule_ids": {
+       "default": [],
+       "description": "A valid JSON list of Panther rule IDs to get metrics for",
+       "examples": [
+        [
+         "AppOmni.Alert.Passthrough",
+         "Auth0.MFA.Policy.Disabled"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Rule Ids",
+       "type": "array"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Panther Metrics"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_scheduled_query",
+    "description": "Get detailed information about a specific scheduled query by ID.\n\n   Returns complete scheduled query information including SQL, schedule configuration,\n   and metadata.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - query: Scheduled query information if successful, containing:\n           - id: Query ID\n           - name: Query name\n           - description: Query description\n           - sql: The SQL query text\n           - schedule: Schedule configuration (cron, rate, timeout)\n           - managed: Whether the query is managed by Panther\n           - createdAt: Creation timestamp\n           - updatedAt: Last update timestamp\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "query_id": {
+       "description": "The ID of the scheduled query to fetch (must be a UUID)",
+       "examples": [
+        "6c6574cb-fbf9-49fc-baad-1a99464ef09e"
+       ],
+       "format": "uuid",
+       "title": "Query Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "query_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_severity_alert_metrics",
+    "description": "Gets alert metrics grouped by severity for rule and policy alert types within a given time period. Use this tool to identify hot spots in your alerts, and use the list_alerts tool for specific details. Keep in mind that these metrics combine errors and alerts, so there may be inconsistencies from what list_alerts returns.\n\n   Returns:\n       Dict:\n       - alerts_per_severity: List of series with breakdown by severity\n       - total_alerts: Total number of alerts in the period\n       - start_date: Start date of the period\n       - end_date: End date of the period\n       - interval_in_minutes: Grouping interval for the metrics\n   \n\nPermissions:{'all_of': ['Read Panther Metrics']}",
+    "inputSchema": {
+     "properties": {
+      "start_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional start date in ISO-8601 format. If provided, defaults to the start of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "Start Date"
+      },
+      "end_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional end date in ISO-8601 format. If provided, defaults to the end of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "End Date"
+      },
+      "alert_types": {
+       "default": [
+        "Rule"
+       ],
+       "description": "The specific Panther alert types to get metrics for.",
+       "examples": [
+        [
+         "Rule"
+        ],
+        [
+         "Policy"
+        ],
+        [
+         "Rule",
+         "Policy"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Alert Types",
+       "type": "array"
+      },
+      "severities": {
+       "default": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+       ],
+       "description": "The specific Panther alert severities to get metrics for.",
+       "examples": [
+        [
+         "CRITICAL",
+         "HIGH"
+        ],
+        [
+         "MEDIUM",
+         "LOW"
+        ],
+        [
+         "CRITICAL",
+         "HIGH",
+         "MEDIUM",
+         "LOW",
+         "INFO"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Severities",
+       "type": "array"
+      },
+      "interval_in_minutes": {
+       "default": 1440,
+       "description": "How data points are aggregated over time, with smaller intervals providing more granular detail of when events occurred, while larger intervals show broader trends but obscure the precise timing of incidents.",
+       "examples": [
+        15,
+        30,
+        60,
+        180,
+        360,
+        720,
+        1440
+       ],
+       "title": "Interval In Minutes",
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Panther Metrics"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_table_schema",
+    "description": "Get column details for a specific data lake table.\n\n   IMPORTANT: This returns the table structure in Snowflake. For writing\n   optimal queries, ALSO call get_panther_log_type_schema() to understand:\n   - Nested object structures (only shown as 'object' type here)\n   - Which fields map to p_any_* indicator columns\n   - Array element structures\n\n   Example workflow:\n   1. get_panther_log_type_schema([\"AWS.CloudTrail\"]) - understand structure\n   2. get_table_schema(\"panther_logs.public\", \"aws_cloudtrail\") - get column names/types\n   3. Write query using both: nested paths from log schema, column names from table schema\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - name: Table name\n       - display_name: Table display name\n       - description: Table description\n       - log_type: Log type\n       - columns: List of columns, each containing:\n           - name: Column name\n           - type: Column data type\n           - description: Column description\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "database_name": {
+       "description": "The name of the database where the table is located",
+       "examples": [
+        "panther_logs.public"
+       ],
+       "title": "Database Name",
+       "type": "string"
+      },
+      "table_name": {
+       "description": "The name of the table to get columns for",
+       "examples": [
+        "Panther.Audit"
+       ],
+       "title": "Table Name",
+       "type": "string"
+      }
+     },
+     "required": [
+      "database_name",
+      "table_name"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "get_user",
+    "description": "Get detailed information about a Panther user by ID\n\n   Returns complete user information including email, names, role, authentication status, and timestamps.\n   \n\nPermissions:{'all_of': ['Read User Info']}",
+    "inputSchema": {
+     "properties": {
+      "user_id": {
+       "description": "The ID of the user to fetch",
+       "examples": [
+        "user-123",
+        "john.doe@company.com",
+        "<admin@example.com>"
+       ],
+       "title": "User Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "user_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read User Info"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_alert_comments",
+    "description": "Get all comments for a specific Panther alert by ID.\n\n   Args:\n       alert_id: The ID of the alert to get comments for\n       limit: Maximum number of comments to return (default: 25)\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the request was successful\n       - comments: List of comments if successful, each containing:\n           - id: The comment ID\n           - body: The comment text\n           - createdAt: Timestamp when the comment was created\n           - createdBy: Information about the user who created the comment\n           - format: The format of the comment (HTML or PLAIN_TEXT or JSON_SCHEMA)\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Read Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_id": {
+       "description": "The ID of the alert to get comments for",
+       "minLength": 1,
+       "title": "Alert Id",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Maximum number of comments to return",
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "alert_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_alerts",
+    "description": "List alerts from Panther with comprehensive filtering options\n\n   Args:\n       start_date: Optional start date in ISO 8601 format (e.g. \"2024-03-20T00:00:00Z\")\n       end_date: Optional end date in ISO 8601 format (e.g. \"2024-03-21T00:00:00Z\")\n       severities: Optional list of severities to filter by (e.g. [\"CRITICAL\", \"HIGH\", \"MEDIUM\", \"LOW\", \"INFO\"])\n       statuses: Optional list of statuses to filter by (e.g. [\"OPEN\", \"TRIAGED\", \"RESOLVED\", \"CLOSED\"])\n       cursor: Optional cursor for pagination from a previous query\n       detection_id: Optional detection ID to filter alerts by. If provided, date range is not required.\n       event_count_max: Optional maximum number of events that returned alerts must have\n       event_count_min: Optional minimum number of events that returned alerts must have\n       log_sources: Optional list of log source IDs to filter alerts by\n       log_types: Optional list of log type names to filter alerts by\n       name_contains: Optional string to search for in alert titles\n       page_size: Number of results per page (default: 25, maximum: 50)\n       resource_types: Optional list of AWS resource type names to filter alerts by\n       subtypes: Optional list of alert subtypes. Valid values depend on alert_type:\n           - When alert_type=\"ALERT\": [\"POLICY\", \"RULE\", \"SCHEDULED_RULE\"]\n           - When alert_type=\"DETECTION_ERROR\": [\"RULE_ERROR\", \"SCHEDULED_RULE_ERROR\"]\n           - When alert_type=\"SYSTEM_ERROR\": subtypes are not allowed\n       alert_type: Type of alerts to return (default: \"ALERT\"). One of:\n           - \"ALERT\": Regular detection alerts\n           - \"DETECTION_ERROR\": Alerts from detection errors\n           - \"SYSTEM_ERROR\": System error alerts\n   \n\nPermissions:{'all_of': ['Read Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "start_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional start date in ISO-8601 format. If provided, defaults to the start of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "Start Date"
+      },
+      "end_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional end date in ISO-8601 format. If provided, defaults to the end of the current day UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "End Date"
+      },
+      "severities": {
+       "default": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+       ],
+       "description": "Optional list of severities to filter by",
+       "examples": [
+        [
+         "CRITICAL",
+         "HIGH",
+         "MEDIUM",
+         "LOW",
+         "INFO"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Severities",
+       "type": "array"
+      },
+      "statuses": {
+       "default": [
+        "OPEN",
+        "TRIAGED",
+        "RESOLVED",
+        "CLOSED"
+       ],
+       "description": "Optional list of statuses to filter by",
+       "examples": [
+        [
+         "OPEN",
+         "TRIAGED",
+         "RESOLVED",
+         "CLOSED"
+        ],
+        [
+         "RESOLVED",
+         "CLOSED"
+        ],
+        [
+         "OPEN",
+         "TRIAGED"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Statuses",
+       "type": "array"
+      },
+      "cursor": {
+       "anyOf": [
+        {
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination returned from a previous call",
+       "title": "Cursor"
+      },
+      "detection_id": {
+       "anyOf": [
+        {
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional detection ID to filter alerts by; if provided, the date range is not required",
+       "title": "Detection Id"
+      },
+      "event_count_max": {
+       "anyOf": [
+        {
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional maximum number of events an alert may contain",
+       "title": "Event Count Max"
+      },
+      "event_count_min": {
+       "default": 1,
+       "description": "Optional minimum number of events an alert must contain",
+       "minimum": 1,
+       "title": "Event Count Min",
+       "type": "integer"
+      },
+      "log_sources": {
+       "default": [],
+       "description": "Optional list of log‑source IDs to filter alerts by",
+       "items": {
+        "type": "string"
+       },
+       "title": "Log Sources",
+       "type": "array"
+      },
+      "log_types": {
+       "default": [],
+       "description": "Optional list of log‑type names to filter alerts by",
+       "items": {
+        "type": "string"
+       },
+       "title": "Log Types",
+       "type": "array"
+      },
+      "name_contains": {
+       "anyOf": [
+        {
+         "minLength": 1,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional substring to match within alert titles",
+       "title": "Name Contains"
+      },
+      "page_size": {
+       "default": 25,
+       "description": "Number of results per page (max 50, default 25)",
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      },
+      "resource_types": {
+       "default": [],
+       "description": "Optional list of AWS resource‑type names to filter alerts by",
+       "items": {
+        "type": "string"
+       },
+       "title": "Resource Types",
+       "type": "array"
+      },
+      "subtypes": {
+       "default": [
+        "RULE",
+        "SCHEDULED_RULE"
+       ],
+       "description": "Optional list of alert subtypes (valid values depend on alert_type)",
+       "examples": [
+        [
+         "RULE"
+        ],
+        [
+         "SCHEDULED_RULE"
+        ],
+        [
+         "POLICY"
+        ],
+        [
+         "RULE",
+         "SCHEDULED_RULE"
+        ],
+        [
+         "RULE_ERROR",
+         "SCHEDULED_RULE_ERROR"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Subtypes",
+       "type": "array"
+      },
+      "alert_type": {
+       "default": "ALERT",
+       "description": "Type of alerts to return",
+       "examples": [
+        "ALERT",
+        "DETECTION_ERROR",
+        "SYSTEM_ERROR"
+       ],
+       "title": "Alert Type",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_data_models",
+    "description": "List all data models from your Panther instance. Data models are used only in Panther's Python rules to map log type schema fields to a unified data model. They may also contain custom mappings for fields that are not part of the log type schema.\n\n   Returns paginated list of data models with metadata including mappings and log types.\n   \n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query",
+       "title": "Cursor"
+      },
+      "limit": {
+       "default": 100,
+       "description": "Maximum number of results to return (1-1000)",
+       "examples": [
+        100,
+        25,
+        50
+       ],
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_database_tables",
+    "description": "List all available tables in a Panther Database.\n\n   Required: Only use valid database names obtained from list_databases\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - tables: List of tables, each containing:\n           - name: Table name\n           - description: Table description\n           - log_type: Log type\n           - database: Database name\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "database": {
+       "description": "The name of the database to list tables for",
+       "examples": [
+        "panther_logs.public"
+       ],
+       "title": "Database",
+       "type": "string"
+      }
+     },
+     "required": [
+      "database"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_databases",
+    "description": "List all available datalake databases in Panther.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - databases: List of databases, each containing:\n           - name: Database name\n           - description: Database description\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {},
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_detections",
+    "description": "List detections from your Panther instance with support for multiple detection types and filtering.\n\nPermissions:{'all_of': ['View Rules', 'View Policies']}",
+    "inputSchema": {
+     "properties": {
+      "detection_types": {
+       "default": [
+        "rules"
+       ],
+       "description": "One or more detection types - rules, scheduled_rules, simple_rules, or policies.",
+       "examples": [
+        [
+         "rules",
+         "simple_rules",
+         "scheduled_rules"
+        ],
+        [
+         "policies"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Detection Types",
+       "type": "array"
+      },
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query (only supported for single detection type)",
+       "title": "Cursor"
+      },
+      "limit": {
+       "default": 100,
+       "description": "Maximum number of results to return per detection type",
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name_contains": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Substring search by name (case-insensitive)",
+       "title": "Name Contains"
+      },
+      "state": {
+       "default": "enabled",
+       "description": "Filter by state - 'enabled' or 'disabled'",
+       "title": "State",
+       "type": "string"
+      },
+      "severity": {
+       "default": [
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+       ],
+       "description": "Filter by severity levels - INFO, LOW, MEDIUM, HIGH, or CRITICAL.",
+       "examples": [
+        [
+         "MEDIUM",
+         "HIGH",
+         "CRITICAL"
+        ],
+        [
+         "INFO",
+         "LOW"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Severity",
+       "type": "array"
+      },
+      "tag": {
+       "default": [],
+       "description": "A case-insensitive list of tags to filter by.",
+       "examples": [
+        [
+         "Initial Access",
+         "Persistence"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Tag",
+       "type": "array"
+      },
+      "log_type": {
+       "default": [],
+       "description": "A list of log types to filter by (applies to rules and simple-rules only).",
+       "examples": [
+        [
+         "AWS.CloudTrail",
+         "GCP.AuditLog"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Log Type",
+       "type": "array"
+      },
+      "resource_type": {
+       "default": [],
+       "description": "Filter by resource types (applies to policies only) - list of resource type names",
+       "examples": [
+        [
+         "AWS.S3.Bucket",
+         "AWS.EC2.SecurityGroup"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Resource Type",
+       "type": "array"
+      },
+      "compliance_status": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Filter by compliance status (applies to policies only) - 'PASS', 'FAIL', or 'ERROR'",
+       "title": "Compliance Status"
+      },
+      "created_by": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Filter by creator user ID or actor ID",
+       "title": "Created By"
+      },
+      "last_modified_by": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Filter by last modifier user ID or actor ID",
+       "title": "Last Modified By"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules",
+       "View Policies"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_global_helpers",
+    "description": "List all global helpers from your Panther instance. Global helpers are shared Python functions that can be used across multiple rules, policies, and other detections.\n\n   Returns paginated list of global helpers with metadata including descriptions and code.\n   \n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query",
+       "title": "Cursor"
+      },
+      "limit": {
+       "default": 100,
+       "description": "Maximum number of results to return (1-1000)",
+       "examples": [
+        100,
+        25,
+        50
+       ],
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name_contains": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Case-insensitive substring to search for in the global's name",
+       "examples": [
+        "aws",
+        "crowdstrike",
+        "utility"
+       ],
+       "title": "Name Contains"
+      },
+      "created_by": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Filter by creator user ID or actor ID",
+       "examples": [
+        "user-123",
+        "john.doe@company.com"
+       ],
+       "title": "Created By"
+      },
+      "last_modified_by": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Filter by last modifier user ID or actor ID",
+       "examples": [
+        "user-456",
+        "jane.smith@company.com"
+       ],
+       "title": "Last Modified By"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_log_sources",
+    "description": "List log sources from Panther with optional filters.\n\nPermissions:{'all_of': ['View Rules']}",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query",
+       "title": "Cursor"
+      },
+      "log_types": {
+       "default": [],
+       "description": "Optional list of log types to filter by",
+       "examples": [
+        [
+         "AWS.CloudTrail",
+         "AWS.S3ServerAccess"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Log Types",
+       "type": "array"
+      },
+      "is_healthy": {
+       "default": true,
+       "description": "Optional boolean to filter by health status (default: True)",
+       "title": "Is Healthy",
+       "type": "boolean"
+      },
+      "integration_type": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional integration type to filter by",
+       "examples": [
+        "amazon-eventbridge",
+        "amazon-security-lake",
+        "aws-cloudwatch-logs",
+        "aws-s3",
+        "aws-scan",
+        "aws-sqs",
+        "azure-blob",
+        "azure-eventhub",
+        "gcp-gcs",
+        "gcp-pubsub",
+        "http-ingest",
+        "log-pulling",
+        "profile-pulling",
+        "s3-lookuptable"
+       ],
+       "title": "Integration Type"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Rules"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_log_type_schemas",
+    "description": "List all available log type schemas in Panther. Schemas are transformation instructions that convert raw audit logs\n   into structured data for the data lake and real-time Python rules.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - schemas: List of schemas, each containing:\n           - name: Schema name (Log Type)\n           - description: Schema description\n           - revision: Schema revision number\n           - isArchived: Whether the schema is archived\n           - isManaged: Whether the schema is managed by a pack\n           - referenceURL: Optional documentation URL\n           - createdAt: Creation timestamp\n           - updatedAt: Last update timestamp\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['View Log Sources']}",
+    "inputSchema": {
+     "properties": {
+      "contains": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional filter by name or schema field name",
+       "title": "Contains"
+      },
+      "is_archived": {
+       "default": false,
+       "description": "Filter by archive status (default: False shows non-archived)",
+       "title": "Is Archived",
+       "type": "boolean"
+      },
+      "is_in_use": {
+       "default": false,
+       "description": "Filter for used/active schemas (default: False shows all)",
+       "title": "Is In Use",
+       "type": "boolean"
+      },
+      "is_managed": {
+       "default": false,
+       "description": "Filter for pack-managed schemas (default: False shows all)",
+       "title": "Is Managed",
+       "type": "boolean"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "View Log Sources"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_roles",
+    "description": "List all roles from your Panther instance.\n\n   Returns list of roles with metadata including permissions and settings.\n   \n\nPermissions:{'all_of': ['Read User Info']}",
+    "inputSchema": {
+     "properties": {
+      "name_contains": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Case-insensitive substring to search for within the role name",
+       "examples": [
+        "Admin",
+        "Analyst",
+        "Read"
+       ],
+       "title": "Name Contains"
+      },
+      "name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Exact match for a role's name. If provided, other parameters are ignored",
+       "examples": [
+        "Admin",
+        "PantherReadOnly",
+        "SecurityAnalyst"
+       ],
+       "title": "Name"
+      },
+      "role_ids": {
+       "default": [],
+       "description": "List of specific role IDs to return",
+       "examples": [
+        [
+         "Admin",
+         "PantherReadOnly"
+        ],
+        [
+         "SecurityAnalyst"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Role Ids",
+       "type": "array"
+      },
+      "sort_dir": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "asc",
+       "description": "Sort direction for the results",
+       "examples": [
+        "asc",
+        "desc"
+       ],
+       "title": "Sort Dir"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read User Info"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_scheduled_queries",
+    "description": "List all scheduled queries from your Panther instance.\n\n   Scheduled queries are SQL queries that run automatically on a defined schedule\n   for recurring analysis, reporting, and monitoring tasks.\n\n   Note: SQL content is excluded from list responses to prevent token limits.\n   Use get_scheduled_query() to retrieve the full SQL for a specific query.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - queries: List of scheduled queries if successful, each containing:\n           - id: Query ID\n           - name: Query name\n           - description: Query description\n           - schedule: Schedule configuration (cron, rate, timeout)\n           - managed: Whether the query is managed by Panther\n           - createdAt: Creation timestamp\n           - updatedAt: Last update timestamp\n       - total_queries: Number of queries returned\n       - has_next_page: Boolean indicating if more results are available\n       - next_cursor: Cursor for fetching the next page of results\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query",
+       "title": "Cursor"
+      },
+      "limit": {
+       "default": 100,
+       "description": "Maximum number of results to return (1-1000)",
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name_contains": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional substring to filter scheduled queries by name (case-insensitive)",
+       "title": "Name Contains"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "list_users",
+    "description": "List all Panther user accounts.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - users: List of user accounts if successful\n       - total_users: Number of users returned\n       - has_next_page: Boolean indicating if more results are available\n       - next_cursor: Cursor for fetching the next page of results\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Read User Info']}",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional cursor for pagination from a previous query",
+       "title": "Cursor"
+      },
+      "limit": {
+       "default": 100,
+       "description": "Maximum number of results to return (1-1000)",
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Read User Info"
+      ]
+     }
+    }
+   },
+   {
+    "name": "query_data_lake",
+    "description": "Execute custom SQL queries against Panther's data lake for advanced data analysis and aggregation.\n\n   All queries MUST conform to Snowflake's SQL syntax.\n\n   If the table has a `p_event_time` column, it must use a WHERE clause to filter upon it.\n\n   Guidance:\n\n   For efficiency, when checking for values in an array, use the snowflake function `ARRAY_CONTAINS( <value_expr> , <array> )`.\n\n   When using `ARRAY_CONTAINS`, make sure to cast the value_expr to a variant, for example: `ARRAY_CONTAINS('example@example.com'::VARIANT, p_any_emails)`.\n\n   When interacting with `object` type columns use dot notation to traverse a path in a JSON object:\n   `<column>:<level1_element>.<level2_element>.<level3_element>`. Optionally enclose element names in double quotes: `<column>:\"<level1_element>\".\"<level2_element>\".\"<level3_element>\"`.\n\n   If an `object`/JSON element name does not conform to Snowflake SQL identifier rules, for example if it contains spaces, then\n   you must enclose the element name in double quotes.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - status: Status of the query (e.g., \"succeeded\", \"failed\", \"cancelled\")\n       - message: Error message if unsuccessful\n       - query_id: The unique identifier for the query (null if query execution failed)\n       - results: List of query result rows\n       - column_info: Dict containing column names and types\n       - stats: Dict containing stats about the query\n       - has_next_page: Boolean indicating if there are more results available\n       - end_cursor: Cursor for fetching the next page of results, or null if no more pages\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "sql": {
+       "description": "The SQL query to execute. Must include a p_event_time filter condition after WHERE or AND. The query must be compatible with Snowflake SQL.",
+       "title": "Sql",
+       "type": "string"
+      },
+      "database_name": {
+       "default": "panther_logs.public",
+       "title": "Database Name",
+       "type": "string"
+      },
+      "timeout": {
+       "default": 30,
+       "description": "Timeout in seconds before the SQL query is cancelled. If the query fails due to timeout, the caller should consider a longer timeout.",
+       "title": "Timeout",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "sql"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "summarize_alert_events",
+    "description": "Analyze patterns and relationships across multiple alerts by aggregating their event data into time-based groups.\n\n   For each time window (configurable from 1-60 minutes), the tool collects unique entities (IPs, emails, usernames,\n   trace IDs) and alert metadata (IDs, rules, severities) to help identify related activities.\n\n   Results are ordered chronologically with the most recent first, helping analysts identify temporal patterns,\n   common entities, and potential incident scope.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the query was successful\n       - status: Status of the query (e.g., \"succeeded\", \"failed\", \"cancelled\")\n       - message: Error message if unsuccessful\n       - results: List of query result rows\n       - column_info: Dict containing column names and types\n       - stats: Dict containing stats about the query\n       - has_next_page: Boolean indicating if there are more results available\n       - end_cursor: Cursor for fetching the next page of results, or null if no more pages\n   \n\nPermissions:{'all_of': ['Query Data Lake']}",
+    "inputSchema": {
+     "properties": {
+      "alert_ids": {
+       "description": "List of alert IDs to analyze",
+       "examples": [
+        [
+         "alert-123",
+         "alert-456",
+         "alert-789"
+        ]
+       ],
+       "items": {
+        "type": "string"
+       },
+       "title": "Alert Ids",
+       "type": "array"
+      },
+      "time_window": {
+       "default": 30,
+       "description": "The time window in minutes to group distinct events by",
+       "maximum": 60,
+       "minimum": 1,
+       "title": "Time Window",
+       "type": "integer"
+      },
+      "start_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional start date in ISO-8601 format. Defaults to start of today UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "Start Date"
+      },
+      "end_date": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Optional end date in ISO-8601 format. Defaults to end of today UTC.",
+       "examples": [
+        "2024-03-20T00:00:00Z"
+       ],
+       "title": "End Date"
+      }
+     },
+     "required": [
+      "alert_ids"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "readOnlyHint": true,
+     "permissions": {
+      "all_of": [
+       "Query Data Lake"
+      ]
+     }
+    }
+   },
+   {
+    "name": "update_alert_assignee",
+    "description": "Update the assignee of one or more alerts through the assignee's ID.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the update was successful\n       - alerts: List of updated alert IDs if successful\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Manage Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_ids": {
+       "description": "List of alert IDs to update",
+       "items": {
+        "type": "string"
+       },
+       "title": "Alert Ids",
+       "type": "array"
+      },
+      "assignee_id": {
+       "description": "The ID of the user to assign the alerts to",
+       "minLength": 1,
+       "title": "Assignee Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "alert_ids",
+      "assignee_id"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "permissions": {
+      "all_of": [
+       "Manage Alerts"
+      ]
+     }
+    }
+   },
+   {
+    "name": "update_alert_status",
+    "description": "Update the status of one or more Panther alerts.\n\n   Returns:\n       Dict containing:\n       - success: Boolean indicating if the update was successful\n       - alerts: List of updated alert IDs if successful\n       - message: Error message if unsuccessful\n   \n\nPermissions:{'all_of': ['Manage Alerts']}",
+    "inputSchema": {
+     "properties": {
+      "alert_ids": {
+       "description": "List of alert IDs to update",
+       "items": {
+        "type": "string"
+       },
+       "title": "Alert Ids",
+       "type": "array"
+      },
+      "status": {
+       "description": "New status for the alerts",
+       "examples": [
+        "OPEN",
+        "TRIAGED",
+        "RESOLVED",
+        "CLOSED"
+       ],
+       "title": "Status",
+       "type": "string"
+      }
+     },
+     "required": [
+      "alert_ids",
+      "status"
+     ],
+     "type": "object"
+    },
+    "outputSchema": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "annotations": {
+     "destructiveHint": true,
+     "idempotentHint": true,
+     "permissions": {
+      "all_of": [
+       "Manage Alerts"
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

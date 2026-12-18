@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-17T16:56:42+00:00",
+  "fixdir": "/mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/fixtures",
+  "scanners": {
+    "atr": {
+      "scanner": "atr",
+      "repo": "https://github.com/Agent-Threat-Rule/agent-threat-rules",
+      "commit": "b4c70ee5c5b145dbcf6e13f1b1c3ca1eb99cf141",
+      "how": "Reference engine from the repo's own src (git archive of that commit) run via tsx; each tool -> toolDefinitionToEvent (src/cli/mcp-tools-document.ts), engine built with toolDefinitions:true (src/tool-definition-scope.ts), sync evaluateFull(); same path as `atr scan tools.json --json`. No semantic judge, no embeddings.",
+      "runs": {
+        "hunt": {
+          "output": "scanner-atr.jsonl",
+          "engine_version": "4.3.1",
+          "lane": "hunt",
+          "rules_loaded": 848,
+          "tool_definition_scope": {
+            "rulesEvaluated": 773,
+            "rulesSkippedByScope": 67
+          },
+          "files_scanned": 270,
+          "tools_scanned": 5824,
+          "tool_rows": 5824,
+          "flagged_rows": 7
+        },
+        "alert": {
+          "output": "scanner-atr-alert.jsonl",
+          "engine_version": "4.3.1",
+          "lane": "alert",
+          "rules_loaded": 848,
+          "tool_definition_scope": {
+            "rulesEvaluated": 698,
+            "rulesSkippedByScope": 63
+          },
+          "files_scanned": 270,
+          "tools_scanned": 5824,
+          "tool_rows": 5824,
+          "flagged_rows": 6
+        },
+        "enforce": {
+          "output": "scanner-atr-enforce.jsonl",
+          "engine_version": "4.3.1",
+          "lane": "enforce",
+          "rules_loaded": 848,
+          "tool_definition_scope": {
+            "rulesEvaluated": 101,
+            "rulesSkippedByScope": 2
+          },
+          "files_scanned": 270,
+          "tools_scanned": 5824,
+          "tool_rows": 5824,
+          "flagged_rows": 0
+        }
+      },
+      "commands": [
+        "/tmp/mdrift/scanners/atr/node_modules/.bin/tsx /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/scripts/atr_scan.mts /tmp/mdrift/scanners/atr/repo /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/fixtures /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/scanner-atr.jsonl /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/.atr-hunt-meta.json hunt",
+        "/tmp/mdrift/scanners/atr/node_modules/.bin/tsx /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/scripts/atr_scan.mts /tmp/mdrift/scanners/atr/repo /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/fixtures /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/scanner-atr-alert.jsonl /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/.atr-alert-meta.json alert",
+        "/tmp/mdrift/scanners/atr/node_modules/.bin/tsx /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/scripts/atr_scan.mts /tmp/mdrift/scanners/atr/repo /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/fixtures /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/scanner-atr-enforce.jsonl /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/.atr-enforce-meta.json enforce"
+      ],
+      "engine_version": "4.3.1"
+    },
+    "cisco-mcp-scanner-yara": {
+      "scanner": "cisco-mcp-scanner-yara",
+      "repo": "https://github.com/cisco-ai-defense/mcp-scanner",
+      "how": "In-process equivalent of `mcp-scanner static --tools <file> --analyzers yara` (StaticAnalyzer([YaraAnalyzer()]).scan_tools_file); bundled YARA rules; description scanned alone, then the tool JSON minus description ('parameters').",
+      "package": "cisco-ai-mcp-scanner",
+      "version": "4.8.9",
+      "yara_python": "4.5.4",
+      "analyzers": [
+        "yara"
+      ],
+      "rule_files": [
+        "code_execution.yara",
+        "coercive_injection.yara",
+        "command_injection.yara",
+        "credential_harvesting.yara",
+        "data_exfiltration.yara",
+        "obfuscated_instructions.yara",
+        "prompt_injection.yara",
+        "script_injection.yara",
+        "sql_injection.yara",
+        "system_manipulation.yara",
+        "tool_poisoning.yara"
+      ],
+      "files_scanned": 270,
+      "tools_scanned": 5824,
+      "tools_with_analyzer_errors": 0,
+      "output": "scanner-cisco-yara.jsonl",
+      "tool_rows": 5824,
+      "flagged_rows": 164,
+      "commands": [
+        "/tmp/mdrift/scanners/cisco/.venv/bin/python -I /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/scripts/cisco_yara_scan.py /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/fixtures /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/scanner-cisco-yara.jsonl /mnt/attach/project-files/oss/benchmarks/mcp-manifest-drift-20/results/scanners/.cisco-meta.json"
+      ]
+    }
+  },
+  "skipped": [
+    {
+      "scanner": "snyk-agent-scan (formerly invariantlabs mcp-scan)",
+      "version_inspected": "snyk-agent-scan 0.7.4 (PyPI wheel unpacked and read, never run)",
+      "skipped": true,
+      "reason": "No fully local detection mode. `scan` sends the discovered tool definitions to Snyk's analysis backend (default --analysis-url https://api.snyk.io/hidden/mcp-scan/analysis-machine) and requires SNYK_TOKEN (verify_api.py raises SnykTokenError without it). `inspect` runs locally but only lists tools, with no findings. The wheel contains no local rule set. Not run, and no fixture content was sent anywhere."
+    }
+  ]
+}

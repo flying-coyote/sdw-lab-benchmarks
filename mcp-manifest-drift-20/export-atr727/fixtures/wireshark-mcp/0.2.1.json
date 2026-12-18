@@ -1,0 +1,910 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "wireshark_list_interfaces",
+    "description": "\n        List available network interfaces for capture.\n        \n        Returns:\n            List of interfaces with index, name, and status\n            \n        Example:\n            wireshark_list_interfaces()\n        ",
+    "inputSchema": {
+     "properties": {},
+     "title": "wireshark_list_interfacesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_list_interfacesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_capture",
+    "description": "\n        Capture live network traffic.\n        \n        Args:\n            interface: Interface index or name (from list_interfaces)\n            output_file: Absolute path for output .pcap file\n            duration_seconds: Capture duration (0 = unlimited)\n            packet_count: Stop after N packets (0 = unlimited)\n            capture_filter: BPF filter (e.g. \"host 192.168.1.1 and port 80\")\n            ring_buffer: Ring buffer config (e.g. \"filesize:1024,files:5\")\n            \n        Returns:\n            Success message with file path or error JSON\n            \n        Errors:\n            ExecutionError: Capture failed\n            \n        Example:\n            wireshark_capture(\"eth0\", \"/tmp/capture.pcap\", duration_seconds=30, capture_filter=\"port 80\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "interface": {
+       "title": "Interface",
+       "type": "string"
+      },
+      "output_file": {
+       "title": "Output File",
+       "type": "string"
+      },
+      "duration_seconds": {
+       "default": 10,
+       "title": "Duration Seconds",
+       "type": "integer"
+      },
+      "packet_count": {
+       "default": 0,
+       "title": "Packet Count",
+       "type": "integer"
+      },
+      "capture_filter": {
+       "default": "",
+       "title": "Capture Filter",
+       "type": "string"
+      },
+      "ring_buffer": {
+       "default": "",
+       "title": "Ring Buffer",
+       "type": "string"
+      }
+     },
+     "required": [
+      "interface",
+      "output_file"
+     ],
+     "title": "wireshark_captureArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_captureOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_filter_save",
+    "description": "\n        Filter packets from a pcap and save to a new file.\n        \n        Args:\n            input_file: Source pcap file\n            output_file: Destination pcap file\n            display_filter: Wireshark display filter (e.g. \"http.request.method == POST\")\n            \n        Returns:\n            Success message or error JSON\n            \n        Errors:\n            FileNotFound: input_file does not exist\n            ExecutionError: Filter failed\n            \n        Example:\n            wireshark_filter_save(\"big.pcap\", \"http_only.pcap\", \"http\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "input_file": {
+       "title": "Input File",
+       "type": "string"
+      },
+      "output_file": {
+       "title": "Output File",
+       "type": "string"
+      },
+      "display_filter": {
+       "title": "Display Filter",
+       "type": "string"
+      }
+     },
+     "required": [
+      "input_file",
+      "output_file",
+      "display_filter"
+     ],
+     "title": "wireshark_filter_saveArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_filter_saveOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_protocol_hierarchy",
+    "description": "\n        [PHS] Get Protocol Hierarchy Statistics.\n        Shows distribution of protocols in the capture.\n        \n        Returns:\n            Tree-structured protocol statistics or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            \n        Example:\n            wireshark_stats_protocol_hierarchy(\"traffic.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_protocol_hierarchyArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_protocol_hierarchyOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_endpoints",
+    "description": "\n        [Endpoints] List all endpoints and their traffic stats.\n        \n        Args:\n            type: Protocol type - 'eth', 'ip', 'ipv6', 'tcp', 'udp', 'sctp', 'wlan'\n            \n        Returns:\n            Endpoint statistics table or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            InvalidParameter: Invalid protocol type\n            \n        Example:\n            wireshark_stats_endpoints(\"traffic.pcap\", type=\"tcp\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "type": {
+       "default": "ip",
+       "title": "Type",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_endpointsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_endpointsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_conversations",
+    "description": "\n        [Conversations] Show communication pairs and their stats.\n        \n        Args:\n            type: Protocol type - 'eth', 'ip', 'ipv6', 'tcp', 'udp', 'sctp', 'wlan'\n            \n        Returns:\n            Conversation statistics table or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            InvalidParameter: Invalid protocol type\n            \n        Example:\n            wireshark_stats_conversations(\"traffic.pcap\", type=\"tcp\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "type": {
+       "default": "ip",
+       "title": "Type",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_conversationsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_conversationsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_io_graph",
+    "description": "\n        [I/O Graph] Traffic volume over time.\n        \n        Args:\n            interval: Time interval in seconds (default: 1)\n            \n        Returns:\n            Time-series traffic statistics or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            \n        Example:\n            wireshark_stats_io_graph(\"traffic.pcap\", interval=5)\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "interval": {
+       "default": 1,
+       "title": "Interval",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_io_graphArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_io_graphOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_expert_info",
+    "description": "\n        [Expert Info] Automatic anomaly detection.\n        Detects: retransmissions, errors, warnings, protocol issues.\n        \n        Returns:\n            Expert analysis results or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            \n        Example:\n            wireshark_stats_expert_info(\"traffic.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_expert_infoArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_expert_infoOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_stats_service_response_time",
+    "description": "\n        [SRT] Service Response Time statistics.\n        \n        Args:\n            protocol: Application protocol - 'http', 'dns', 'smb', etc.\n            \n        Returns:\n            Response time statistics or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            \n        Example:\n            wireshark_stats_service_response_time(\"web.pcap\", protocol=\"http\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "protocol": {
+       "default": "http",
+       "title": "Protocol",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_stats_service_response_timeArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_stats_service_response_timeOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_get_packet_list",
+    "description": "\n        [Summary] Get a summary list of packets (like Wireshark's top pane).\n        Use this first to scan traffic before drilling down.\n        \n        Args:\n            pcap_file: Path to capture file\n            limit: Rows to return (default: 20)\n            offset: Skip first N rows\n            display_filter: Wireshark display filter (e.g. \"tcp.port == 80\")\n            \n        Returns:\n            Tabular list with columns: No, Time, Source, Destination, Protocol, Length, Info\n            \n        Example:\n            wireshark_get_packet_list(\"traffic.pcap\", display_filter=\"http\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "limit": {
+       "default": 20,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      },
+      "display_filter": {
+       "default": "",
+       "title": "Display Filter",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_get_packet_listArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_get_packet_listOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_get_packet_details",
+    "description": "\n        [Detail] Get full details for a SINGLE packet (like Wireshark's bottom pane).\n        \n        Args:\n            pcap_file: Path to capture file\n            frame_number: The packet number (from wireshark_get_packet_list)\n            \n        Returns:\n            Complete JSON structure of the packet\n            \n        Example:\n            wireshark_get_packet_details(\"traffic.pcap\", frame_number=42)\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "frame_number": {
+       "title": "Frame Number",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "frame_number"
+     ],
+     "title": "wireshark_get_packet_detailsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_get_packet_detailsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_read_packets",
+    "description": "\n        [DEPRECATED] Read packet data in structured JSON format.\n        WARNING: This tool can return very large, complex JSON. \n        Prefer `wireshark_get_packet_list` and `wireshark_get_packet_details` for efficient analysis.\n        \n        Args:\n            pcap_file: Path to capture file\n            limit: Maximum packets to return (default: 100)\n            offset: Skip first N packets (pagination)\n            display_filter: Wireshark display filter (e.g. \"tcp.port == 80\")\n            \n        Returns:\n            JSON array of packets with full layer details on success\n            JSON error object on failure: {\"success\": false, \"error\": {...}}\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            ExecutionError: tshark JSON parsing failed\n            \n        Example:\n            wireshark_read_packets(\"traffic.pcap\", limit=10, display_filter=\"http\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "limit": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      },
+      "display_filter": {
+       "default": "",
+       "title": "Display Filter",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_read_packetsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_read_packetsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_extract_fields",
+    "description": "\n        [Tabular] Extract specific fields as comma/tab-separated data.\n        \n        Args:\n            fields: Comma-separated field names (e.g. \"ip.src,tcp.port,http.host\")\n            display_filter: Optional filter (e.g. \"http.request.method == POST\")\n            limit: Max rows to return (default: 100)\n            offset: Skip first N rows (pagination)\n            \n        Returns:\n            Tabular text output or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            ExecutionError: Field extraction failed\n            \n        Example:\n            wireshark_extract_fields(\"file.pcap\", \"ip.src,ip.dst,tcp.port\", display_filter=\"tcp\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "fields": {
+       "title": "Fields",
+       "type": "string"
+      },
+      "display_filter": {
+       "default": "",
+       "title": "Display Filter",
+       "type": "string"
+      },
+      "limit": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "offset": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "fields"
+     ],
+     "title": "wireshark_extract_fieldsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_extract_fieldsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_extract_http_requests",
+    "description": "\n        [Convenience] Extract HTTP request details (method, URI, host).\n        Pre-configured field extraction for HTTP analysis.\n        \n        Returns:\n            Tabular text with HTTP request data or JSON error\n            \n        Example:\n            wireshark_extract_http_requests(\"web_traffic.pcap\", limit=50)\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "limit": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_extract_http_requestsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_extract_http_requestsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_extract_dns_queries",
+    "description": "\n        [Convenience] Extract DNS query details (name, type).\n        Pre-configured for DNS analysis.\n        \n        Returns:\n            Tabular text with DNS queries or JSON error\n            \n        Example:\n            wireshark_extract_dns_queries(\"dns_traffic.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "limit": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_extract_dns_queriesArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_extract_dns_queriesOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_list_ips",
+    "description": "\n        [Convenience] List all unique IP addresses in capture.\n        \n        Args:\n            type: IP type to extract - 'src', 'dst', or 'both'\n            \n        Returns:\n            Newline-separated list of unique IPs or JSON error\n            \n        Example:\n            wireshark_list_ips(\"traffic.pcap\", type=\"src\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "type": {
+       "default": "both",
+       "title": "Type",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_list_ipsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_list_ipsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_export_objects",
+    "description": "\n        [Export] Extract embedded files from traffic.\n        \n        Args:\n            protocol: Protocol type - 'http', 'smb', 'tftp', 'imf', 'dicom'\n            dest_dir: Destination directory for extracted files\n            \n        Returns:\n            Success message or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            InvalidParameter: Invalid protocol\n            \n        Example:\n            wireshark_export_objects(\"traffic.pcap\", \"http\", \"/tmp/exported\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "protocol": {
+       "title": "Protocol",
+       "type": "string"
+      },
+      "dest_dir": {
+       "title": "Dest Dir",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "protocol",
+      "dest_dir"
+     ],
+     "title": "wireshark_export_objectsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_export_objectsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_search_content",
+    "description": "\n        [Search] Find packets containing specific data.\n        \n        Args:\n            match_pattern: Pattern to search for\n            search_type: Search method - 'string', 'hex', 'regex'\n            limit: Maximum matches to return\n            \n        Returns:\n            Matching packets or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            \n        Example:\n            wireshark_search_content(\"traffic.pcap\", \"password\", search_type=\"string\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "match_pattern": {
+       "title": "Match Pattern",
+       "type": "string"
+      },
+      "search_type": {
+       "default": "string",
+       "title": "Search Type",
+       "type": "string"
+      },
+      "limit": {
+       "default": 50,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "match_pattern"
+     ],
+     "title": "wireshark_search_contentArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_search_contentOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_follow_stream",
+    "description": "\n        [Stream] Reassemble and view complete stream content.\n        Supports pagination to avoid token limits.\n        \n        Args:\n            stream_index: Stream ID from conversations/stats\n            protocol: Stream protocol - 'tcp', 'udp', 'tls', 'http', 'http2'\n            output_mode: Output format - 'ascii', 'hex', 'raw'\n            limit_lines: Max lines to return (default: 500)\n            offset_lines: Skip first N lines (for pagination)\n            search_content: Optional string to grep/search within the stream\n            \n        Returns:\n            Reconstructed stream data or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            InvalidParameter: Invalid protocol\n            \n        Example:\n            wireshark_follow_stream(\"traffic.pcap\", stream_index=0, search_content=\"password\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "stream_index": {
+       "title": "Stream Index",
+       "type": "integer"
+      },
+      "protocol": {
+       "default": "tcp",
+       "title": "Protocol",
+       "type": "string"
+      },
+      "output_mode": {
+       "default": "ascii",
+       "title": "Output Mode",
+       "type": "string"
+      },
+      "limit_lines": {
+       "default": 500,
+       "title": "Limit Lines",
+       "type": "integer"
+      },
+      "offset_lines": {
+       "default": 0,
+       "title": "Offset Lines",
+       "type": "integer"
+      },
+      "search_content": {
+       "default": "",
+       "title": "Search Content",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "stream_index"
+     ],
+     "title": "wireshark_follow_streamArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_follow_streamOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_verify_ssl_decryption",
+    "description": "\n        [SSL] Verify TLS decryption with keylog file.\n        \n        Args:\n            keylog_file: Path to SSL/TLS keylog file (SSLKEYLOGFILE format)\n            \n        Returns:\n            Expert info with decryption status or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file or keylog_file does not exist\n            \n        Example:\n            wireshark_verify_ssl_decryption(\"https.pcap\", \"ssl_keylog.txt\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      },
+      "keylog_file": {
+       "title": "Keylog File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file",
+      "keylog_file"
+     ],
+     "title": "wireshark_verify_ssl_decryptionArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_verify_ssl_decryptionOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_get_file_info",
+    "description": "\n        Get detailed metadata about a capture file.\n        Uses capinfos to show: file type, packet count, duration, size, etc.\n        \n        Returns:\n            Detailed file metadata or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            ToolNotFound: capinfos not available\n            \n        Example:\n            wireshark_get_file_info(\"traffic.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_get_file_infoArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_get_file_infoOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_merge_pcaps",
+    "description": "\n        Merge multiple capture files into one.\n        \n        Args:\n            output_file: Path for merged output file\n            input_files: Comma-separated list of input file paths\n            \n        Returns:\n            Success message or JSON error\n            \n        Errors:\n            FileNotFound: One or more input files not found\n            ToolNotFound: mergecap not available\n            \n        Example:\n            wireshark_merge_pcaps(\"merged.pcap\", \"file1.pcap,file2.pcap,file3.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "output_file": {
+       "title": "Output File",
+       "type": "string"
+      },
+      "input_files": {
+       "title": "Input Files",
+       "type": "string"
+      }
+     },
+     "required": [
+      "output_file",
+      "input_files"
+     ],
+     "title": "wireshark_merge_pcapsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_merge_pcapsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_check_threats",
+    "description": "\n        [Security] Check captured IPs against URLhaus threat intelligence.\n        Downloads and caches threat feed from abuse.ch.\n        \n        Returns:\n            Threat analysis summary or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            DependencyError: Failed to extract IPs\n            NetworkError: Failed to download threat feed\n            \n        Example:\n            wireshark_check_threats(\"suspicious.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_check_threatsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_check_threatsOutput",
+     "type": "object"
+    }
+   },
+   {
+    "name": "wireshark_extract_credentials",
+    "description": "\n        [Security] Scan for plaintext credentials in traffic.\n        Detects: HTTP Basic Auth, FTP passwords, Telnet login attempts.\n        \n        Returns:\n            Credential findings summary or JSON error\n            \n        Errors:\n            FileNotFound: pcap_file does not exist\n            DependencyError: Field extraction failed\n            \n        Example:\n            wireshark_extract_credentials(\"insecure.pcap\")\n        ",
+    "inputSchema": {
+     "properties": {
+      "pcap_file": {
+       "title": "Pcap File",
+       "type": "string"
+      }
+     },
+     "required": [
+      "pcap_file"
+     ],
+     "title": "wireshark_extract_credentialsArguments",
+     "type": "object"
+    },
+    "outputSchema": {
+     "properties": {
+      "result": {
+       "title": "Result",
+       "type": "string"
+      }
+     },
+     "required": [
+      "result"
+     ],
+     "title": "wireshark_extract_credentialsOutput",
+     "type": "object"
+    }
+   }
+  ]
+ }
+}

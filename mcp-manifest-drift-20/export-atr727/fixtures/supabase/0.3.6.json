@@ -1,0 +1,580 @@
+{
+ "jsonrpc": "2.0",
+ "id": 1,
+ "result": {
+  "tools": [
+   {
+    "name": "list_projects",
+    "description": "Lists all Supabase projects for the user.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_project",
+    "description": "Gets details for a Supabase project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The project ID"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_cost",
+    "description": "Gets the cost of creating a new project or branch. Never assume organization as costs can be different for each.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "project",
+        "branch"
+       ]
+      },
+      "organization_id": {
+       "type": "string",
+       "description": "The organization ID. Always ask the user."
+      }
+     },
+     "required": [
+      "type",
+      "organization_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "confirm_cost",
+    "description": "Ask the user to confirm their understanding of the cost of creating a new project or branch. Call `get_cost` first. Returns a unique ID for this confirmation which should be passed to `create_project` or `create_branch`.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "type": {
+       "type": "string",
+       "enum": [
+        "project",
+        "branch"
+       ]
+      },
+      "recurrence": {
+       "type": "string",
+       "enum": [
+        "hourly",
+        "monthly"
+       ]
+      },
+      "amount": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "type",
+      "recurrence",
+      "amount"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "create_project",
+    "description": "Creates a new Supabase project. Always ask the user which organization to create the project in. The project can take a few minutes to initialize - use `get_project` to check the status.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "The name of the project"
+      },
+      "region": {
+       "type": "string",
+       "enum": [
+        "us-west-1",
+        "us-east-1",
+        "us-east-2",
+        "ca-central-1",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "ap-south-1",
+        "ap-southeast-1",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-southeast-2",
+        "sa-east-1"
+       ],
+       "description": "The region to create the project in. Defaults to the closest region."
+      },
+      "organization_id": {
+       "type": "string"
+      },
+      "confirm_cost_id": {
+       "type": "string",
+       "description": "The cost confirmation ID. Call `confirm_cost` first."
+      }
+     },
+     "required": [
+      "name",
+      "organization_id",
+      "confirm_cost_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "pause_project",
+    "description": "Pauses a Supabase project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "restore_project",
+    "description": "Restores a Supabase project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_organizations",
+    "description": "Lists all organizations that the user is a member of.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {},
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_organization",
+    "description": "Gets details for an organization. Includes subscription plan.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "The organization ID"
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_tables",
+    "description": "Lists all tables in a schema.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "schemas": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "Optional list of schemas to include. Defaults to all schemas."
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_extensions",
+    "description": "Lists all extensions in the database.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_migrations",
+    "description": "Lists all migrations in the database.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "apply_migration",
+    "description": "Applies a migration to the database. Use this when executing DDL operations. Do not hardcode references to generated IDs in data migrations.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string",
+       "description": "The name of the migration in snake_case"
+      },
+      "query": {
+       "type": "string",
+       "description": "The SQL query to apply"
+      }
+     },
+     "required": [
+      "project_id",
+      "name",
+      "query"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "execute_sql",
+    "description": "Executes raw SQL in the Postgres database. Use `apply_migration` instead for DDL operations.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "query": {
+       "type": "string",
+       "description": "The SQL query to execute"
+      }
+     },
+     "required": [
+      "project_id",
+      "query"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_edge_functions",
+    "description": "Lists all Edge Functions in a Supabase project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "deploy_edge_function",
+    "description": "Deploys an Edge Function to a Supabase project. If the function already exists, this will create a new version. Example:\n\nimport \"jsr:@supabase/functions-js/edge-runtime.d.ts\";\n\nDeno.serve(async (req: Request) => {\n  const data = {\n    message: \"Hello there!\"\n  };\n  \n  return new Response(JSON.stringify(data), {\n    headers: {\n      'Content-Type': 'application/json',\n      'Connection': 'keep-alive'\n    }\n  });\n});",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string",
+       "description": "The name of the function"
+      },
+      "entrypoint_path": {
+       "type": "string",
+       "default": "index.ts",
+       "description": "The entrypoint of the function"
+      },
+      "import_map_path": {
+       "type": "string",
+       "description": "The import map for the function."
+      },
+      "files": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "content": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "content"
+        ],
+        "additionalProperties": false
+       },
+       "description": "The files to upload. This should include the entrypoint and any relative dependencies."
+      }
+     },
+     "required": [
+      "project_id",
+      "name",
+      "files"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_logs",
+    "description": "Gets logs for a Supabase project by service type. Use this to help debug problems with your app. This will only return logs within the last minute. If the logs you are looking for are older than 1 minute, re-run your test to reproduce them.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "service": {
+       "type": "string",
+       "enum": [
+        "api",
+        "branch-action",
+        "postgres",
+        "edge-function",
+        "auth",
+        "storage",
+        "realtime"
+       ],
+       "description": "The service to fetch logs for"
+      }
+     },
+     "required": [
+      "project_id",
+      "service"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_project_url",
+    "description": "Gets the API URL for a project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "get_anon_key",
+    "description": "Gets the anonymous API key for a project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "generate_typescript_types",
+    "description": "Generates TypeScript types for a project.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "create_branch",
+    "description": "Creates a development branch on a Supabase project. This will apply all migrations from the main project to a fresh branch database. Note that production data will not carry over. The branch will get its own project_id via the resulting project_ref. Use this ID to execute queries and migrations on the branch.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string",
+       "default": "develop",
+       "description": "Name of the branch to create"
+      },
+      "confirm_cost_id": {
+       "type": "string",
+       "description": "The cost confirmation ID. Call `confirm_cost` first."
+      }
+     },
+     "required": [
+      "project_id",
+      "confirm_cost_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "list_branches",
+    "description": "Lists all development branches of a Supabase project. This will return branch details including status which you can use to check when operations like merge/rebase/reset complete.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "project_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "project_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "delete_branch",
+    "description": "Deletes a development branch.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "branch_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "branch_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "merge_branch",
+    "description": "Merges migrations and edge functions from a development branch to production.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "branch_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "branch_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "reset_branch",
+    "description": "Resets migrations of a development branch. Any untracked data or schema changes will be lost.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "branch_id": {
+       "type": "string"
+      },
+      "migration_version": {
+       "type": "string",
+       "description": "Reset your development branch to a specific migration version."
+      }
+     },
+     "required": [
+      "branch_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   },
+   {
+    "name": "rebase_branch",
+    "description": "Rebases a development branch on production. This will effectively run any newer migrations from production onto this branch to help handle migration drift.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "branch_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "branch_id"
+     ],
+     "additionalProperties": false,
+     "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+   }
+  ]
+ }
+}
