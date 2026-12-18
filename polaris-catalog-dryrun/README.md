@@ -2,7 +2,7 @@
 
 ## What it measures
 
-A feasibility rehearsal for H-CATALOG-AUDITABILITY-01 in three legs on one host, all on Apache Polaris 1.5.0. The control plane (2026-06-15): stand Polaris up in Docker, create a principal and a principal role, and read back the entity metadata. The data plane (2026-06-16, `data_plane.py`): a catalog on MinIO through S3 and STS, a 100,000-row synthetic append, and table-level access control checked from both sides. The audit trail (2026-06-16): operation-level events written to a Postgres-backed `events` table and queried back.
+A feasibility rehearsal for H-CATALOG-AUDITABILITY-01 in three legs on one host, all on Apache Polaris 1.5.0. The control plane (2026-06-15): stand Polaris up in Docker, create a principal and a principal role, and read back the entity metadata. The data plane (2026-06-16, `data_plane.py`): a catalog on MinIO through S3 and STS, a 100,000-row synthetic append, and table-level access control checked from both sides. The event-persistence leg (2026-06-16): operation-level events written to a Postgres-backed `events` table and queried back.
 
 ## Result, and whether it is measured
 
@@ -32,7 +32,7 @@ The data plane needs MinIO, `AWS_ENDPOINT_URL_S3` and `AWS_ENDPOINT_URL_STS` poi
 
 - `RESULTS-2026-06-15.md`, the control plane.
 - `RESULTS-dataplane-2026-06-16.md`, the data plane and access control; `results/data_plane.json`.
-- `RESULTS-auditevents-2026-06-16.md`, the audit trail and the current state of the question; `results/audit_events.json`.
+- `RESULTS-auditevents-2026-06-16.md`, the event-persistence leg (read its 2026-12-17 correction); `results/audit_events.json`.
 
 ## Versions and pins
 

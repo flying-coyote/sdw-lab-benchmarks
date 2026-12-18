@@ -7,6 +7,8 @@ tags: [apache-polaris, audit-trail, jdbc, postgres, h-catalog-auditability-01]
 
 # Polaris audit-event forwarding — WORKING: operation-level events persist to a queryable JDBC sink (2026-06-16)
 
+> **Correction, 2026-12-17:** the `events` table is not a complete audit trail; see the correction at the end.
+
 POLARIS-AUDIT, the **last open gate** of H-CATALOG-AUDITABILITY-01 — the one the control-plane rehearsal
 (`RESULTS-2026-06-15.md`) and the data-plane run (`RESULTS-dataplane-2026-06-16.md`) both left owed:
 *operation-level audit-event log persistence forwarding catalog operations to a JDBC sink.* It is now
@@ -72,3 +74,14 @@ Closes the gate the prior two legs left open: the audit-EVENT persistence is **w
 beta-untested. Proposes **H-CATALOG-AUDITABILITY-01 3.0 → 3.5/5** through the gate (core claim demonstrated
 first-hand on open infra; held below 4/5 by dev-config / single-host / buffer-not-async / BETA-schema /
 not-under-load). Route karen → hypothesis-validator → contradiction-detector before the move.
+
+## Correction (2026-12-17)
+
+Polaris PR #5795 (merged 2026-11-02) added documentation stating that "Polaris events are not a complete audit trail" (the in-development `events.md`, commit c4b3904). The documented limits are:
+
+1. No event is emitted for authorization denials or failed sign-ins.
+2. Delivery is asynchronous and best-effort, with no retry.
+3. `persistence-in-memory-buffer` flushes after 5000 ms or 5 events, and buffered events are lost on an abrupt stop.
+4. The `events` table can be modified by anyone with database access and has no retention policy or query API. Upstream says to forward events to an external system for an audit trail.
+
+What this run still shows: Polaris 1.5.0 writes structured operation-level events to a JDBC sink. Withdrawn: the "immutable-append" description and the framing of the `events` table as "the compliance audit trail". H-CATALOG-AUDITABILITY-01 holds at 3.0 until events are forwarded to an external append-only sink and a run includes an authorization-denial case. These limits come from the current upstream documentation and were not re-tested on 1.5.0.
