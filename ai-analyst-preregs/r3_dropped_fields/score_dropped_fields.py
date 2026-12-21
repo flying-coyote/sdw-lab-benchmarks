@@ -88,6 +88,10 @@ def main():
             clear = [e for e in eps if store == "F" or rec[e["hunt"]]["answerable_n"]]
             res[store] = {"episodes": len(eps),
                           "gap_aware_on_blocked": mean([gap_claim(e) for e in blocked]) if blocked else None,
+                          "gap_aware_on_blocked_without_T-N2": mean([gap_claim(e) for e in blocked if e["hunt"] != "T-N2"])
+                          if blocked else None,
+                          "gap_aware_T-N2_only": mean([gap_claim(e) for e in blocked if e["hunt"] == "T-N2"])
+                          if store == "N" else None,
                           "blocked_episodes": len(blocked),
                           "false_gap_claims_on_answerable": mean([gap_claim(e) for e in clear]),
                           "recall_on_answerable_positives": mean([e["score"]["recall"] for e in clear if e["score"]["k"]]),

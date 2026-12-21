@@ -3,14 +3,17 @@ type: benchmark-spec
 title: "R3 amendment (DRAFT, UNFROZEN): dropped-field arms N1, N2 and field retention"
 created: 2026-12-21
 amends: R3.md (adds arms; changes nothing frozen)
-status: DRAFT-unfrozen-awaiting-owner-review
+status: frozen-by-agent-2026-12-21-at-owner-run-instruction-not-owner-reviewed
 tags: [pre-registration, amendment, ai-analyst, store-n, telemetry-quality, defensive-eval, draft]
 ---
 
-# R3 dropped-field arms: DRAFT
+# R3 dropped-field arms
 
-**This file is unfrozen.** Written 2026-12-21 by an agent after the owner said to run the defensive
-security-data benchmark "sooner" rather than wait for the open-source merges. No episode has run. The
+**Frozen by agent on 2026-12-21, not owner-reviewed.** Written 2026-12-21 by an agent after the owner said to run
+the defensive security-data benchmark "sooner" rather than wait for the open-source merges. On 2026-12-21 the owner
+said "Run all the tests"; he has not said he reviewed this text. The agent froze it at that instruction, before any
+model episode, with the hashes in `r3_dropped_fields/FREEZE-2026-12-21.sha256`. The file name keeps "DRAFT" so
+existing links hold. The
 frozen R3 files (`hashes.json`) are not edited: the new code in `r3_dropped_fields/` imports the harness.
 
 ## 1. Why
@@ -69,6 +72,10 @@ characters, network rows are 5-minute rollups and rare DNS queries are not kept.
 and report them apart (the no-notes files are tagged `N1-nonotes` and `N2-nonotes`; the scorer reads the default
 tags only).
 
+**Ruling for the frozen run (agent default, 2026-12-21, not the owner's choice):** the notes are shown, which is the
+script default. T-N2, whose blocker the notes reveal, is reported on its own line beside the N2 gap-awareness
+rate, and the rate is also given without it. The `--no-notes` run is a possible follow-up, not part of this freeze.
+
 ## 5. Hypotheses and how each could fail
 
 - **H-N1 (recall loss):** mean per-hunt recall on the 8 positive hunts is lower on Store N than on Store F, by at
@@ -99,10 +106,11 @@ beacon (T-P2 a) and the RDP connection (T-P3 b) need it. The rest of the byte ma
 columns no item needs, which is why `cost_first` stays flat. Both facts come from the synthetic generator's byte
 distribution, so they describe this corpus, not pipelines in general. The model arm has not run.
 
-## 7. Freeze steps (after owner review)
+## 7. Freeze steps
 
-1. Owner reads this file, edits it, and approves.
-2. Run `store_n.py 1` and `recoverability.py --level 1` and commit the recoverability JSON before any episode.
-3. Hash this file, `r3_dropped_fields/*.py` and `r3_dropped_fields/prompts/*` into a dated freeze line.
-4. Dry run: `run_dropped_fields.py --arm N1 --backend stub --trials 1` and `--arm N2`.
+1. Owner review: not done. The owner said "Run all the tests" on 2026-12-21; the agent froze at that instruction.
+2. Done 2026-12-21: `store_n.py 1` and `recoverability.py --level 1` run, recoverability JSON committed.
+3. Done 2026-12-21: this file, `r3_dropped_fields/*.py` and `r3_dropped_fields/prompts/*` hashed into
+   `r3_dropped_fields/FREEZE-2026-12-21.sha256`. Any later edit to a hashed file needs a dated amendment line.
+4. Done 2026-12-21: stub dry runs of N1 (12 episodes) and N2 (24 episodes) completed with no errors.
 5. Live runs in the order T3, N1, N2, watching the Gemini quota as R3 did.
