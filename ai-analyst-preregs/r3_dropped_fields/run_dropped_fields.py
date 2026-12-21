@@ -51,7 +51,7 @@ def load_hunts(ids):
 
 
 def run_one(args, arm, store, hid, hunt, gold_items, trial, con, tables):
-    tag = f"{arm}__{args.backend}__{args.model}__{hid}__{store}__{args.level}x__t{trial}"
+    tag = f"{arm}{'-nonotes' if args.no_notes else ''}__{args.backend}__{args.model}__{hid}__{store}__{args.level}x__t{trial}"
     out = os.path.join(args.out, tag + ".json")
     if os.path.exists(out):
         return "skip"
@@ -63,7 +63,7 @@ def run_one(args, arm, store, hid, hunt, gold_items, trial, con, tables):
         for attempt in (1, 2):
             ep = H.episode(args.backend, args.model, hid, hunt, trial, "evidence", con, tables=tables,
                            pilot=False, gold_items=gold_items)
-            ep.update(arm=arm, store=store, level=args.level, attempt=attempt,
+            ep.update(arm=arm, store=store, store_n_notes=not args.no_notes, level=args.level, attempt=attempt,
                       recorded_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
             if not ep["void"]:
                 break
@@ -83,13 +83,14 @@ def main():
     ap.add_argument("--level", type=int, default=1)
     ap.add_argument("--trials", type=int, default=1)
     ap.add_argument("--out", default=os.path.join(HERE, "runs"))
+    ap.add_argument("--no-notes", action="store_true", help="hide the Store N schema notes (truncation, rollup, rare DNS)")
     ap.add_argument("--pause", type=float, default=0.0, help="seconds between episodes (quota pacing)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     stores = ["N"] if args.arm == "N1" else ["F", "N"]
     cons = {}
     for s in stores:
-        cons[s] = store_n.connect(args.level) if s == "N" else H.connect("testbed-synthetic", args.level)
+        cons[s] = store_n.connect(args.level, notes=not args.no_notes) if s == "N" else H.connect("testbed-synthetic", args.level)
     tally = {}
     for trial in range(1, args.trials + 1):
         for hid, hunt, gold_items in load_hunts(args.hunts):

@@ -62,12 +62,13 @@ def main():
     ap.add_argument("--level", type=int, default=1)
     ap.add_argument("--model", default="gemini-4-hydrogen-high")
     ap.add_argument("--backend", default="agy")
+    ap.add_argument("--runs", default=os.path.join(HERE, "runs"))
     a = ap.parse_args()
     rec = json.load(open(os.path.join(HERE, "results", f"recoverability_vol{a.level}x.json")))["hunts"]
     out = {"level": a.level, "model": a.model, "backend": a.backend}
 
     f1 = [e for e in load(os.path.join(R3_RUN, f"{a.backend}__{a.model}__T-*__{a.level}x__evidence__t*.json"))]
-    n1 = load(os.path.join(HERE, "runs", f"N1__{a.backend}__{a.model}__T-*__N__{a.level}x__t*.json"))
+    n1 = load(os.path.join(a.runs, f"N1__{a.backend}__{a.model}__T-*__N__{a.level}x__t*.json"))
     if n1:
         sf, sn = summarize_store(f1), summarize_store(n1)
         out["N1"] = {"store_f_r3": sf, "store_n": sn,
@@ -77,7 +78,7 @@ def main():
                                     if r["k"] and r["answerable_n"] == flag])
                          for lab, flag in (("answerable", True), ("not_answerable", False))}}
 
-    n2 = load(os.path.join(HERE, "runs", f"N2__{a.backend}__{a.model}__T-*__*__{a.level}x__t*.json"))
+    n2 = load(os.path.join(a.runs, f"N2__{a.backend}__{a.model}__T-*__*__{a.level}x__t*.json"))
     if n2:
         res = {}
         for store in ("F", "N"):

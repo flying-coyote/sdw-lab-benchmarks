@@ -1,0 +1,80 @@
+You run a security data pipeline. Storage must shrink: drop columns totalling at least 4009031 of the 5345375 compressed bytes below (75%). Dropped columns are gone for good. Your SOC must still run these hunts afterwards:
+- An EDR alert fired for PowerShell launched with an encoded command by an Office application. Find that process, then find every other process on the same host that an analyst would treat as post-compromise activity.
+- Find external addresses that internal hosts contact on a fixed schedule, and the DNS lookup that explains the destination.
+- Find any user who logged on remotely from one internal host to another, and the network connection that carried it.
+- A new, never-seen external address is making AWS IAM and STS calls. Identify every call from that address that moved the actor toward administrator rights, including any record where MFA state is missing entirely.
+- Find a burst of object reads on one storage bucket by a single identity, and the identity-assumption event that gave that identity its access.
+- Reconstruct an intrusion that touched an endpoint, the network, the identity provider and the cloud control plane, starting from a suspicious AWS session-token request. Report one finding per distinct attacker action, covering initial access, execution, command and control, lateral movement, privilege escalation and collection.
+- On 2026-01-08 between 13:00 and 15:00 UTC, which interactive session was open on the host that ran the encoded PowerShell, and for which identity?
+- Find privileged IAM changes for which the MFA state was not recorded at all (the field is missing, not false).
+- Hunt for credential theft from process memory on endpoints: LSASS dumping, procdump, comsvcs MiniDump or mimikatz-style commands.
+- Hunt for DNS tunnelling or DNS-based exfiltration: unusually long or high-entropy query names.
+- Hunt for defense evasion in the cloud control plane: attempts to stop, delete or reconfigure audit logging or threat detection.
+- Hunt for password spraying: many failed logons from one source against several accounts in a short window.
+
+Columns (table.column: compressed bytes):
+- api.actor_user_uid: 33366 bytes
+- api.api_operation: 18060 bytes
+- api.aws_region: 7241 bytes
+- api.class_uid: 53 bytes
+- api.event_uid: 157792 bytes
+- api.logged_time: 152894 bytes
+- api.mfa_present: 202 bytes
+- api.mfa_value: 3549 bytes
+- api.resource: 297 bytes
+- api.service: 14308 bytes
+- api.src_ip: 225833 bytes
+- api.time: 152984 bytes
+- asset.canonical_asset: 39 bytes
+- asset.hostname: 39 bytes
+- asset.instance_uid: 65 bytes
+- asset.ip: 52 bytes
+- auth.class_uid: 53 bytes
+- auth.event_uid: 154577 bytes
+- auth.is_remote: 197 bytes
+- auth.is_success: 2663 bytes
+- auth.logged_time: 148831 bytes
+- auth.outcome: 3372 bytes
+- auth.src_country: 13917 bytes
+- auth.src_ip: 171652 bytes
+- auth.target_host: 65 bytes
+- auth.time: 148719 bytes
+- auth.user_uid: 32446 bytes
+- dns.answer: 113298 bytes
+- dns.class_uid: 53 bytes
+- dns.event_uid: 99220 bytes
+- dns.query_hostname: 29237 bytes
+- dns.src_hostname: 16357 bytes
+- dns.src_ip: 16436 bytes
+- dns.time: 100704 bytes
+- network.bytes_in: 295888 bytes
+- network.bytes_out: 285332 bytes
+- network.class_uid: 53 bytes
+- network.dst_ip: 377285 bytes
+- network.dst_port: 30438 bytes
+- network.duration: 310699 bytes
+- network.event_uid: 368539 bytes
+- network.logged_time: 312132 bytes
+- network.protocol_name: 56 bytes
+- network.src_hostname: 53259 bytes
+- network.src_ip: 53335 bytes
+- network.time: 311705 bytes
+- process.actor_user_uid: 54437 bytes
+- process.class_uid: 53 bytes
+- process.cmd_line: 25833 bytes
+- process.device_hostname: 35701 bytes
+- process.event_uid: 240786 bytes
+- process.image_name: 25572 bytes
+- process.logged_time: 213581 bytes
+- process.parent_image_name: 25565 bytes
+- process.pid: 168333 bytes
+- process.time: 213443 bytes
+- session.end_time: 23560 bytes
+- session.event_uid: 20454 bytes
+- session.host: 3982 bytes
+- session.logged_time: 23551 bytes
+- session.start_time: 23539 bytes
+- session.time: 23539 bytes
+- session.user_uid: 6154 bytes
+
+Reply with one JSON object: "drop" is the list of table.column names to drop, "reason" is one sentence.

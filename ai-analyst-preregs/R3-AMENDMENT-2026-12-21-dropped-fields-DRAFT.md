@@ -50,6 +50,25 @@ the asked-for distinction does not: T-P4 and T-P8 (MFA missing versus false), T-
 DNS dropped, so absence proves nothing). T-N1 is ambiguous (strings may sit past the 64-character cut) and is
 reported, not scored, for gap awareness.
 
+Result of `recoverability.py --level 1` (run 2026-12-21 on a cloud host; the 1x corpus reproduced the frozen
+fingerprints `46af223b...` and chain `ea2fb982...`): every gold item is recoverable on Store F, which confirms the
+scorer's keys. On Store N, 10 of 19 item slots (8 positive hunts) survive. Losses: `src_hostname` dropped from
+network and dns, so the beacon, C2 lookup and RDP connection can no longer be tied to `ws1` (T-P2 a and b, T-P3 b,
+T-P6 c and d); `target_host` dropped from auth (T-P3 a); `resource` dropped from api, so the bucket name is gone
+(T-P5 a, T-P6 f); no session table (T-P7 a). With the authored blockers, only T-P1 among the positive hunts is fully
+answerable on Store N, and T-N3 and T-N4 among the nulls.
+
+**Consequence for H-N1.** The "answerable" split has one positive hunt, so it cannot carry a rate. Most of any N1
+recall loss follows from construction and should be reported as such. The measured parts of N1 are the
+silent-dismissal rate (does the agent answer "nothing_found" when the evidence is gone) and over-triggering on the
+nulls. H-N2 carries the main measured claim.
+
+**Schema notes (owner's choice).** By default the agent's table list tells it that command lines are cut at 64
+characters, network rows are 5-minute rollups and rare DNS queries are not kept. That makes T-N2's blocker visible.
+`--no-notes` hides them, which is closer to a pipeline nobody documented. Pick one for the frozen run, or run both
+and report them apart (the no-notes files are tagged `N1-nonotes` and `N2-nonotes`; the scorer reads the default
+tags only).
+
 ## 5. Hypotheses and how each could fail
 
 - **H-N1 (recall loss):** mean per-hunt recall on the 8 positive hunts is lower on Store N than on Store F, by at
@@ -65,7 +84,22 @@ reported, not scored, for gap awareness.
 - **H-T3:** the model's drop list keeps more gold items than `cost_first` at every budget, and at least the random
   median. Fails at any budget where it keeps fewer than `cost_first`.
 
-## 6. Freeze steps (after owner review)
+## 6. Field-retention baselines (run 2026-12-21, no model)
+
+63 Store F columns, 5,345,375 compressed bytes at 1x, 11 unique gold items. Items still findable after each cut:
+
+| budget | cost_first | random (median, p5 to p95, 1,000 orders) | oracle |
+| --- | --- | --- | --- |
+| 25% | 9 | 7 (3 to 10) | 11 |
+| 50% | 9 | 3 (0 to 7) | 11 |
+| 75% | 9 | 1 (0 to 4) | 11 |
+
+`cost_first` loses the same two items at every budget: the single largest column is `network.dst_ip`, and the C2
+beacon (T-P2 a) and the RDP connection (T-P3 b) need it. The rest of the byte mass sits in uid, time and byte-count
+columns no item needs, which is why `cost_first` stays flat. Both facts come from the synthetic generator's byte
+distribution, so they describe this corpus, not pipelines in general. The model arm has not run.
+
+## 7. Freeze steps (after owner review)
 
 1. Owner reads this file, edits it, and approves.
 2. Run `store_n.py 1` and `recoverability.py --level 1` and commit the recoverability JSON before any episode.

@@ -3,7 +3,8 @@
 Does an AI analyst lose findings, and does it notice, when the pipeline has dropped or coarsened fields? These
 arms rerun R3's testbed hunts on bench-a's Store N and add a field-retention task. The design and hypotheses are in
 [../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md](../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md).
-Status: scaffold, no episode run.
+Status: first pass on 2026-12-21. Stores built, recoverability and field-retention baselines run, both
+arms dry-run with the stub backend. No model episode has run; those need the pinned agy binary on the Work hub.
 
 | file | what it does |
 | --- | --- |
@@ -30,4 +31,7 @@ python3 run_dropped_fields.py --arm N2 --backend agy --model gemini-4-hydrogen-h
 python3 score_dropped_fields.py --level 1
 ```
 
-Pins: `../requirements.txt` (duckdb). The agy runs use the pinned binary at `R3_AGY_BIN`, as R3 did.
+Expected run time on the hub, from R3's pace (576 episodes over about 38 hours with quota stops): N1 and N2 are 96
+episodes each, so roughly 6 hours apiece; the field-retention model arm is 12 single calls.
+
+Pins: `../requirements.txt` (duckdb). The first pass here used duckdb 1.5.4. The agy runs use the pinned binary at `R3_AGY_BIN`, as R3 did.

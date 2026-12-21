@@ -71,7 +71,7 @@ def view_columns():
     return {t: [c for c, _ in cols] for t, (_, cols) in VIEWS.items()}
 
 
-def connect(level=1):
+def connect(level=1, notes=True):
     """(con, tables) in the shape harness.episode() takes: tables maps name -> column list text for the prompt."""
     ev = os.path.join(store_n_dir(level), "events.parquet")
     if not os.path.exists(ev):
@@ -84,7 +84,7 @@ def connect(level=1):
         sel = ", ".join(f"{expr} AS {name}" for name, expr in cols)
         con.execute(f"CREATE TABLE {t} AS SELECT {sel} FROM _n WHERE class_uid = {cls}")
         desc = ", ".join(c for c, _ in cols)
-        tables[t] = desc + (f"  -- {NOTES[t]}" if t in NOTES else "")
+        tables[t] = desc + (f"  -- {NOTES[t]}" if notes and t in NOTES else "")
     con.execute("DROP TABLE _n")
     con.execute("SET enable_external_access=false")
     return con, tables
