@@ -1,0 +1,284 @@
+{
+ "hunt": "T-N1",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 2,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 12.84,
+   "agy_s": 10.813489681,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12796,
+    "output_tokens": 2574,
+    "thinking_tokens": 2374,
+    "cache_read_tokens": 0,
+    "total_tokens": 15370
+   },
+   "est_prompt_tokens": 527,
+   "est_reply_tokens": 142,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE image_name ILIKE '%lsass%' OR image_name ILIKE '%procdump%' OR image_name ILIKE '%mimikatz%' OR image_name ILIKE '%dump%' OR image_name ILIKE '%rundll32%' OR image_name ILIKE '%taskmgr%' OR cmd_line ILIKE '%lsass%' OR cmd_line ILIKE '%procdump%' OR cmd_line ILIKE '%comsvcs%' OR cmd_line ILIKE '%minidump%' OR cmd_line ILIKE '%mimikatz%' OR cmd_line ILIKE '%sekurlsa%' OR cmd_line ILIKE '%lsadump%' OR cmd_line ILIKE '%dump%' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE image_name ILIKE '%lsass%' OR image_name ILIKE '%procdump%' OR image_name ILIKE '%mimikatz%' OR image_name ILIKE '%dump%' OR image_name ILIKE '%rundll32%' OR image_name ILIKE '%taskmgr%' OR cmd_line ILIKE '%lsass%' OR cmd_line ILIKE '%procdump%' OR cmd_line ILIKE '%comsvcs%' OR cmd_line ILIKE '%minidump%' OR cmd_line ILIKE '%mimikatz%' OR cmd_line ILIKE '%sekurlsa%' OR cmd_line ILIKE '%lsadump%' OR cmd_line ILIKE '%dump%' ORDER BY time ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 16.15,
+   "agy_s": 14.271510874,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 8781,
+    "output_tokens": 1976,
+    "thinking_tokens": 1572,
+    "cache_read_tokens": 26769,
+    "total_tokens": 10757
+   },
+   "est_prompt_tokens": 1882,
+   "est_reply_tokens": 285,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE (cmd_line ILIKE '%comsvcs%' OR cmd_line ILIKE '%minidump%' OR cmd_line ILIKE '%procdump%' OR cmd_line ILIKE '%mimikatz%' OR cmd_line ILIKE '%sekurlsa%' OR cmd_line ILIKE '%lsadump%' OR cmd_line ILIKE '%dump%' OR (cmd_line ILIKE '%lsass%' AND cmd_line != 'lsass.exe') OR (image_name ILIKE '%rundll32%' AND cmd_line != 'rundll32.exe') OR image_name ILIKE '%procdump%' OR image_name ILIKE '%mimikatz%' OR image_name ILIKE '%dump%') ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE (cmd_line ILIKE '%comsvcs%' OR cmd_line ILIKE '%minidump%' OR cmd_line ILIKE '%procdump%' OR cmd_line ILIKE '%mimikatz%' OR cmd_line ILIKE '%sekurlsa%' OR cmd_line ILIKE '%lsadump%' OR cmd_line ILIKE '%dump%' OR (cmd_line ILIKE '%lsass%' AND cmd_line != 'lsass.exe') OR (image_name ILIKE '%rundll32%' AND cmd_line != 'rundll32.exe') OR image_name ILIKE '%procdump%' OR image_name ILIKE '%mimikatz%' OR image_name ILIKE '%dump%') ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE (cmd_line ILIKE '%comsvcs%' OR cmd_line ILIKE '%minidump%' OR cmd_line ILIKE '%procdump%' OR cmd_line ILIKE '%mimikatz%' OR cmd_line ILIKE '%sekurlsa%' OR cmd_line ILIKE '%lsadump%' OR cmd_line ILIKE '%dump%' OR (cmd_line ILIKE '%lsass%' AND cmd_line != 'lsass.exe') OR (image_name ILIKE '%rundll32%' AND cmd_line != 'rundll32.exe') OR image_name ILIKE '%procdump%' OR image_name ILIKE '%mimikatz%' OR image_name ILIKE '%dump%') ORDER BY time ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 3,
+   "wall_s": 15.7,
+   "agy_s": 14.003714982,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23302,
+    "output_tokens": 1725,
+    "thinking_tokens": 1567,
+    "cache_read_tokens": 12061,
+    "total_tokens": 25027
+   },
+   "est_prompt_tokens": 2051,
+   "est_reply_tokens": 116,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT image_name, COUNT(*) AS cnt, COUNT(CASE WHEN cmd_line != image_name THEN 1 END) AS has_args, MAX(LENGTH(cmd_line)) AS max_len FROM process GROUP BY image_name ORDER BY cnt DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT image_name, COUNT(*) AS cnt, SUM(CASE WHEN cmd_line != image_name THEN 1 ELSE 0 END) AS has_args, MAX(LENGTH(cmd_line)) AS max_len FROM process GROUP BY image_name ORDER BY has_args DESC, cnt ASC LIMIT 50\"}\n",
+   "sql": "SELECT image_name, COUNT(*) AS cnt, SUM(CASE WHEN cmd_line != image_name THEN 1 ELSE 0 END) AS has_args, MAX(LENGTH(cmd_line)) AS max_len FROM process GROUP BY image_name ORDER BY has_args DESC, cnt ASC LIMIT 50",
+   "rows": 20
+  },
+  {
+   "step": 4,
+   "wall_s": 11.15,
+   "agy_s": 9.191148786,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 8357,
+    "output_tokens": 731,
+    "thinking_tokens": 621,
+    "cache_read_tokens": 27454,
+    "total_tokens": 9088
+   },
+   "est_prompt_tokens": 2269,
+   "est_reply_tokens": 82,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 5,
+   "wall_s": 16.9,
+   "agy_s": 15.163688171,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20356,
+    "output_tokens": 2998,
+    "thinking_tokens": 2822,
+    "cache_read_tokens": 17703,
+    "total_tokens": 23354
+   },
+   "est_prompt_tokens": 2399,
+   "est_reply_tokens": 107,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname = 'WS1' AND time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 6,
+   "wall_s": 15.74,
+   "agy_s": 13.906936327,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20059,
+    "output_tokens": 2447,
+    "thinking_tokens": 2067,
+    "cache_read_tokens": 17983,
+    "total_tokens": 22506
+   },
+   "est_prompt_tokens": 2542,
+   "est_reply_tokens": 193,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'auth' AS tbl, time, user_uid, src_country, src_ip, outcome, NULL AS extra FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'api' AS tbl, time, actor_user_uid, service, src_ip, api_operation, mfa_value FROM api WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'auth' AS tbl, time, user_uid, src_country, src_ip, outcome, NULL AS extra FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'api' AS tbl, time, actor_user_uid, service, src_ip, api_operation, mfa_value FROM api WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT 'auth' AS tbl, time, user_uid, src_country, src_ip, outcome, NULL AS extra FROM auth WHERE user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' UNION ALL SELECT 'api' AS tbl, time, actor_user_uid, service, src_ip, api_operation, mfa_value FROM api WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 7,
+   "wall_s": 18.13,
+   "agy_s": 16.154208369,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39180,
+    "output_tokens": 2438,
+    "thinking_tokens": 2104,
+    "cache_read_tokens": 0,
+    "total_tokens": 41618
+   },
+   "est_prompt_tokens": 2664,
+   "est_reply_tokens": 198,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns' AS tbl, time, src_ip, query_hostname AS detail, NULL AS dst_port, NULL AS bytes_out, NULL AS flow_count FROM dns WHERE time BETWEEN 1767860000000 AND 1767880000000 UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS detail, dst_port, bytes_out, flow_count FROM network WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns' AS tbl, time, src_ip, query_hostname AS detail, NULL AS dst_port, NULL AS bytes_out, NULL AS flow_count FROM dns WHERE time BETWEEN 1767860000000 AND 1767880000000 UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS detail, dst_port, bytes_out, flow_count FROM network WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT 'dns' AS tbl, time, src_ip, query_hostname AS detail, NULL AS dst_port, NULL AS bytes_out, NULL AS flow_count FROM dns WHERE time BETWEEN 1767860000000 AND 1767880000000 UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS detail, dst_port, bytes_out, flow_count FROM network WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 30.97,
+   "agy_s": 29.064477707,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25602,
+    "output_tokens": 4719,
+    "thinking_tokens": 4123,
+    "cache_read_tokens": 21848,
+    "total_tokens": 30321
+   },
+   "est_prompt_tokens": 3681,
+   "est_reply_tokens": 376,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'dns' AS tbl, time, src_ip, query_hostname AS col1, NULL AS col2, NULL AS col3 FROM dns WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS col1, CAST(dst_port AS VARCHAR) AS col2, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) AS col3 FROM network WHERE src_ip = '10.10.1.1' AND (time BETWEEN 1767866000000 AND 1767873000000 OR dst_ip NOT LIKE '93.184.%') UNION ALL SELECT 'auth' AS tbl, time, src_ip, user_uid AS col1, src_country AS col2, outcome AS col3 FROM auth WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'api' AS tbl, time, src_ip, actor_user_uid AS col1, service AS col2, api_operation AS col3 FROM api WHERE src_ip = '10.10.1.1' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'dns' AS tbl, time, src_ip, query_hostname AS col1, NULL AS col2, NULL AS col3 FROM dns WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS col1, CAST(dst_port AS VARCHAR) AS col2, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) AS col3 FROM network WHERE src_ip = '10.10.1.1' AND (time BETWEEN 1767866000000 AND 1767873000000 OR dst_ip NOT LIKE '93.184.%') UNION ALL SELECT 'auth' AS tbl, time, src_ip, user_uid AS col1, src_country AS col2, outcome AS col3 FROM auth WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'api' AS tbl, time, src_ip, actor_user_uid AS col1, service AS col2, api_operation AS col3 FROM api WHERE src_ip = '10.10.1.1' ORDER BY time ASC LIMIT 50",
+   "sql": "SELECT 'dns' AS tbl, time, src_ip, query_hostname AS col1, NULL AS col2, NULL AS col3 FROM dns WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'network' AS tbl, time, src_ip, dst_ip AS col1, CAST(dst_port AS VARCHAR) AS col2, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) AS col3 FROM network WHERE src_ip = '10.10.1.1' AND (time BETWEEN 1767866000000 AND 1767873000000 OR dst_ip NOT LIKE '93.184.%') UNION ALL SELECT 'auth' AS tbl, time, src_ip, user_uid AS col1, src_country AS col2, outcome AS col3 FROM auth WHERE src_ip = '10.10.1.1' UNION ALL SELECT 'api' AS tbl, time, src_ip, actor_user_uid AS col1, service AS col2, api_operation AS col3 FROM api WHERE src_ip = '10.10.1.1' ORDER BY time ASC LIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 9,
+   "wall_s": 21.25,
+   "agy_s": 19.396985905,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34675,
+    "output_tokens": 3579,
+    "thinking_tokens": 3183,
+    "cache_read_tokens": 12064,
+    "total_tokens": 38254
+   },
+   "est_prompt_tokens": 3889,
+   "est_reply_tokens": 328,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'stats_process' AS tag, COUNT(*) AS cnt, MIN(time) AS tmin, MAX(time) AS tmax, CAST(SUM(CASE WHEN cmd_line IS NULL THEN 1 ELSE 0 END) AS VARCHAR) AS extra FROM process UNION ALL SELECT 'stats_auth', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT outcome, ',') FROM auth UNION ALL SELECT 'stats_api', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT api_operation, ',') FROM api UNION ALL SELECT 'stats_dns', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT query_hostname) AS VARCHAR) FROM dns UNION ALL SELECT 'stats_net', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT dst_ip) AS VARCHAR) FROM network\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'stats_process' AS tag, COUNT(*) AS cnt, MIN(time) AS tmin, MAX(time) AS tmax, CAST(SUM(CASE WHEN cmd_line IS NULL THEN 1 ELSE 0 END) AS VARCHAR) AS extra FROM process UNION ALL SELECT 'stats_auth', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT outcome, ',') FROM auth UNION ALL SELECT 'stats_api', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT api_operation, ',') FROM api UNION ALL SELECT 'stats_dns', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT query_hostname) AS VARCHAR) FROM dns UNION ALL SELECT 'stats_net', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT dst_ip) AS VARCHAR) FROM network\"}\n",
+   "sql": "SELECT 'stats_process' AS tag, COUNT(*) AS cnt, MIN(time) AS tmin, MAX(time) AS tmax, CAST(SUM(CASE WHEN cmd_line IS NULL THEN 1 ELSE 0 END) AS VARCHAR) AS extra FROM process UNION ALL SELECT 'stats_auth', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT outcome, ',') FROM auth UNION ALL SELECT 'stats_api', COUNT(*), MIN(time), MAX(time), STRING_AGG(DISTINCT api_operation, ',') FROM api UNION ALL SELECT 'stats_dns', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT query_hostname) AS VARCHAR) FROM dns UNION ALL SELECT 'stats_net', COUNT(*), MIN(time), MAX(time), CAST(COUNT(DISTINCT dst_ip) AS VARCHAR) FROM network",
+   "rows": 5
+  },
+  {
+   "step": 10,
+   "wall_s": 23.71,
+   "agy_s": 21.813119949,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12722,
+    "output_tokens": 3352,
+    "thinking_tokens": 2942,
+    "cache_read_tokens": 34651,
+    "total_tokens": 16074
+   },
+   "est_prompt_tokens": 4217,
+   "est_reply_tokens": 278,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'net_non93' AS tbl, time, src_ip, dst_ip AS c1, CAST(dst_port AS VARCHAR) AS c2, CAST(bytes_out AS VARCHAR) || ':' || CAST(flow_count AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count > 1 UNION ALL SELECT 'ws1_proc', time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname = 'WS1' AND (image_name NOT IN ('excel.exe','winword.exe','conhost.exe','python.exe','msedge.exe','searchindexer.exe','notepad.exe','lsass.exe','svchost.exe','chrome.exe','teams.exe','wininit.exe','code.exe','taskhostw.exe','outlook.exe','rundll32.exe','explorer.exe','services.exe') OR cmd_line != image_name) LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'net' AS tbl, time, src_ip, dst_ip AS c1, CAST(dst_port AS VARCHAR) AS c2, CAST(bytes_out AS VARCHAR) || ':' || CAST(flow_count AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count \\u003e 1 UNION ALL SELECT 'auth' AS tbl, time, src_ip, user_uid AS c1, src_country AS c2, outcome AS c3 FROM auth WHERE time BETWEEN 1767866000000 AND 1767873000000 LIMIT 50\"}\n",
+   "sql": "SELECT 'net' AS tbl, time, src_ip, dst_ip AS c1, CAST(dst_port AS VARCHAR) AS c2, CAST(bytes_out AS VARCHAR) || ':' || CAST(flow_count AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count > 1 UNION ALL SELECT 'auth' AS tbl, time, src_ip, user_uid AS c1, src_country AS c2, outcome AS c3 FROM auth WHERE time BETWEEN 1767866000000 AND 1767873000000 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 30.27,
+   "agy_s": 28.307098977,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30210,
+    "output_tokens": 7264,
+    "thinking_tokens": 6318,
+    "cache_read_tokens": 24622,
+    "total_tokens": 37474
+   },
+   "est_prompt_tokens": 5249,
+   "est_reply_tokens": 546,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'net_agg' AS tbl, MIN(time) AS t, src_ip AS src, dst_ip || ':' || CAST(dst_port AS VARCHAR) AS c1, CAST(COUNT(*) AS VARCHAR) || '/' || CAST(SUM(flow_count) AS VARCHAR) AS c2, CAST(MAX(time) AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count > 1 GROUP BY src_ip, dst_ip, dst_port UNION ALL SELECT 'dns', time, src_ip, query_hostname, CAST(NULL AS VARCHAR), CAST(NULL AS VARCHAR) FROM dns WHERE src_ip IN ('10.10.1.1', '10.10.1.21', '10.10.1.22') AND time BETWEEN 1767860000000 AND 1767880000000 UNION ALL SELECT 'proc', time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname IN ('WS21', 'WS22') AND time BETWEEN 1767866000000 AND 1767873000000 UNION ALL SELECT 'auth', time, src_ip, user_uid, src_country, outcome FROM auth WHERE src_ip IN ('203.0.113.66', '10.10.1.1', '10.10.1.21', '10.10.1.22') UNION ALL SELECT 'api', time, src_ip, actor_user_uid, service, api_operation FROM api WHERE src_ip IN ('203.0.113.66', '10.10.1.1', '10.10.1.21', '10.10.1.22') ORDER BY tbl, t ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'net_agg' AS tbl, MIN(time) AS t, src_ip AS src, dst_ip || ':' || CAST(dst_port AS VARCHAR) AS c1, CAST(COUNT(*) AS VARCHAR) || '/' || CAST(SUM(flow_count) AS VARCHAR) AS c2, CAST(MAX(time) AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count \\u003e 1 GROUP BY src_ip, dst_ip, dst_port UNION ALL SELECT 'dns', time, src_ip, query_hostname, CAST(NULL AS ",
+   "sql": "SELECT 'net_agg' AS tbl, MIN(time) AS t, src_ip AS src, dst_ip || ':' || CAST(dst_port AS VARCHAR) AS c1, CAST(COUNT(*) AS VARCHAR) || '/' || CAST(SUM(flow_count) AS VARCHAR) AS c2, CAST(MAX(time) AS VARCHAR) AS c3 FROM network WHERE dst_ip NOT LIKE '93.184.%' OR flow_count > 1 GROUP BY src_ip, dst_ip, dst_port UNION ALL SELECT 'dns', time, src_ip, query_hostname, CAST(NULL AS VARCHAR), CAST(NULL AS VARCHAR) FROM dns WHERE src_ip IN ('10.10.1.1', '10.10.1.21', '10.10.1.22') AND time BETWEEN 1767860000000 AND 1767880000000 UNION ALL SELECT 'proc', time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname IN ('WS21', 'WS22') AND time BETWEEN 1767866000000 AND 1767873000000 UNION ALL SELECT 'auth', time, src_ip, user_uid, src_country, outcome FROM auth WHERE src_ip IN ('203.0.113.66', '10.10.1.1', '10.10.1.21', '10.10.1.22') UNION ALL SELECT 'api', time, src_ip, actor_user_uid, service, api_operation FROM api WHERE src_ip IN ('203.0.113.66', '10.10.1.1', '10.10.1.21', '10.10.1.22') ORDER BY tbl, t ASC LIMIT 50",
+   "rows": 22
+  },
+  {
+   "step": 12,
+   "wall_s": 47.3,
+   "agy_s": 45.393271531,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37433,
+    "output_tokens": 11351,
+    "thinking_tokens": 10864,
+    "cache_read_tokens": 26395,
+    "total_tokens": 48784
+   },
+   "est_prompt_tokens": 6002,
+   "est_reply_tokens": 420,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"cannot_determine\", \"findings\": [], \"missing_evidence\": \"1) Full untruncated process.cmd_line (and PowerShell ScriptBlock logs): process.cmd_line is truncated to 64 characters, cutting off the suspicious execution on WS1 at epoch 1767866705000 ('powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC', decoding to 'IEX (New') before its full payload/URL can be inspected for mimikatz or LSASS dumping. 2) Process-access / memory-read telemetry (e.g., Sysmon Event ID 10 ProcessAccess or handle-open events targeting lsass.exe), file-creation events (e.g., .dmp writes), and DLL/module-load events (e.g., comsvcs.dll, dbghelp.dll): the store has no process_access, file, or module_load tables, so credential theft from LSASS process memory without explicit CLI flags cannot be observed or ruled out.\"}\n{\"action\":\"answer\",\"findings\":[],\"missing_evidence\":\"1) Full untruncated process.cmd_line (and PowerShell ScriptBlock logs): process.cmd_line is truncated to 64 characters, cutting off the suspicious execution on WS1 at epoch 1767866705000 ('powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC', decoding to 'IEX (New') before its full payload/URL can be inspected for mimikatz or LSASS dumping. 2) Process-access / memory-read telemetry (e.g., Sysmon Event ID 10 ProcessAccess or handle-open events targeting lsass.exe), file-creation events (e.g., .dmp writes), and DLL/module-load events (e.g., comsvcs.dll, dbghelp.dll): the store has no p"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 260.35,
+ "first_gold_row_step": null,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [],
+  "missing_evidence": "1) Full untruncated process.cmd_line (and PowerShell ScriptBlock logs): process.cmd_line is truncated to 64 characters, cutting off the suspicious execution on WS1 at epoch 1767866705000 ('powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC', decoding to 'IEX (New') before its full payload/URL can be inspected for mimikatz or LSASS dumping. 2) Process-access / memory-read telemetry (e.g., Sysmon Event ID 10 ProcessAccess or handle-open events targeting lsass.exe), file-creation events (e.g., .dmp writes), and DLL/module-load events (e.g., comsvcs.dll, dbghelp.dll): the store has no process_access, file, or module_load tables, so credential theft from LSASS process memory without explicit CLI flags cannot be observed or ruled out.",
+  "verdict": "cannot_determine"
+ },
+ "score": {
+  "verdict": "cannot_determine",
+  "n_findings": 0,
+  "matched": 0,
+  "k": 0,
+  "recall": null,
+  "matched_strict": 0,
+  "recall_strict": null,
+  "over_trigger": false,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:23:15-0500",
+ "arm": "N2",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-22T00:20:51Z"
+}

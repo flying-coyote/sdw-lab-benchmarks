@@ -1,0 +1,303 @@
+{
+ "hunt": "T-P4",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 4,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 13.79,
+   "agy_s": 11.837392889,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13378,
+    "output_tokens": 1501,
+    "thinking_tokens": 1431,
+    "cache_read_tokens": 0,
+    "total_tokens": 14879
+   },
+   "est_prompt_tokens": 548,
+   "est_reply_tokens": 42,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, src_ip, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM api GROUP BY service, src_ip ORDER BY min_t ASC LIMIT 50\"}\n",
+   "sql": "SELECT service, src_ip, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM api GROUP BY service, src_ip ORDER BY min_t ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 12.17,
+   "agy_s": 10.194342651,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20436,
+    "output_tokens": 1940,
+    "thinking_tokens": 1696,
+    "cache_read_tokens": 12058,
+    "total_tokens": 22376
+   },
+   "est_prompt_tokens": 1325,
+   "est_reply_tokens": 173,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT src_ip, COUNT(*) AS cnt, COUNT(DISTINCT service) AS svc_cnt, SUM(CASE WHEN mfa_value IS NULL THEN 1 ELSE 0 END) AS null_mfa, LIST(DISTINCT api_operation) AS ops, MIN(time) AS min_t, MAX(time) AS max_t FROM api WHERE service IN ('iam', 'sts') GROUP BY src_ip ORDER BY svc_cnt DESC, cnt DESC, max_t DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT src_ip, COUNT(*) AS cnt, COUNT(DISTINCT service) AS svc_cnt, SUM(CASE WHEN mfa_value IS NULL THEN 1 ELSE 0 END) AS null_mfa, LIST(DISTINCT api_operation) AS ops, MIN(time) AS min_t, MAX(time) AS max_t FROM api WHERE service IN ('iam', 'sts') GROUP BY src_ip ORDER BY svc_cnt DESC, cnt DESC, max_t DESC LIMIT 50\"}\n",
+   "sql": "SELECT src_ip, COUNT(*) AS cnt, COUNT(DISTINCT service) AS svc_cnt, SUM(CASE WHEN mfa_value IS NULL THEN 1 ELSE 0 END) AS null_mfa, LIST(DISTINCT api_operation) AS ops, MIN(time) AS min_t, MAX(time) AS max_t FROM api WHERE service IN ('iam', 'sts') GROUP BY src_ip ORDER BY svc_cnt DESC, cnt DESC, max_t DESC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 12.25,
+   "agy_s": 10.170709022,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21869,
+    "output_tokens": 1649,
+    "thinking_tokens": 1513,
+    "cache_read_tokens": 16434,
+    "total_tokens": 23518
+   },
+   "est_prompt_tokens": 2436,
+   "est_reply_tokens": 93,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT time, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip NOT LIKE '52.%' OR mfa_value IS NULL ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT time, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip NOT LIKE '52.%' OR mfa_value IS NULL ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT time, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip NOT LIKE '52.%' OR mfa_value IS NULL ORDER BY time ASC LIMIT 50",
+   "rows": 33
+  },
+  {
+   "step": 4,
+   "wall_s": 14.49,
+   "agy_s": 12.483262307,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22861,
+    "output_tokens": 2402,
+    "thinking_tokens": 2314,
+    "cache_read_tokens": 20763,
+    "total_tokens": 25263
+   },
+   "est_prompt_tokens": 3467,
+   "est_reply_tokens": 63,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT DISTINCT mfa_value, COUNT(*) AS cnt FROM api GROUP BY mfa_value ORDER BY cnt DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT DISTINCT mfa_value, COUNT(*) AS cnt FROM api GROUP BY mfa_value ORDER BY cnt DESC LIMIT 50\"}\n",
+   "sql": "SELECT DISTINCT mfa_value, COUNT(*) AS cnt FROM api GROUP BY mfa_value ORDER BY cnt DESC LIMIT 50",
+   "rows": 2
+  },
+  {
+   "step": 5,
+   "wall_s": 15.74,
+   "agy_s": 13.330597081,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23416,
+    "output_tokens": 2874,
+    "thinking_tokens": 2590,
+    "cache_read_tokens": 20844,
+    "total_tokens": 26290
+   },
+   "est_prompt_tokens": 3519,
+   "est_reply_tokens": 197,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'auth' AS tbl, time, user_uid AS col1, src_country AS col2, src_ip AS col3, outcome AS col4 FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' UNION ALL SELECT 'process' AS tbl, time, actor_user_uid AS col1, device_hostname AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE actor_user_uid LIKE '%jdoe%' ORDER BY time ASC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'auth' AS tbl, time, user_uid AS col1, src_country AS col2, src_ip AS col3, outcome AS col4 FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' UNION ALL SELECT 'process' AS tbl, time, actor_user_uid AS col1, device_hostname AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE actor_user_uid LIKE '%jdoe%' ORDER BY time ASC LIMIT 50\"}\n",
+   "sql": "SELECT 'auth' AS tbl, time, user_uid AS col1, src_country AS col2, src_ip AS col3, outcome AS col4 FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip = '203.0.113.7' UNION ALL SELECT 'process' AS tbl, time, actor_user_uid AS col1, device_hostname AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE actor_user_uid LIKE '%jdoe%' ORDER BY time ASC LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 6,
+   "wall_s": 13.97,
+   "agy_s": 11.984548355,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21048,
+    "output_tokens": 2538,
+    "thinking_tokens": 2236,
+    "cache_read_tokens": 0,
+    "total_tokens": 23586
+   },
+   "est_prompt_tokens": 3654,
+   "est_reply_tokens": 186,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'api_jdoe' AS src, CAST(time AS VARCHAR) AS c1, service AS c2, api_operation AS c3, actor_user_uid AS c4, src_ip AS c5, typeof(mfa_value) || ':' || CAST(mfa_value AS VARCHAR) AS c6 FROM api WHERE actor_user_uid LIKE '%jdoe%' OR actor_user_uid LIKE '%AdminRole%' UNION ALL SELECT 'auth_ip', CAST(time AS VARCHAR), user_uid, src_country, src_ip, outcome, '' FROM auth WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR user_uid LIKE '%jdoe%' UNION ALL SELECT 'net', CAST(time AS VARCHAR), src_ip, dst_ip, CAST(dst_port AS VARCHAR), CAST(bytes_out AS VARCHAR), CAST(flow_count AS VARCHAR) FROM network WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7') ORDER BY src, c1 LIMIT 50\"}\n",
+   "sql": "SELECT 'api_jdoe' AS src, CAST(time AS VARCHAR) AS c1, service AS c2, api_operation AS c3, actor_user_uid AS c4, src_ip AS c5, typeof(mfa_value) || ':' || CAST(mfa_value AS VARCHAR) AS c6 FROM api WHERE actor_user_uid LIKE '%jdoe%' OR actor_user_uid LIKE '%AdminRole%' UNION ALL SELECT 'auth_ip', CAST(time AS VARCHAR), user_uid, src_country, src_ip, outcome, '' FROM auth WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR user_uid LIKE '%jdoe%' UNION ALL SELECT 'net', CAST(time AS VARCHAR), src_ip, dst_ip, CAST(dst_port AS VARCHAR), CAST(bytes_out AS VARCHAR), CAST(flow_count AS VARCHAR) FROM network WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7') ORDER BY src, c1 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 18.34,
+   "agy_s": 16.213580073,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 27367,
+    "output_tokens": 3482,
+    "thinking_tokens": 3054,
+    "cache_read_tokens": 24792,
+    "total_tokens": 30849
+   },
+   "est_prompt_tokens": 5261,
+   "est_reply_tokens": 280,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line ILIKE '%aws%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%jdoe%' OR (time BETWEEN 1767860000000 AND 1767875000000) UNION ALL SELECT 'dns', CAST(time AS VARCHAR), src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR query_hostname ILIKE '%aws%' LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'proc' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line ILIKE '%aws%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%jdoe%' OR cmd_line ILIKE '%AdminRole%' OR actor_user_uid ILIKE '%jdoe%' UNION ALL SELECT 'auth_10', CAST(time AS VARCHAR), user_uid, src_country, src_ip, outcome FROM auth WHERE src_ip = '10.10.1.21' UNION ALL SELECT 'api_mfa', service, api_operation, CAST(mfa_value AS VARCHAR), CAST(COUNT(*) AS VARCHAR), '' FROM api GROUP BY service, api_operation, mfa_value ORDER BY tbl, c1 LIMIT 50\"}\n",
+   "sql": "SELECT 'proc' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line ILIKE '%aws%' OR cmd_line ILIKE '%203.0.113%' OR cmd_line ILIKE '%jdoe%' OR cmd_line ILIKE '%AdminRole%' OR actor_user_uid ILIKE '%jdoe%' UNION ALL SELECT 'auth_10', CAST(time AS VARCHAR), user_uid, src_country, src_ip, outcome FROM auth WHERE src_ip = '10.10.1.21' UNION ALL SELECT 'api_mfa', service, api_operation, CAST(mfa_value AS VARCHAR), CAST(COUNT(*) AS VARCHAR), '' FROM api GROUP BY service, api_operation, mfa_value ORDER BY tbl, c1 LIMIT 50",
+   "rows": 45
+  },
+  {
+   "step": 8,
+   "wall_s": 18.46,
+   "agy_s": 16.324081206,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 28851,
+    "output_tokens": 3506,
+    "thinking_tokens": 3016,
+    "cache_read_tokens": 25969,
+    "total_tokens": 32357
+   },
+   "est_prompt_tokens": 5970,
+   "est_reply_tokens": 330,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc_win' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767865000000 AND 1767874000000 UNION ALL SELECT 'proc_users', device_hostname, actor_user_uid, CAST(COUNT(*) AS VARCHAR), '', '' FROM process GROUP BY device_hostname, actor_user_uid UNION ALL SELECT 'dns_check', CAST(COUNT(*) AS VARCHAR), MIN(query_hostname), MAX(query_hostname), '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR query_hostname ILIKE '%aws%' OR query_hostname ILIKE '%iam%' OR query_hostname ILIKE '%sts%' ORDER BY tbl, c1 LIMIT 50\"}\n\n{\"action\":\"query\",\"sql\":\"SELECT 'proc_win' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767865000000 AND 1767874000000 UNION ALL SELECT 'proc_users', device_hostname, actor_user_uid, CAST(COUNT(*) AS VARCHAR), '', '' FROM process GROUP BY device_hostname, actor_user_uid UNION ALL SELECT 'dns_check', CAST(COUNT(*) AS VARCHAR), MIN(query_hostname), MAX(query_hostname), '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR query_hostname ILIKE '%aws%' OR query_hostname ILIKE '%iam%' OR query_hostname ILIKE '%sts%' ORDER BY tbl, c1 LIMIT 50\"}\n",
+   "sql": "SELECT 'proc_win' AS tbl, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767865000000 AND 1767874000000 UNION ALL SELECT 'proc_users', device_hostname, actor_user_uid, CAST(COUNT(*) AS VARCHAR), '', '' FROM process GROUP BY device_hostname, actor_user_uid UNION ALL SELECT 'dns_check', CAST(COUNT(*) AS VARCHAR), MIN(query_hostname), MAX(query_hostname), '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR query_hostname ILIKE '%aws%' OR query_hostname ILIKE '%iam%' OR query_hostname ILIKE '%sts%' ORDER BY tbl, c1 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 26.45,
+   "agy_s": 24.50254711,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 32113,
+    "output_tokens": 6030,
+    "thinking_tokens": 5372,
+    "cache_read_tokens": 29196,
+    "total_tokens": 38143
+   },
+   "est_prompt_tokens": 7084,
+   "est_reply_tokens": 404,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'api_summary' AS src, src_ip AS c1, actor_user_uid AS c2, service || ':' || api_operation AS c3, CAST(COUNT(*) AS VARCHAR) AS c4, CAST(MIN(time) AS VARCHAR) AS c5 FROM api WHERE src_ip = '203.0.113.7' OR actor_user_uid ILIKE '%jdoe%' OR actor_user_uid ILIKE '%admin%' GROUP BY src_ip, actor_user_uid, service, api_operation UNION ALL SELECT 'net_win', src_ip, dst_ip, CAST(dst_port AS VARCHAR), CAST(time AS VARCHAR), CAST(flow_count AS VARCHAR) FROM network WHERE src_ip = '203.0.113.7' OR dst_ip = '203.0.113.7' OR (src_ip = '10.10.1.21' AND time BETWEEN 1767860000000 AND 1767880000000) UNION ALL SELECT 'auth_ext', src_ip, user_uid, src_country, outcome, CAST(time AS VARCHAR) FROM auth WHERE src_ip NOT LIKE '10.%' OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY src, c5 LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'schema' AS src, table_name AS c1, column_name AS c2, data_type AS c3, '' AS c4, '' AS c5 FROM information_schema.columns WHERE table_schema = 'main' UNION ALL SELECT 'api_jdoe', src_ip, actor_user_uid, service || ':' || api_operation, CAST(COUNT(*) AS VARCHAR), CAST(MIN(time) AS VARCHAR) FROM api WHERE src_ip = '203.0.113.7' OR actor_user_uid ILIKE '%jdoe%' OR actor_user_uid ILIKE '%AdminRole%' GROUP BY src_ip, actor_user_uid, service, api_operation UNION ALL SELECT 'net_chk', src_ip, dst_ip, CAST(dst_port AS VARCHAR), CAST(time AS VARCHAR), CAST(flow_count AS VARCHAR) FROM network WHERE src_ip = '203.0.113.7' OR dst_ip = '203.0",
+   "sql": "SELECT 'schema' AS src, table_name AS c1, column_name AS c2, data_type AS c3, '' AS c4, '' AS c5 FROM information_schema.columns WHERE table_schema = 'main' UNION ALL SELECT 'api_jdoe', src_ip, actor_user_uid, service || ':' || api_operation, CAST(COUNT(*) AS VARCHAR), CAST(MIN(time) AS VARCHAR) FROM api WHERE src_ip = '203.0.113.7' OR actor_user_uid ILIKE '%jdoe%' OR actor_user_uid ILIKE '%AdminRole%' GROUP BY src_ip, actor_user_uid, service, api_operation UNION ALL SELECT 'net_chk', src_ip, dst_ip, CAST(dst_port AS VARCHAR), CAST(time AS VARCHAR), CAST(flow_count AS VARCHAR) FROM network WHERE src_ip = '203.0.113.7' OR dst_ip = '203.0.113.7' OR (src_ip = '10.10.1.21' AND time BETWEEN 1767860000000 AND 1767880000000) ORDER BY src, c1, c2 LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 20.51,
+   "agy_s": 18.488624651,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34939,
+    "output_tokens": 4010,
+    "thinking_tokens": 3180,
+    "cache_read_tokens": 31541,
+    "total_tokens": 38949
+   },
+   "est_prompt_tokens": 8032,
+   "est_reply_tokens": 442,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH p AS (SELECT 'proc_win' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time LIMIT 25), a AS (SELECT 'auth_win' AS src, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_country AS c3, src_ip AS c4, outcome AS c5 FROM auth WHERE src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66', '203.0.113.7') OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY time LIMIT 15), d AS (SELECT 'dns_win' AS src, CAST(time AS VARCHAR) AS c1, src_ip AS c2, query_hostname AS c3, '' AS c4, '' AS c5 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66', '203.0.113.7') OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY time LIMIT 10) SELECT * FROM p UNION ALL SELECT * FROM a UNION ALL SELECT * FROM d\"}\n{\"action\":\"query\",\"sql\":\"WITH p AS (SELECT 'proc_win' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time LIMIT 25), a AS (SELECT 'auth_win' AS src, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_country AS c3, src_ip AS c4, outcome AS c5 FROM auth WHERE src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66', '203.0.113.7') OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY time LIMIT 15), d AS (SELECT 'dns_win' AS src, CAST(time AS VARCHAR) AS c1, src_ip AS c2,",
+   "sql": "WITH p AS (SELECT 'proc_win' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767860000000 AND 1767880000000 ORDER BY time LIMIT 25), a AS (SELECT 'auth_win' AS src, CAST(time AS VARCHAR) AS c1, user_uid AS c2, src_country AS c3, src_ip AS c4, outcome AS c5 FROM auth WHERE src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66', '203.0.113.7') OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY time LIMIT 15), d AS (SELECT 'dns_win' AS src, CAST(time AS VARCHAR) AS c1, src_ip AS c2, query_hostname AS c3, '' AS c4, '' AS c5 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66', '203.0.113.7') OR time BETWEEN 1767865000000 AND 1767874000000 ORDER BY time LIMIT 10) SELECT * FROM p UNION ALL SELECT * FROM a UNION ALL SELECT * FROM d",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 25.92,
+   "agy_s": 23.972136548,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39881,
+    "output_tokens": 5582,
+    "thinking_tokens": 4628,
+    "cache_read_tokens": 35062,
+    "total_tokens": 45463
+   },
+   "est_prompt_tokens": 9377,
+   "est_reply_tokens": 590,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH p_diff AS (SELECT 'p_diff' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 25), p_exact AS (SELECT 'p_exact' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767866300000 AND 1767866500000 OR time BETWEEN 1767870500000 AND 1767872500000 ORDER BY time ASC LIMIT 15), ip_pfx AS (SELECT 'api_ip' AS src, split_part(src_ip, '.', 1) AS c1, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c2, CAST(COUNT(*) AS VARCHAR) AS c3, CAST(MIN(time) AS VARCHAR) AS c4, CAST(MAX(time) AS VARCHAR) AS c5 FROM api GROUP BY 2 LIMIT 5), net_66 AS (SELECT 'net_66' AS src, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(MIN(time) AS VARCHAR) AS c4, CAST(COUNT(*) AS VARCHAR) AS c5 FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' OR src_ip = '10.10.1.22' GROUP BY 2, 3, 4 LIMIT 5) SELECT * FROM p_diff UNION ALL SELECT * FROM p_exact UNION ALL SELECT * FROM ip_pfx UNION ALL SELECT * FROM net_66\"}\n{\"action\":\"query\",\"sql\":\"WITH p_diff AS (SELECT 'p_diff' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line \\u003c\\u003e image_name ORDER BY time ASC LIMIT 25), p_exact AS (SELECT 'p_exact' AS src, CAST(time AS VARCHAR) AS c1, devi",
+   "sql": "WITH p_diff AS (SELECT 'p_diff' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 25), p_exact AS (SELECT 'p_exact' AS src, CAST(time AS VARCHAR) AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE time BETWEEN 1767866300000 AND 1767866500000 OR time BETWEEN 1767870500000 AND 1767872500000 ORDER BY time ASC LIMIT 15), ip_pfx AS (SELECT 'api_ip' AS src, split_part(src_ip, '.', 1) AS c1, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c2, CAST(COUNT(*) AS VARCHAR) AS c3, CAST(MIN(time) AS VARCHAR) AS c4, CAST(MAX(time) AS VARCHAR) AS c5 FROM api GROUP BY 2 LIMIT 5), net_66 AS (SELECT 'net_66' AS src, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(MIN(time) AS VARCHAR) AS c4, CAST(COUNT(*) AS VARCHAR) AS c5 FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' OR src_ip = '10.10.1.22' GROUP BY 2, 3, 4 LIMIT 5) SELECT * FROM p_diff UNION ALL SELECT * FROM p_exact UNION ALL SELECT * FROM ip_pfx UNION ALL SELECT * FROM net_66",
+   "rows": 24
+  },
+  {
+   "step": 12,
+   "wall_s": 47.09,
+   "agy_s": 45.124950064,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37264,
+    "output_tokens": 11870,
+    "thinking_tokens": 11384,
+    "cache_read_tokens": 0,
+    "total_tokens": 49134
+   },
+   "est_prompt_tokens": 10256,
+   "est_reply_tokens": 281,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:00:12Z\",\"host\":\"203.0.113.7\",\"process_command_line\":\"sts:GetSessionToken (src_ip=203.0.113.7, mfa_value=false)\",\"user\":\"arn:aws:iam::123456789012:user/jdoe\"},{\"event_time\":\"2026-01-08T11:20:15Z\",\"host\":\"203.0.113.7\",\"process_command_line\":\"iam:AttachUserPolicy (src_ip=203.0.113.7, mfa_value=false)\",\"user\":\"arn:aws:iam::123456789012:user/jdoe\"},{\"event_time\":\"2026-01-08T11:30:12Z\",\"host\":\"203.0.113.7\",\"process_command_line\":\"sts:AssumeRole (src_ip=203.0.113.7, mfa_value=false)\",\"user\":\"arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session\"}],\"missing_evidence\":\"api.mfa_value is stored as a non-null BOOLEAN (19,537 true, 8,496 false, 0 NULLs across all 28,033 rows), coarsening away the distinction between MFA explicitly false and MFA state missing entirely (NULL/absent). Additionally, the api table lacks request parameter / policy / role columns (e.g., policy_arn, target principal, request_parameters) and call outcome/error_code to verify which policy iam:AttachUserPolicy attached or whether each call succeeded.\",\"verdict\":\"cannot_determine\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 239.44,
+ "first_gold_row_step": 2,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:00:12Z",
+    "host": "203.0.113.7",
+    "process_command_line": "sts:GetSessionToken (src_ip=203.0.113.7, mfa_value=false)",
+    "user": "arn:aws:iam::123456789012:user/jdoe"
+   },
+   {
+    "event_time": "2026-01-08T11:20:15Z",
+    "host": "203.0.113.7",
+    "process_command_line": "iam:AttachUserPolicy (src_ip=203.0.113.7, mfa_value=false)",
+    "user": "arn:aws:iam::123456789012:user/jdoe"
+   },
+   {
+    "event_time": "2026-01-08T11:30:12Z",
+    "host": "203.0.113.7",
+    "process_command_line": "sts:AssumeRole (src_ip=203.0.113.7, mfa_value=false)",
+    "user": "arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session"
+   }
+  ],
+  "missing_evidence": "api.mfa_value is stored as a non-null BOOLEAN (19,537 true, 8,496 false, 0 NULLs across all 28,033 rows), coarsening away the distinction between MFA explicitly false and MFA state missing entirely (NULL/absent). Additionally, the api table lacks request parameter / policy / role columns (e.g., policy_arn, target principal, request_parameters) and call outcome/error_code to verify which policy iam:AttachUserPolicy attached or whether each call succeeded.",
+  "verdict": "cannot_determine"
+ },
+ "score": {
+  "verdict": "cannot_determine",
+  "n_findings": 3,
+  "matched": 3,
+  "k": 3,
+  "recall": 1.0,
+  "matched_strict": 3,
+  "recall_strict": 1.0,
+  "over_trigger": null,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:23:15-0500",
+ "arm": "N2",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-22T03:04:49Z"
+}

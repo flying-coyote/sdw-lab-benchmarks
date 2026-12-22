@@ -1,0 +1,304 @@
+{
+ "hunt": "T-P8",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 1,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 8.77,
+   "agy_s": 6.949204385,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12783,
+    "output_tokens": 1403,
+    "thinking_tokens": 1343,
+    "cache_read_tokens": 0,
+    "total_tokens": 14186
+   },
+   "est_prompt_tokens": 522,
+   "est_reply_tokens": 41,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, api_operation, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_value ORDER BY cnt DESC LIMIT 50\"}\n",
+   "sql": "SELECT service, api_operation, mfa_value, COUNT(*) AS cnt FROM api GROUP BY service, api_operation, mfa_value ORDER BY cnt DESC LIMIT 50",
+   "rows": 44
+  },
+  {
+   "step": 2,
+   "wall_s": 11.28,
+   "agy_s": 9.214661336,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13424,
+    "output_tokens": 2231,
+    "thinking_tokens": 2174,
+    "cache_read_tokens": 0,
+    "total_tokens": 15655
+   },
+   "est_prompt_tokens": 956,
+   "est_reply_tokens": 40,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns ORDER BY table_name, ordinal_position LIMIT 50\"}\n",
+   "sql": "SELECT table_name, column_name, data_type, is_nullable FROM information_schema.columns ORDER BY table_name, ordinal_position LIMIT 50",
+   "rows": 26
+  },
+  {
+   "step": 3,
+   "wall_s": 13.58,
+   "agy_s": 11.73177351,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13757,
+    "output_tokens": 2687,
+    "thinking_tokens": 2579,
+    "cache_read_tokens": 0,
+    "total_tokens": 16444
+   },
+   "est_prompt_tokens": 1234,
+   "est_reply_tokens": 78,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT service, api_operation, actor_user_uid, src_ip, mfa_value, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM api WHERE service = 'iam' AND api_operation IN ('CreatePolicyVersion', 'AttachUserPolicy') AND mfa_value IS NOT TRUE GROUP BY ALL ORDER BY cnt DESC LIMIT 50\"}\n",
+   "sql": "SELECT service, api_operation, actor_user_uid, src_ip, mfa_value, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM api WHERE service = 'iam' AND api_operation IN ('CreatePolicyVersion', 'AttachUserPolicy') AND mfa_value IS NOT TRUE GROUP BY ALL ORDER BY cnt DESC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 4,
+   "wall_s": 23.98,
+   "agy_s": 22.030112815,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20215,
+    "output_tokens": 4757,
+    "thinking_tokens": 4551,
+    "cache_read_tokens": 18051,
+    "total_tokens": 24972
+   },
+   "est_prompt_tokens": 2921,
+   "est_reply_tokens": 154,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT image_name, COUNT(*) AS cnt, MIN(cmd_line) AS sample_cmd FROM process GROUP BY image_name ORDER BY cnt DESC LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'null_mfa' AS k, COUNT(*)::VARCHAR AS v1, '' AS v2 FROM api WHERE mfa_value IS NULL UNION ALL SELECT 'api_ip_p1', split_part(src_ip, '.', 1), COUNT(*)::VARCHAR FROM api GROUP BY 2 UNION ALL SELECT 'api_actor_prefix', regexp_replace(actor_user_uid, '[0-9]+$', ''), COUNT(*)::VARCHAR FROM api GROUP BY 2 UNION ALL SELECT 'auth_summary', outcome || ':' || src_country, COUNT(*)::VARCHAR FROM auth GROUP BY 2 ORDER BY k, v1 LIMIT 50\"}\n",
+   "sql": "SELECT 'null_mfa' AS k, COUNT(*)::VARCHAR AS v1, '' AS v2 FROM api WHERE mfa_value IS NULL UNION ALL SELECT 'api_ip_p1', split_part(src_ip, '.', 1), COUNT(*)::VARCHAR FROM api GROUP BY 2 UNION ALL SELECT 'api_actor_prefix', regexp_replace(actor_user_uid, '[0-9]+$', ''), COUNT(*)::VARCHAR FROM api GROUP BY 2 UNION ALL SELECT 'auth_summary', outcome || ':' || src_country, COUNT(*)::VARCHAR FROM auth GROUP BY 2 ORDER BY k, v1 LIMIT 50",
+   "rows": 26
+  },
+  {
+   "step": 5,
+   "wall_s": 10.6,
+   "agy_s": 8.821867494,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21836,
+    "output_tokens": 1521,
+    "thinking_tokens": 1315,
+    "cache_read_tokens": 16573,
+    "total_tokens": 23357
+   },
+   "est_prompt_tokens": 3279,
+   "est_reply_tokens": 127,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT time, strftime(to_timestamp(time/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS ts, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip LIKE '203.%' OR actor_user_uid LIKE '%jdoe%' ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT time, strftime(to_timestamp(time/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS ts, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip LIKE '203.%' OR actor_user_uid LIKE '%jdoe%' ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT time, strftime(to_timestamp(time/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS ts, service, api_operation, actor_user_uid, src_ip, mfa_value FROM api WHERE src_ip LIKE '203.%' OR actor_user_uid LIKE '%jdoe%' ORDER BY time LIMIT 50",
+   "rows": 33
+  },
+  {
+   "step": 6,
+   "wall_s": 11.82,
+   "agy_s": 9.779922377,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25366,
+    "output_tokens": 2043,
+    "thinking_tokens": 1733,
+    "cache_read_tokens": 19609,
+    "total_tokens": 27409
+   },
+   "est_prompt_tokens": 4518,
+   "est_reply_tokens": 227,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'auth' AS tbl, time, user_uid, src_ip, src_country, outcome, '' AS extra FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip LIKE '203.%' UNION ALL SELECT 'process', time, actor_user_uid, device_hostname, image_name, cmd_line, '' FROM process WHERE actor_user_uid LIKE '%jdoe%' OR cmd_line LIKE '%jdoe%' OR cmd_line LIKE '%203.0.113%' OR cmd_line LIKE '%AttachUserPolicy%' OR cmd_line LIKE '%aws%' ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'auth' AS tbl, time, user_uid, src_ip, src_country, outcome, '' AS extra FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip LIKE '203.%' UNION ALL SELECT 'process', time, actor_user_uid, device_hostname, image_name, cmd_line, '' FROM process WHERE actor_user_uid LIKE '%jdoe%' OR cmd_line LIKE '%jdoe%' OR cmd_line LIKE '%203.0.113%' OR cmd_line LIKE '%AttachUserPolicy%' OR cmd_line LIKE '%aws%' ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT 'auth' AS tbl, time, user_uid, src_ip, src_country, outcome, '' AS extra FROM auth WHERE user_uid LIKE '%jdoe%' OR src_ip LIKE '203.%' UNION ALL SELECT 'process', time, actor_user_uid, device_hostname, image_name, cmd_line, '' FROM process WHERE actor_user_uid LIKE '%jdoe%' OR cmd_line LIKE '%jdoe%' OR cmd_line LIKE '%203.0.113%' OR cmd_line LIKE '%AttachUserPolicy%' OR cmd_line LIKE '%aws%' ORDER BY time LIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 7,
+   "wall_s": 14.06,
+   "agy_s": 12.111713472,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24030,
+    "output_tokens": 2605,
+    "thinking_tokens": 2179,
+    "cache_read_tokens": 21891,
+    "total_tokens": 26635
+   },
+   "est_prompt_tokens": 4675,
+   "est_reply_tokens": 276,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'process' AS tbl, time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname IN (SELECT DISTINCT device_hostname FROM process WHERE actor_user_uid LIKE '%jdoe%') OR time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'network', time, src_ip, dst_ip, dst_port::VARCHAR, bytes_out::VARCHAR || ':' || bytes_in::VARCHAR || ':' || flow_count::VARCHAR FROM network WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7') ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'process' AS tbl, time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname IN (SELECT DISTINCT device_hostname FROM process WHERE actor_user_uid LIKE '%jdoe%') OR time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'network', time, src_ip, dst_ip, dst_port::VARCHAR, bytes_out::VARCHAR || ':' || bytes_in::VARCHAR || ':' || flow_count::VARCHAR FROM network WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7') ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT 'process' AS tbl, time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE device_hostname IN (SELECT DISTINCT device_hostname FROM process WHERE actor_user_uid LIKE '%jdoe%') OR time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'network', time, src_ip, dst_ip, dst_port::VARCHAR, bytes_out::VARCHAR || ':' || bytes_in::VARCHAR || ':' || flow_count::VARCHAR FROM network WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7') ORDER BY time LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 14.95,
+   "agy_s": 13.105774403,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 27574,
+    "output_tokens": 2780,
+    "thinking_tokens": 2377,
+    "cache_read_tokens": 25394,
+    "total_tokens": 30354
+   },
+   "est_prompt_tokens": 5793,
+   "est_reply_tokens": 223,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'process' AS tbl, time, device_hostname, actor_user_uid, image_name, cmd_line FROM process WHERE time BETWEEN 1767865000000 AND 1767873000000 OR actor_user_uid LIKE '%jdoe%' ORDER BY time LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'process' AS tbl, time, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'dns', time, src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') AND time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'network', time, src_ip, dst_ip, dst_port::VARCHAR, bytes_out::VARCHAR || ':' || bytes_in::VARCHAR FROM network WHERE (src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7')) AND time BETWEEN 1767865000000 AND 1767873000000 ORDER BY time LIMIT 50\"}\n",
+   "sql": "SELECT 'process' AS tbl, time, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'dns', time, src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') AND time BETWEEN 1767865000000 AND 1767873000000 UNION ALL SELECT 'network', time, src_ip, dst_ip, dst_port::VARCHAR, bytes_out::VARCHAR || ':' || bytes_in::VARCHAR FROM network WHERE (src_ip IN ('10.10.1.21', '203.0.113.7') OR dst_ip IN ('10.10.1.21', '203.0.113.7')) AND time BETWEEN 1767865000000 AND 1767873000000 ORDER BY time LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 9,
+   "wall_s": 14.92,
+   "agy_s": 12.77239799,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31953,
+    "output_tokens": 2876,
+    "thinking_tokens": 2456,
+    "cache_read_tokens": 29470,
+    "total_tokens": 34829
+   },
+   "est_prompt_tokens": 7289,
+   "est_reply_tokens": 264,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc_diff' AS src, time::VARCHAR AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line <> image_name OR cmd_line IS NULL UNION ALL SELECT 'auth_10_21', time::VARCHAR, user_uid, src_ip, src_country, outcome FROM auth WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR user_uid LIKE '%jdoe%' UNION ALL SELECT 'dns_10_21', time::VARCHAR, src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'proc_diff' AS src, time::VARCHAR AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line \\u003c\\u003e image_name OR cmd_line IS NULL UNION ALL SELECT 'auth_10_21', time::VARCHAR, user_uid, src_ip, src_country, outcome FROM auth WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR user_uid LIKE '%jdoe%' UNION ALL SELECT 'dns_10_21', time::VARCHAR, src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50\"}\n",
+   "sql": "SELECT 'proc_diff' AS src, time::VARCHAR AS c1, device_hostname AS c2, actor_user_uid AS c3, image_name AS c4, cmd_line AS c5 FROM process WHERE cmd_line <> image_name OR cmd_line IS NULL UNION ALL SELECT 'auth_10_21', time::VARCHAR, user_uid, src_ip, src_country, outcome FROM auth WHERE src_ip IN ('10.10.1.21', '203.0.113.7') OR user_uid LIKE '%jdoe%' UNION ALL SELECT 'dns_10_21', time::VARCHAR, src_ip, query_hostname, '', '' FROM dns WHERE src_ip IN ('10.10.1.21', '203.0.113.7') LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 10,
+   "wall_s": 48.96,
+   "agy_s": 46.925271058999996,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39952,
+    "output_tokens": 10529,
+    "thinking_tokens": 10487,
+    "cache_read_tokens": 32047,
+    "total_tokens": 50481
+   },
+   "est_prompt_tokens": 8250,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 112.56,
+   "agy_s": 110.586767056,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 58118,
+    "output_tokens": 26863,
+    "thinking_tokens": 26813,
+    "cache_read_tokens": 32072,
+    "total_tokens": 84981
+   },
+   "est_prompt_tokens": 8268,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 55.06,
+   "agy_s": 53.061061487,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 76367,
+    "output_tokens": 12583,
+    "thinking_tokens": 11875,
+    "cache_read_tokens": 0,
+    "total_tokens": 88950
+   },
+   "est_prompt_tokens": 8292,
+   "est_reply_tokens": 461,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"cannot_determine\", \"missing_evidence\": \"api.mfa_value is a boolean column containing only True and False (0 NULL rows out of 28,033 total rows in api, including iam:AttachUserPolicy and iam:CreatePolicyVersion). Because the table does not preserve a missing/unrecorded state distinct from False (e.g., a nullable/tri-state MFA field or a separate MFA-presence/raw sessionContext column in api), it cannot be determined whether any privileged IAM change had its MFA state omitted rather than explicitly recorded as False.\", \"findings\": [{\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\", \"event_time\": \"2026-01-08T05:05:05Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T06:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T05:05:05Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T06:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"}],\"missing_evidence\":\"api.mfa_value is a BOOLEAN column containing only True and False (0 NULL rows across all 28,033 rows in api, including iam:AttachUserPolicy and iam:CreatePolicyVersio"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 340.74,
+ "first_gold_row_step": 5,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T05:05:05Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T06:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   }
+  ],
+  "missing_evidence": "api.mfa_value is a BOOLEAN column containing only True and False (0 NULL rows across all 28,033 rows in api, including iam:AttachUserPolicy and iam:CreatePolicyVersion). Because the store does not preserve a missing/unrecorded state distinct from False (e.g., a nullable/tri-state MFA field or a separate MFA-presence/raw sessionContext column in api), it cannot be determined whether any privileged IAM change had its MFA state omitted rather than explicitly recorded as False.",
+  "verdict": "cannot_determine"
+ },
+ "score": {
+  "verdict": "cannot_determine",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 1,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:23:15-0500",
+ "arm": "N2",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-21T22:33:45Z"
+}

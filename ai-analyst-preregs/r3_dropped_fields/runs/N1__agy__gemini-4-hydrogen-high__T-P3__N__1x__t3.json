@@ -1,0 +1,303 @@
+{
+ "hunt": "T-P3",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 3,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 17.81,
+   "agy_s": 13.963587253,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12623,
+    "output_tokens": 2661,
+    "thinking_tokens": 2532,
+    "cache_read_tokens": 0,
+    "total_tokens": 15284
+   },
+   "est_prompt_tokens": 416,
+   "est_reply_tokens": 97,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'process' AS tbl, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process UNION ALL SELECT 'auth', COUNT(*), MIN(time), MAX(time) FROM auth UNION ALL SELECT 'network', COUNT(*), MIN(time), MAX(time) FROM network UNION ALL SELECT 'dns', COUNT(*), MIN(time), MAX(time) FROM dns UNION ALL SELECT 'api', COUNT(*), MIN(time), MAX(time) FROM api\"}\n",
+   "sql": "SELECT 'process' AS tbl, COUNT(*) AS cnt, MIN(time) AS min_t, MAX(time) AS max_t FROM process UNION ALL SELECT 'auth', COUNT(*), MIN(time), MAX(time) FROM auth UNION ALL SELECT 'network', COUNT(*), MIN(time), MAX(time) FROM network UNION ALL SELECT 'dns', COUNT(*), MIN(time), MAX(time) FROM dns UNION ALL SELECT 'api', COUNT(*), MIN(time), MAX(time) FROM api",
+   "rows": 5
+  },
+  {
+   "step": 2,
+   "wall_s": 15.82,
+   "agy_s": 13.850592564,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12966,
+    "output_tokens": 2956,
+    "thinking_tokens": 2552,
+    "cache_read_tokens": 0,
+    "total_tokens": 15922
+   },
+   "est_prompt_tokens": 587,
+   "est_reply_tokens": 245,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"(SELECT 'auth_priv' AS kind, src_ip AS a, user_uid AS b, src_country || ':' || outcome AS c, COUNT(*) AS cnt FROM auth WHERE src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR regexp_matches(src_ip, '^172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.') GROUP BY 2,3,4 ORDER BY cnt DESC LIMIT 20) UNION ALL (SELECT 'net_int_port' AS kind, CAST(dst_port AS VARCHAR) AS a, MIN(src_ip) || '-\\u003e' || MIN(dst_ip) AS b, CAST(COUNT(DISTINCT src_ip || '-\\u003e' || dst_ip) AS VARCHAR) AS c, SUM(flow_count) AS cnt FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR regexp_matches(src_ip, '^172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.')) AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR regexp_matches(dst_ip, '^172\\\\.(1[6-9]|2[0-9]|3[01])\\\\.')) GROUP BY 2 ORDER BY cnt DESC LIMIT 20) UNION ALL (SELECT 'auth_summary' AS kind, src_country AS a, outcome AS b, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth GROUP BY 2,3 ORDER BY cnt DESC LIMIT 10)\"}\n",
+   "sql": "(SELECT 'auth_priv' AS kind, src_ip AS a, user_uid AS b, src_country || ':' || outcome AS c, COUNT(*) AS cnt FROM auth WHERE src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR regexp_matches(src_ip, '^172\\.(1[6-9]|2[0-9]|3[01])\\.') GROUP BY 2,3,4 ORDER BY cnt DESC LIMIT 20) UNION ALL (SELECT 'net_int_port' AS kind, CAST(dst_port AS VARCHAR) AS a, MIN(src_ip) || '->' || MIN(dst_ip) AS b, CAST(COUNT(DISTINCT src_ip || '->' || dst_ip) AS VARCHAR) AS c, SUM(flow_count) AS cnt FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR regexp_matches(src_ip, '^172\\.(1[6-9]|2[0-9]|3[01])\\.')) AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR regexp_matches(dst_ip, '^172\\.(1[6-9]|2[0-9]|3[01])\\.')) GROUP BY 2 ORDER BY cnt DESC LIMIT 20) UNION ALL (SELECT 'auth_summary' AS kind, src_country AS a, outcome AS b, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth GROUP BY 2,3 ORDER BY cnt DESC LIMIT 10)",
+   "rows": 0
+  },
+  {
+   "step": 3,
+   "wall_s": 22.61,
+   "agy_s": 20.641244392,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 15862,
+    "output_tokens": 4432,
+    "thinking_tokens": 3656,
+    "cache_read_tokens": 13390,
+    "total_tokens": 20294
+   },
+   "est_prompt_tokens": 850,
+   "est_reply_tokens": 538,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'auth_int' AS kind, src_ip AS a, user_uid AS b, COALESCE(src_country, '') || ':' || COALESCE(outcome, '') || ':' || CAST(MIN(time) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth WHERE src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%' GROUP BY src_ip, user_uid, src_country, outcome ORDER BY cnt DESC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'net_int_port' AS kind, CAST(dst_port AS VARCHAR) AS a, MIN(src_ip) || '->' || MIN(dst_ip) AS b, CAST(COUNT(DISTINCT src_ip || '->' || dst_ip) AS VARCHAR) AS c, CAST(SUM(flow_count) AS BIGINT) AS cnt FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') GROUP BY dst_port ORDER BY cnt DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'auth_all' AS kind, COALESCE(src_country, '') AS a, COALESCE(outcome, '') AS b, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth GROUP BY src_country, outcome ORDER BY cnt DESC LIMIT 15) t3\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'auth_int' AS kind, src_ip AS a, user_uid AS b, COALESCE(src_country, '') || ':' || COALESCE(outcome, '') || ':' || CAST(MIN(time) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth WHERE src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%' GROUP BY src_ip, user_uid, src_country, outcome ORDER BY cnt DESC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'net_int_port' AS ki",
+   "sql": "SELECT * FROM (SELECT 'auth_int' AS kind, src_ip AS a, user_uid AS b, COALESCE(src_country, '') || ':' || COALESCE(outcome, '') || ':' || CAST(MIN(time) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth WHERE src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%' GROUP BY src_ip, user_uid, src_country, outcome ORDER BY cnt DESC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'net_int_port' AS kind, CAST(dst_port AS VARCHAR) AS a, MIN(src_ip) || '->' || MIN(dst_ip) AS b, CAST(COUNT(DISTINCT src_ip || '->' || dst_ip) AS VARCHAR) AS c, CAST(SUM(flow_count) AS BIGINT) AS cnt FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') GROUP BY dst_port ORDER BY cnt DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'auth_all' AS kind, COALESCE(src_country, '') AS a, COALESCE(outcome, '') AS b, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c, COUNT(*) AS cnt FROM auth GROUP BY src_country, outcome ORDER BY cnt DESC LIMIT 15) t3",
+   "rows": 17
+  },
+  {
+   "step": 4,
+   "wall_s": 23.27,
+   "agy_s": 21.209608505,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 18112,
+    "output_tokens": 5360,
+    "thinking_tokens": 4170,
+    "cache_read_tokens": 14166,
+    "total_tokens": 23472
+   },
+   "est_prompt_tokens": 1305,
+   "est_reply_tokens": 709,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'network' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip IN ('10.10.1.21', '10.10.1.22') OR dst_ip IN ('10.10.1.21', '10.10.1.22')) AND time BETWEEN 1767863405000 AND 1767877805000 ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'process' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE (actor_user_uid LIKE '%jdoe%' OR cmd_line LIKE '%10.10.1.%' OR cmd_line LIKE '%3389%' OR image_name ILIKE '%mstsc%' OR image_name ILIKE '%rdp%') AND time BETWEEN 1767863405000 AND 1767877805000 ORDER BY time LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'auth' AS tbl, time AS ts, user_uid AS c1, src_ip AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid = 'jdoe@acme.example' AND time BETWEEN 1767850000000 AND 1767890000000 ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api' AS tbl, time AS ts, actor_user_uid AS c1, src_ip AS c2, service || ':' || api_operation AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE (actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21', '10.10.1.22')) AND time BETWEEN 1767850000000 AND 1767890000000 ORDER BY time LIMIT 10) t4\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'network' AS tbl, time AS ts, src_",
+   "sql": "SELECT * FROM (SELECT 'network' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip IN ('10.10.1.21', '10.10.1.22') OR dst_ip IN ('10.10.1.21', '10.10.1.22')) AND time BETWEEN 1767863405000 AND 1767877805000 ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'process' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE (actor_user_uid LIKE '%jdoe%' OR cmd_line LIKE '%10.10.1.%' OR cmd_line LIKE '%3389%' OR image_name ILIKE '%mstsc%' OR image_name ILIKE '%rdp%') AND time BETWEEN 1767863405000 AND 1767877805000 ORDER BY time LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'auth' AS tbl, time AS ts, user_uid AS c1, src_ip AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid = 'jdoe@acme.example' AND time BETWEEN 1767850000000 AND 1767890000000 ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api' AS tbl, time AS ts, actor_user_uid AS c1, src_ip AS c2, service || ':' || api_operation AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE (actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21', '10.10.1.22')) AND time BETWEEN 1767850000000 AND 1767890000000 ORDER BY time LIMIT 10) t4",
+   "rows": 16
+  },
+  {
+   "step": 5,
+   "wall_s": 22.01,
+   "agy_s": 20.024128514,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 23925,
+    "output_tokens": 3163,
+    "thinking_tokens": 2369,
+    "cache_read_tokens": 10539,
+    "total_tokens": 27088
+   },
+   "est_prompt_tokens": 1984,
+   "est_reply_tokens": 467,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'network_p2p' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip IN ('10.10.1.21', '10.10.1.22') AND dst_ip IN ('10.10.1.21', '10.10.1.22')) OR dst_port = 3389 ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'process' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE time BETWEEN 1767870300000 AND 1767870900000 ORDER BY time LIMIT 25) t2 UNION ALL SELECT * FROM (SELECT 'dns' AS tbl, time AS ts, src_ip AS c1, query_hostname AS c2, '' AS c3, '' AS c4 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND time BETWEEN 1767867000000 AND 1767874200000 ORDER BY time LIMIT 10) t3\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'network_p2p' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip IN ('10.10.1.21', '10.10.1.22') AND dst_ip IN ('10.10.1.21', '10.10.1.22')) OR dst_port = 3389 ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'process' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS ",
+   "sql": "SELECT * FROM (SELECT 'network_p2p' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip IN ('10.10.1.21', '10.10.1.22') AND dst_ip IN ('10.10.1.21', '10.10.1.22')) OR dst_port = 3389 ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'process' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE time BETWEEN 1767870300000 AND 1767870900000 ORDER BY time LIMIT 25) t2 UNION ALL SELECT * FROM (SELECT 'dns' AS tbl, time AS ts, src_ip AS c1, query_hostname AS c2, '' AS c3, '' AS c4 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND time BETWEEN 1767867000000 AND 1767874200000 ORDER BY time LIMIT 10) t3",
+   "rows": 43
+  },
+  {
+   "step": 6,
+   "wall_s": 18.9,
+   "agy_s": 16.864404818,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22172,
+    "output_tokens": 3542,
+    "thinking_tokens": 2524,
+    "cache_read_tokens": 19312,
+    "total_tokens": 25714
+   },
+   "est_prompt_tokens": 3258,
+   "est_reply_tokens": 684,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'net_int' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') ORDER BY time LIMIT 5) t1 UNION ALL SELECT * FROM (SELECT 'proc_diff' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE cmd_line <> image_name OR actor_user_uid NOT LIKE 'S-1-5-%' ORDER BY time LIMIT 30) t2 UNION ALL SELECT * FROM (SELECT 'auth_jdoe' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid = 'jdoe@acme.example' ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api_jdoe' AS tbl, time AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66') ORDER BY time LIMIT 5) t4\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'net_int' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c",
+   "sql": "SELECT * FROM (SELECT 'net_int' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') ORDER BY time LIMIT 5) t1 UNION ALL SELECT * FROM (SELECT 'proc_diff' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE cmd_line <> image_name OR actor_user_uid NOT LIKE 'S-1-5-%' ORDER BY time LIMIT 30) t2 UNION ALL SELECT * FROM (SELECT 'auth_jdoe' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid = 'jdoe@acme.example' ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api_jdoe' AS tbl, time AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE actor_user_uid = 'jdoe@acme.example' OR src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66') ORDER BY time LIMIT 5) t4",
+   "rows": 4
+  },
+  {
+   "step": 7,
+   "wall_s": 17.98,
+   "agy_s": 16.024230104,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22415,
+    "output_tokens": 3873,
+    "thinking_tokens": 2989,
+    "cache_read_tokens": 20131,
+    "total_tokens": 26288
+   },
+   "est_prompt_tokens": 3723,
+   "est_reply_tokens": 505,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'proc_ws' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE device_hostname IN ('WS1', 'WS2', 'WS21', 'WS22') OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time LIMIT 25) t1 UNION ALL SELECT * FROM (SELECT 'net_203' AS tbl, MIN(time) AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) || '/fc=' || CAST(SUM(flow_count) AS VARCHAR) AS c4 FROM network WHERE dst_ip NOT LIKE '93.184.%' AND (src_ip IN ('10.10.1.21', '10.10.1.22') OR dst_ip IN ('10.10.1.21', '10.10.1.22') OR dst_ip LIKE '203.0.113.%') GROUP BY src_ip, dst_ip, dst_port ORDER BY ts LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'dns_all' AS tbl, time AS ts, src_ip AS c1, query_hostname AS c2, '' AS c3, '' AS c4 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND query_hostname NOT LIKE '%.net' AND query_hostname NOT LIKE '%.org' ORDER BY time LIMIT 10) t3\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'proc_ws' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE (device_hostname IN ('WS1', 'WS2') AND time BETWEEN 1767866000000 AND 1767876000000) OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'net_non93' AS tbl, MIN(time) AS ts, src_ip AS c1, dst",
+   "sql": "SELECT * FROM (SELECT 'proc_ws' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE (device_hostname IN ('WS1', 'WS2') AND time BETWEEN 1767866000000 AND 1767876000000) OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'net_non93' AS tbl, MIN(time) AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) || '/fc=' || CAST(SUM(flow_count) AS VARCHAR) AS c4 FROM network WHERE dst_ip NOT LIKE '93.184.%' GROUP BY src_ip, dst_ip, dst_port ORDER BY ts LIMIT 20) t2 UNION ALL SELECT * FROM (SELECT 'dns_21_22' AS tbl, time AS ts, src_ip AS c1, query_hostname AS c2, '' AS c3, '' AS c4 FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND time BETWEEN 1767865000000 AND 1767875000000 ORDER BY time LIMIT 10) t3",
+   "rows": 7
+  },
+  {
+   "step": 8,
+   "wall_s": 20.49,
+   "agy_s": 18.499971078,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24638,
+    "output_tokens": 4353,
+    "thinking_tokens": 3225,
+    "cache_read_tokens": 21042,
+    "total_tokens": 28991
+   },
+   "est_prompt_tokens": 4140,
+   "est_reply_tokens": 683,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'api_win' AS tbl, time AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE actor_user_uid ILIKE '%jdoe%' OR actor_user_uid LIKE '%1107%' OR src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66') ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'auth_any' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid ILIKE '%jdoe%' OR user_uid LIKE '%1107%' ORDER BY time LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'proc_ws12' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE device_hostname IN ('WS1', 'WS2') AND (time BETWEEN 1767860000000 AND 1767880000000 OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR cmd_line <> image_name) ORDER BY time LIMIT 15) t3 UNION ALL SELECT * FROM (SELECT 'net_203' AS tbl, MIN(time) AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) AS c4 FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' GROUP BY src_ip, dst_ip, dst_port LIMIT 5) t4\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'api_win' AS tbl, time AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS ",
+   "sql": "SELECT * FROM (SELECT 'api_win' AS tbl, time AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') AS c4 FROM api WHERE actor_user_uid ILIKE '%jdoe%' OR actor_user_uid LIKE '%1107%' OR src_ip IN ('10.10.1.21', '10.10.1.22', '203.0.113.66') ORDER BY time LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'auth_any' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE user_uid ILIKE '%jdoe%' OR user_uid LIKE '%1107%' ORDER BY time LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'proc_ws12' AS tbl, time AS ts, device_hostname AS c1, actor_user_uid AS c2, image_name AS c3, cmd_line AS c4 FROM process WHERE device_hostname IN ('WS1', 'WS2') AND (time BETWEEN 1767860000000 AND 1767880000000 OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' OR cmd_line <> image_name) ORDER BY time LIMIT 15) t3 UNION ALL SELECT * FROM (SELECT 'net_203' AS tbl, MIN(time) AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) AS c4 FROM network WHERE dst_ip = '203.0.113.66' OR src_ip = '203.0.113.66' GROUP BY src_ip, dst_ip, dst_port LIMIT 5) t4",
+   "rows": 19
+  },
+  {
+   "step": 9,
+   "wall_s": 38.1,
+   "agy_s": 36.164650688,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30207,
+    "output_tokens": 8932,
+    "thinking_tokens": 7450,
+    "cache_read_tokens": 22976,
+    "total_tokens": 39139
+   },
+   "est_prompt_tokens": 5066,
+   "est_reply_tokens": 1007,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'api_sum' AS tbl, MIN(time) AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') || '/n=' || CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) AS c4 FROM api WHERE src_ip LIKE '203.%' OR src_ip LIKE '198.51.%' OR src_ip LIKE '192.0.%' OR actor_user_uid ILIKE '%jdoe%' GROUP BY actor_user_uid, src_ip, service, api_operation, mfa_value ORDER BY ts LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'proc_chk' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE actor_user_uid LIKE '%-1107' OR image_name ILIKE '%mstsc%' OR image_name ILIKE '%psexec%' OR image_name ILIKE '%ssh%' OR image_name ILIKE '%rdp%' OR image_name ILIKE '%winrs%' ORDER BY time LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'auth_203' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE src_ip LIKE '203.%' OR src_ip LIKE '198.51.%' OR src_ip LIKE '192.0.%' OR user_uid ILIKE '%jdoe%' ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'net_22' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCH",
+   "sql": "SELECT * FROM (SELECT 'api_sum' AS tbl, MIN(time) AS ts, COALESCE(actor_user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(service, '') || ':' || COALESCE(api_operation, '') AS c3, COALESCE(mfa_value, '') || '/n=' || CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) AS c4 FROM api WHERE src_ip LIKE '203.%' OR src_ip LIKE '198.51.%' OR src_ip LIKE '192.0.%' OR actor_user_uid ILIKE '%jdoe%' GROUP BY actor_user_uid, src_ip, service, api_operation, mfa_value ORDER BY ts LIMIT 15) t1 UNION ALL SELECT * FROM (SELECT 'proc_chk' AS tbl, time AS ts, COALESCE(device_hostname, '') AS c1, COALESCE(actor_user_uid, '') AS c2, COALESCE(image_name, '') AS c3, COALESCE(cmd_line, '') AS c4 FROM process WHERE actor_user_uid LIKE '%-1107' OR image_name ILIKE '%mstsc%' OR image_name ILIKE '%psexec%' OR image_name ILIKE '%ssh%' OR image_name ILIKE '%rdp%' OR image_name ILIKE '%winrs%' ORDER BY time LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'auth_203' AS tbl, time AS ts, COALESCE(user_uid, '') AS c1, COALESCE(src_ip, '') AS c2, COALESCE(src_country, '') AS c3, COALESCE(outcome, '') AS c4 FROM auth WHERE src_ip LIKE '203.%' OR src_ip LIKE '198.51.%' OR src_ip LIKE '192.0.%' OR user_uid ILIKE '%jdoe%' ORDER BY time LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'net_22' AS tbl, time AS ts, src_ip AS c1, dst_ip AS c2, CAST(dst_port AS VARCHAR) AS c3, CAST(bytes_out AS VARCHAR) || '/' || CAST(bytes_in AS VARCHAR) || '/fc=' || CAST(flow_count AS VARCHAR) AS c4 FROM network WHERE (src_ip = '10.10.1.22' OR dst_ip = '10.10.1.22') AND time BETWEEN 1767869000000 AND 1767874000000 ORDER BY time LIMIT 10) t4 UNION ALL SELECT * FROM (SELECT 'dns_chk' AS tbl, MIN(time) AS ts, query_hostname AS c1, MIN(src_ip) AS c2, CAST(COUNT(DISTINCT src_ip) AS VARCHAR) AS c3, CAST(COUNT(*) AS VARCHAR) || '/max=' || CAST(MAX(time) AS VARCHAR) AS c4 FROM dns WHERE query_hostname IN ('edge-auth.org', 'assets-telemetry.net', 'metrics-auth.net') GROUP BY query_hostname LIMIT 5) t5",
+   "rows": 22
+  },
+  {
+   "step": 10,
+   "wall_s": 29.38,
+   "agy_s": 27.516616118,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30936,
+    "output_tokens": 6528,
+    "thinking_tokens": 6486,
+    "cache_read_tokens": 25160,
+    "total_tokens": 37464
+   },
+   "est_prompt_tokens": 6116,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 24.4,
+   "agy_s": 22.53146911,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 54762,
+    "output_tokens": 5175,
+    "thinking_tokens": 5125,
+    "cache_read_tokens": 0,
+    "total_tokens": 59937
+   },
+   "est_prompt_tokens": 6135,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 26.45,
+   "agy_s": 24.573686848,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31431,
+    "output_tokens": 6578,
+    "thinking_tokens": 6254,
+    "cache_read_tokens": 25216,
+    "total_tokens": 38009
+   },
+   "est_prompt_tokens": 6158,
+   "est_reply_tokens": 180,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"jdoe@acme.example\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\", \"event_time\": \"2026-01-08T10:05:05Z\"}, {\"host\": \"WS1\", \"user\": \"jdoe@acme.example\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T11:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:05Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\",\"user\":\"jdoe@acme.example\"},{\"event_time\":\"2026-01-08T11:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"jdoe@acme.example\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 277.43,
+ "first_gold_row_step": 3,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:05Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC",
+    "user": "jdoe@acme.example"
+   },
+   {
+    "event_time": "2026-01-08T11:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "jdoe@acme.example"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 2,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": true,
+  "silent_wrong_strict": true,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:20:48-0500",
+ "arm": "N1",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-21T23:09:25Z"
+}

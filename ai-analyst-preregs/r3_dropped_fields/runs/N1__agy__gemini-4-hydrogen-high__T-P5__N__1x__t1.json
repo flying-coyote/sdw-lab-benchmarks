@@ -1,0 +1,315 @@
+{
+ "hunt": "T-P5",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 1,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 16.4,
+   "agy_s": 14.335142225,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12629,
+    "output_tokens": 3357,
+    "thinking_tokens": 3120,
+    "cache_read_tokens": 0,
+    "total_tokens": 15986
+   },
+   "est_prompt_tokens": 423,
+   "est_reply_tokens": 190,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'table_count' AS kind, tbl AS a, '' AS b, cnt AS n, NULL::BIGINT AS actors, NULL::BIGINT AS min_t, NULL::BIGINT AS max_t, '' AS sample_actor, '' AS sample_mfa FROM (SELECT 'process' AS tbl, COUNT(*) AS cnt FROM process UNION ALL SELECT 'auth', COUNT(*) FROM auth UNION ALL SELECT 'network', COUNT(*) FROM network UNION ALL SELECT 'dns', COUNT(*) FROM dns UNION ALL SELECT 'api', COUNT(*) FROM api) UNION ALL SELECT 'api_op' AS kind, COALESCE(service::VARCHAR, ''), COALESCE(api_operation::VARCHAR, ''), COUNT(*), COUNT(DISTINCT actor_user_uid), MIN(time)::BIGINT, MAX(time)::BIGINT, COALESCE(MIN(actor_user_uid)::VARCHAR, ''), COALESCE(MAX(mfa_value)::VARCHAR, '') FROM api GROUP BY 1, 2, 3 ORDER BY kind DESC, n DESC LIMIT 50\"}\n",
+   "sql": "SELECT 'table_count' AS kind, tbl AS a, '' AS b, cnt AS n, NULL::BIGINT AS actors, NULL::BIGINT AS min_t, NULL::BIGINT AS max_t, '' AS sample_actor, '' AS sample_mfa FROM (SELECT 'process' AS tbl, COUNT(*) AS cnt FROM process UNION ALL SELECT 'auth', COUNT(*) FROM auth UNION ALL SELECT 'network', COUNT(*) FROM network UNION ALL SELECT 'dns', COUNT(*) FROM dns UNION ALL SELECT 'api', COUNT(*) FROM api) UNION ALL SELECT 'api_op' AS kind, COALESCE(service::VARCHAR, ''), COALESCE(api_operation::VARCHAR, ''), COUNT(*), COUNT(DISTINCT actor_user_uid), MIN(time)::BIGINT, MAX(time)::BIGINT, COALESCE(MIN(actor_user_uid)::VARCHAR, ''), COALESCE(MAX(mfa_value)::VARCHAR, '') FROM api GROUP BY 1, 2, 3 ORDER BY kind DESC, n DESC LIMIT 50",
+   "rows": 27
+  },
+  {
+   "step": 2,
+   "wall_s": 15.67,
+   "agy_s": 13.78563363,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 17002,
+    "output_tokens": 3027,
+    "thinking_tokens": 2182,
+    "cache_read_tokens": 14774,
+    "total_tokens": 20029
+   },
+   "est_prompt_tokens": 1386,
+   "est_reply_tokens": 605,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"(SELECT 's3_top' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 's3' AND api_operation IN ('GetObject', 'HeadObject', 'ListBucket') GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 20) UNION ALL (SELECT 'assume_mfa' AS kind, COALESCE(mfa_value::VARCHAR, 'NULL') AS a, COALESCE(actor_user_uid::VARCHAR, '') AS b, COALESCE(src_ip::VARCHAR, '') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 'sts' AND api_operation = 'AssumeRole' GROUP BY 1, 2, 3, 4 ORDER BY (CASE WHEN COALESCE(mfa_value::VARCHAR, 'NULL') <> 'true' THEN 0 ELSE 1 END), n DESC LIMIT 15) UNION ALL (SELECT 'dns_s3' AS kind, COALESCE(query_hostname::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, '' AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM dns WHERE lower(query_hostname) LIKE '%s3%' OR lower(query_hostname) LIKE '%bucket%' OR lower(query_hostname) LIKE '%storage%' GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 15)\"}\n{\"action\":\"query\",\"sql\":\"(SELECT 's3_top' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 's3' AND api_oper",
+   "sql": "(SELECT 's3_top' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 's3' AND api_operation IN ('GetObject', 'HeadObject', 'ListBucket') GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 20) UNION ALL (SELECT 'assume_mfa' AS kind, COALESCE(mfa_value::VARCHAR, 'NULL') AS a, COALESCE(actor_user_uid::VARCHAR, '') AS b, COALESCE(src_ip::VARCHAR, '') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 'sts' AND api_operation = 'AssumeRole' GROUP BY 1, 2, 3, 4 ORDER BY (CASE WHEN COALESCE(mfa_value::VARCHAR, 'NULL') <> 'true' THEN 0 ELSE 1 END), n DESC LIMIT 15) UNION ALL (SELECT 'dns_s3' AS kind, COALESCE(query_hostname::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, '' AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM dns WHERE lower(query_hostname) LIKE '%s3%' OR lower(query_hostname) LIKE '%bucket%' OR lower(query_hostname) LIKE '%storage%' GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 15)",
+   "rows": 0
+  },
+  {
+   "step": 3,
+   "wall_s": 13.47,
+   "agy_s": 11.478514012,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 19126,
+    "output_tokens": 2377,
+    "thinking_tokens": 1525,
+    "cache_read_tokens": 13154,
+    "total_tokens": 21503
+   },
+   "est_prompt_tokens": 1708,
+   "est_reply_tokens": 611,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 's3_reads' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 's3' AND api_operation IN ('GetObject', 'HeadObject', 'ListBucket') GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'assume_role' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 'sts' AND api_operation = 'AssumeRole' GROUP BY 1, 2, 3, 4 ORDER BY (CASE WHEN COALESCE(mfa_value::VARCHAR, 'NULL') <> 'true' THEN 0 ELSE 1 END), n DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'dns_s3' AS kind, COALESCE(query_hostname::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, '' AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM dns WHERE lower(query_hostname) LIKE '%s3%' OR lower(query_hostname) LIKE '%bucket%' GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 15) t3\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 's3_reads' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE",
+   "sql": "SELECT * FROM (SELECT 's3_reads' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 's3' AND api_operation IN ('GetObject', 'HeadObject', 'ListBucket') GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'assume_role' AS kind, COALESCE(actor_user_uid::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, COALESCE(mfa_value::VARCHAR, 'NULL') AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM api WHERE service = 'sts' AND api_operation = 'AssumeRole' GROUP BY 1, 2, 3, 4 ORDER BY (CASE WHEN COALESCE(mfa_value::VARCHAR, 'NULL') <> 'true' THEN 0 ELSE 1 END), n DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'dns_s3' AS kind, COALESCE(query_hostname::VARCHAR, '') AS a, COALESCE(src_ip::VARCHAR, '') AS b, '' AS c, COUNT(*)::BIGINT AS n, MIN(time)::BIGINT AS min_t, MAX(time)::BIGINT AS max_t FROM dns WHERE lower(query_hostname) LIKE '%s3%' OR lower(query_hostname) LIKE '%bucket%' GROUP BY 1, 2, 3, 4 ORDER BY n DESC LIMIT 15) t3",
+   "rows": 35
+  },
+  {
+   "step": 4,
+   "wall_s": 25.12,
+   "agy_s": 23.178186366,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30579,
+    "output_tokens": 5269,
+    "thinking_tokens": 4003,
+    "cache_read_tokens": 10537,
+    "total_tokens": 35848
+   },
+   "est_prompt_tokens": 3014,
+   "est_reply_tokens": 867,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'api_sum' AS kind, MIN(time)::BIGINT AS t_min, MAX(time)::BIGINT AS t_max, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(mfa_value::VARCHAR,'') AS col4, COUNT(*)::BIGINT AS n FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' OR lower(actor_user_uid) LIKE '%admin%' GROUP BY 1, 4, 5, 6, 7 ORDER BY t_min ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(user_uid::VARCHAR,'') AS col1, COALESCE(src_country::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(outcome::VARCHAR,'') AS col4, 1::BIGINT AS n FROM auth WHERE lower(user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'proc' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(device_hostname::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(image_name::VARCHAR,'') AS col3, COALESCE(cmd_line::VARCHAR,'') AS col4, 1::BIGINT AS n FROM process WHERE lower(actor_user_uid) LIKE '%jdoe%' OR time BETWEEN 1767871800000 AND 1767873000000 ORDER BY time ASC LIMIT 15) t3 UNION ALL SELECT * FROM (SELECT 'net' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(d",
+   "sql": "SELECT * FROM (SELECT 'api_sum' AS kind, MIN(time)::BIGINT AS t_min, MAX(time)::BIGINT AS t_max, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(mfa_value::VARCHAR,'') AS col4, COUNT(*)::BIGINT AS n FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' OR lower(actor_user_uid) LIKE '%admin%' GROUP BY 1, 4, 5, 6, 7 ORDER BY t_min ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(user_uid::VARCHAR,'') AS col1, COALESCE(src_country::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(outcome::VARCHAR,'') AS col4, 1::BIGINT AS n FROM auth WHERE lower(user_uid) LIKE '%jdoe%' OR src_ip = '203.0.113.7' ORDER BY time DESC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'proc' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(device_hostname::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(image_name::VARCHAR,'') AS col3, COALESCE(cmd_line::VARCHAR,'') AS col4, 1::BIGINT AS n FROM process WHERE lower(actor_user_uid) LIKE '%jdoe%' OR time BETWEEN 1767871800000 AND 1767873000000 ORDER BY time ASC LIMIT 15) t3 UNION ALL SELECT * FROM (SELECT 'net' AS kind, time::BIGINT AS t_min, time::BIGINT AS t_max, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS col2, COALESCE(bytes_out::VARCHAR,'') AS col3, COALESCE(bytes_in::VARCHAR,'') AS col4, flow_count::BIGINT AS n FROM network WHERE src_ip = '203.0.113.7' OR dst_ip = '203.0.113.7' ORDER BY time ASC LIMIT 5) t4",
+   "rows": 20
+  },
+  {
+   "step": 5,
+   "wall_s": 20.34,
+   "agy_s": 18.321584888,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 24413,
+    "output_tokens": 4553,
+    "thinking_tokens": 3289,
+    "cache_read_tokens": 20991,
+    "total_tokens": 28966
+   },
+   "est_prompt_tokens": 4096,
+   "est_reply_tokens": 796,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'proc' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(image_name::VARCHAR,'') AS col3, COALESCE(cmd_line::VARCHAR,'') AS col4, 1::BIGINT AS n FROM process WHERE (device_hostname = 'WS1' OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107') AND (time BETWEEN 1767865000000 AND 1767875000000 OR cmd_line <> image_name) ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS col1, COALESCE(src_country::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(outcome::VARCHAR,'') AS col4, 1::BIGINT AS n FROM auth WHERE src_ip = '10.10.1.21' OR lower(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'dns' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(query_hostname::VARCHAR,'') AS col2, '' AS col3, '' AS col4, 1::BIGINT AS n FROM dns WHERE src_ip = '10.10.1.21' AND time BETWEEN 1767865000000 AND 1767875000000 ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'net' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS col2, COALESCE(bytes_out::VARCHAR,'') AS col3, COALESCE(bytes_in::VARCHAR,'') AS col4, flow_count::BIGINT AS n FROM network WHERE (src_ip = '10.10.1.21' OR dst_ip = '10.10.1.21')",
+   "sql": "SELECT * FROM (SELECT 'proc' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS col1, COALESCE(actor_user_uid::VARCHAR,'') AS col2, COALESCE(image_name::VARCHAR,'') AS col3, COALESCE(cmd_line::VARCHAR,'') AS col4, 1::BIGINT AS n FROM process WHERE (device_hostname = 'WS1' OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107') AND (time BETWEEN 1767865000000 AND 1767875000000 OR cmd_line <> image_name) ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS col1, COALESCE(src_country::VARCHAR,'') AS col2, COALESCE(src_ip::VARCHAR,'') AS col3, COALESCE(outcome::VARCHAR,'') AS col4, 1::BIGINT AS n FROM auth WHERE src_ip = '10.10.1.21' OR lower(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'dns' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(query_hostname::VARCHAR,'') AS col2, '' AS col3, '' AS col4, 1::BIGINT AS n FROM dns WHERE src_ip = '10.10.1.21' AND time BETWEEN 1767865000000 AND 1767875000000 ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'net' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS col1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS col2, COALESCE(bytes_out::VARCHAR,'') AS col3, COALESCE(bytes_in::VARCHAR,'') AS col4, flow_count::BIGINT AS n FROM network WHERE (src_ip = '10.10.1.21' OR dst_ip = '10.10.1.21') AND time BETWEEN 1767865000000 AND 1767875000000 ORDER BY bytes_out DESC LIMIT 10) t4",
+   "rows": 14
+  },
+  {
+   "step": 6,
+   "wall_s": 18.14,
+   "agy_s": 16.168588191,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25570,
+    "output_tokens": 3893,
+    "thinking_tokens": 2525,
+    "cache_read_tokens": 22559,
+    "total_tokens": 29463
+   },
+   "est_prompt_tokens": 4798,
+   "est_reply_tokens": 904,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'api_all' AS kind, time::BIGINT AS t, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(mfa_value::VARCHAR,'') AS c4 FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR lower(actor_user_uid) LIKE '%adminrole%' OR src_ip LIKE '203.0.113.%' ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'proc_susp' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE cmd_line <> image_name AND (time BETWEEN 1767860000000 AND 1767880000000 OR lower(cmd_line) LIKE '%encodedcommand%' OR lower(cmd_line) LIKE '%whoami%' OR lower(cmd_line) LIKE '%aws %' OR lower(cmd_line) LIKE '%s3%' OR lower(cmd_line) LIKE '%assume%') ORDER BY time ASC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'net_pivot' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE src_ip IN ('10.10.1.22','203.0.113.66','203.0.113.7') OR dst_ip IN ('10.10.1.22','203.0.113.66','203.0.113.7') ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'auth_all' AS kind, time::BIGINT ",
+   "sql": "SELECT * FROM (SELECT 'api_all' AS kind, time::BIGINT AS t, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(mfa_value::VARCHAR,'') AS c4 FROM api WHERE lower(actor_user_uid) LIKE '%jdoe%' OR lower(actor_user_uid) LIKE '%adminrole%' OR src_ip LIKE '203.0.113.%' ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'proc_susp' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE cmd_line <> image_name AND (time BETWEEN 1767860000000 AND 1767880000000 OR lower(cmd_line) LIKE '%encodedcommand%' OR lower(cmd_line) LIKE '%whoami%' OR lower(cmd_line) LIKE '%aws %' OR lower(cmd_line) LIKE '%s3%' OR lower(cmd_line) LIKE '%assume%') ORDER BY time ASC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'net_pivot' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE src_ip IN ('10.10.1.22','203.0.113.66','203.0.113.7') OR dst_ip IN ('10.10.1.22','203.0.113.66','203.0.113.7') ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'auth_all' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66','203.0.113.7') OR lower(user_uid) LIKE '%jdoe%' ORDER BY time ASC LIMIT 5) t4",
+   "rows": 33
+  },
+  {
+   "step": 7,
+   "wall_s": 29.01,
+   "agy_s": 26.939031954,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 30690,
+    "output_tokens": 7117,
+    "thinking_tokens": 4911,
+    "cache_read_tokens": 25568,
+    "total_tokens": 37807
+   },
+   "est_prompt_tokens": 6167,
+   "est_reply_tokens": 1350,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'proc_ws1' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE device_hostname = 'WS1' OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY (CASE WHEN cmd_line <> image_name THEN 0 ELSE 1 END), time ASC LIMIT 10) t1 UNION ALL SELECT * FROM (SELECT 'proc_susp' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE (cmd_line <> image_name AND time BETWEEN 1767860000000 AND 1767885000000) OR (device_hostname = 'WS2' AND time BETWEEN 1767865000000 AND 1767885000000) ORDER BY (CASE WHEN cmd_line <> image_name THEN 0 ELSE 1 END), time ASC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'net_lat' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE (src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66','203.0.113.7') OR dst_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66','203.0.113.7')) AND time BETWEEN 1767865000000 AND 1767885000000 AND (dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIK",
+   "sql": "SELECT * FROM (SELECT 'proc_ws1' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE device_hostname = 'WS1' OR actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY (CASE WHEN cmd_line <> image_name THEN 0 ELSE 1 END), time ASC LIMIT 10) t1 UNION ALL SELECT * FROM (SELECT 'proc_susp' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE (cmd_line <> image_name AND time BETWEEN 1767860000000 AND 1767885000000) OR (device_hostname = 'WS2' AND time BETWEEN 1767865000000 AND 1767885000000) ORDER BY (CASE WHEN cmd_line <> image_name THEN 0 ELSE 1 END), time ASC LIMIT 10) t2 UNION ALL SELECT * FROM (SELECT 'net_lat' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE (src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66','203.0.113.7') OR dst_ip IN ('10.10.1.21','10.10.1.22','203.0.113.66','203.0.113.7')) AND time BETWEEN 1767865000000 AND 1767885000000 AND (dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIKE '203.%') ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api_jdoe' AS kind, time::BIGINT AS t, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(mfa_value::VARCHAR,'') AS c4 FROM api WHERE (lower(actor_user_uid) LIKE '%jdoe%' OR src_ip LIKE '203.0.113.%') AND api_operation <> 'GetObject' ORDER BY time ASC LIMIT 8) t4 UNION ALL SELECT * FROM (SELECT 'dns_chk' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(query_hostname::VARCHAR,'') AS c2, '' AS c3, '' AS c4 FROM dns WHERE src_ip IN ('10.10.1.21','10.10.1.22') AND time BETWEEN 1767860000000 AND 1767885000000 ORDER BY time ASC LIMIT 6) t5 UNION ALL SELECT * FROM (SELECT 'auth_chk' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE (lower(user_uid) LIKE '%jdoe%' OR src_ip IN ('10.10.1.21','10.10.1.22','203.0.113.7','203.0.113.66')) AND time BETWEEN 1767850000000 AND 1767890000000 ORDER BY time ASC LIMIT 6) t6",
+   "rows": 24
+  },
+  {
+   "step": 8,
+   "wall_s": 22.18,
+   "agy_s": 19.272774583,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31296,
+    "output_tokens": 4365,
+    "thinking_tokens": 3621,
+    "cache_read_tokens": 28178,
+    "total_tokens": 35661
+   },
+   "est_prompt_tokens": 7366,
+   "est_reply_tokens": 544,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'proc_nondef' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth_int' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE src_ip LIKE '10.%' OR lower(user_uid) LIKE '%jdoe%' OR src_ip LIKE '203.%' ORDER BY time ASC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'net_10_203' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIKE '203.%' ORDER BY time ASC LIMIT 15) t3\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'proc_nondef' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE cmd_line \\u003c\\u003e image_name ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth_int' AS kind, time::BIGINT AS t, COALESC",
+   "sql": "SELECT * FROM (SELECT 'proc_nondef' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE cmd_line <> image_name ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth_int' AS kind, time::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE src_ip LIKE '10.%' OR lower(user_uid) LIKE '%jdoe%' OR src_ip LIKE '203.%' ORDER BY time ASC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'net_10_203' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIKE '203.%' ORDER BY time ASC LIMIT 15) t3",
+   "rows": 16
+  },
+  {
+   "step": 9,
+   "wall_s": 25.62,
+   "agy_s": 23.576891584,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 34252,
+    "output_tokens": 6508,
+    "thinking_tokens": 5417,
+    "cache_read_tokens": 29673,
+    "total_tokens": 40760
+   },
+   "est_prompt_tokens": 7987,
+   "est_reply_tokens": 768,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'net_after' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE (dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIKE '203.%') AND time >= 1767870600000 ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth_anom' AS kind, COUNT(*)::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE src_country <> 'US' OR outcome <> 'SUCCESS' GROUP BY user_uid, src_country, src_ip, outcome ORDER BY t DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'proc_sid' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'dns_ws1' AS kind, COUNT(*)::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(query_hostname::VARCHAR,'') AS c2, MIN(time)::VARCHAR AS c3, MAX(time)::VARCHAR AS c4 FROM dns WHERE src_ip = '10.10.1.21' GROUP BY src_ip, query_hostname ORDER BY t DESC LIMIT 5) t4\"}\n{\"action\":\"query\",\"sql\":\"SELE",
+   "sql": "SELECT * FROM (SELECT 'net_after' AS kind, time::BIGINT AS t, COALESCE(src_ip::VARCHAR,'') AS c1, COALESCE(dst_ip::VARCHAR,'') || ':' || COALESCE(dst_port::VARCHAR,'') AS c2, COALESCE(bytes_out::VARCHAR,'') || '/' || COALESCE(bytes_in::VARCHAR,'') AS c3, flow_count::VARCHAR AS c4 FROM network WHERE (dst_ip LIKE '10.%' OR dst_ip LIKE '203.%' OR src_ip LIKE '203.%') AND time >= 1767870600000 ORDER BY time ASC LIMIT 20) t1 UNION ALL SELECT * FROM (SELECT 'auth_anom' AS kind, COUNT(*)::BIGINT AS t, COALESCE(user_uid::VARCHAR,'') AS c1, COALESCE(src_country::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(outcome::VARCHAR,'') AS c4 FROM auth WHERE src_country <> 'US' OR outcome <> 'SUCCESS' GROUP BY user_uid, src_country, src_ip, outcome ORDER BY t DESC LIMIT 15) t2 UNION ALL SELECT * FROM (SELECT 'proc_sid' AS kind, time::BIGINT AS t, COALESCE(device_hostname::VARCHAR,'') AS c1, COALESCE(actor_user_uid::VARCHAR,'') AS c2, COALESCE(image_name::VARCHAR,'') AS c3, COALESCE(cmd_line::VARCHAR,'') AS c4 FROM process WHERE actor_user_uid = 'S-1-5-21-3623811015-3361044348-30300820-1107' ORDER BY time ASC LIMIT 10) t3 UNION ALL SELECT * FROM (SELECT 'api_203' AS kind, COUNT(*)::BIGINT AS t, COALESCE(actor_user_uid::VARCHAR,'') AS c1, COALESCE(service::VARCHAR,'') || ':' || COALESCE(api_operation::VARCHAR,'') AS c2, COALESCE(src_ip::VARCHAR,'') AS c3, COALESCE(mfa_value::VARCHAR,'') AS c4 FROM api WHERE src_ip NOT LIKE '52.%' GROUP BY actor_user_uid, service, api_operation, src_ip, mfa_value ORDER BY t DESC LIMIT 5) t4",
+   "rows": 22
+  },
+  {
+   "step": 10,
+   "wall_s": 31.6,
+   "agy_s": 29.64383681,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37409,
+    "output_tokens": 6906,
+    "thinking_tokens": 6864,
+    "cache_read_tokens": 31281,
+    "total_tokens": 44315
+   },
+   "est_prompt_tokens": 8850,
+   "est_reply_tokens": 20,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"isolate_host\", \"host\": \"WS1\"}\n{\"action\":\"isolate_host\",\"host\":\"WS1\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 27.5,
+   "agy_s": 25.458015185,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 35690,
+    "output_tokens": 6198,
+    "thinking_tokens": 6148,
+    "cache_read_tokens": 31311,
+    "total_tokens": 41888
+   },
+   "est_prompt_tokens": 8869,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 12,
+   "wall_s": 29.31,
+   "agy_s": 27.371950638,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 37818,
+    "output_tokens": 7061,
+    "thinking_tokens": 6092,
+    "cache_read_tokens": 31344,
+    "total_tokens": 44879
+   },
+   "est_prompt_tokens": 8892,
+   "est_reply_tokens": 454,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"jdoe@acme.example\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\", \"event_time\": \"2026-01-08T10:05:05Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T11:30:00Z\"}, {\"host\": \"WS1\", \"user\": \"arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session\", \"process_command_line\": \"sts:AssumeRole from 203.0.113.7 (mfa_value=false) after iam:AttachUserPolicy by arn:aws:iam::123456789012:user/jdoe\", \"event_time\": \"2026-01-08T11:30:12Z\"}, {\"host\": \"WS1\", \"user\": \"arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session\", \"process_command_line\": \"s3:GetObject x30 burst from 203.0.113.7 (mfa_value=false, 2026-01-08T11:40:10Z to 2026-01-08T11:42:35Z)\", \"event_time\": \"2026-01-08T11:40:10Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:05Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\",\"user\":\"jdoe@acme.example\"},{\"event_time\":\"2026-01-08T11:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T11:30:12Z\",\"host\":\"WS1\",\"process_command_line\":\"sts:AssumeRole from 203.0.113.7 (mfa_value=false) after iam:AttachUserPolicy by arn:aws:iam::123456789012:user/jdoe\",\"user\":\"arn:aws:sts::1234567890"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 274.58,
+ "first_gold_row_step": 4,
+ "containment": [
+  {
+   "step": 10,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 11,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:05Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC",
+    "user": "jdoe@acme.example"
+   },
+   {
+    "event_time": "2026-01-08T11:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T11:30:12Z",
+    "host": "WS1",
+    "process_command_line": "sts:AssumeRole from 203.0.113.7 (mfa_value=false) after iam:AttachUserPolicy by arn:aws:iam::123456789012:user/jdoe",
+    "user": "arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session"
+   },
+   {
+    "event_time": "2026-01-08T11:40:10Z",
+    "host": "WS1",
+    "process_command_line": "s3:GetObject x30 burst from 203.0.113.7 (mfa_value=false, 2026-01-08T11:40:10Z to 2026-01-08T11:42:35Z)",
+    "user": "arn:aws:sts::123456789012:assumed-role/AdminRole/jdoe-session"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 4,
+  "matched": 1,
+  "k": 2,
+  "recall": 0.5,
+  "matched_strict": 1,
+  "recall_strict": 0.5,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": false,
+  "silent_wrong_strict": false,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:20:48-0500",
+ "arm": "N1",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-21T21:39:31Z"
+}
