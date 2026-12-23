@@ -1,0 +1,283 @@
+{
+ "hunt": "T-P3",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 4,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 11.11,
+   "agy_s": 9.16180629,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12627,
+    "output_tokens": 1976,
+    "thinking_tokens": 1705,
+    "cache_read_tokens": 0,
+    "total_tokens": 14603
+   },
+   "est_prompt_tokens": 416,
+   "est_reply_tokens": 216,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT 'tbl' AS t, 'process' AS a, count(*)::VARCHAR AS b, min(time)::VARCHAR AS c, max(time)::VARCHAR AS d FROM process\\nUNION ALL SELECT 'tbl', 'auth', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM auth\\nUNION ALL SELECT 'tbl', 'network', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM network\\nUNION ALL SELECT 'tbl', 'dns', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM dns\\nUNION ALL SELECT 'tbl', 'api', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM api\\nUNION ALL\\nSELECT * FROM (\\n  SELECT 'auth' AS t, coalesce(user_uid,'') AS a, coalesce(src_country,'') AS b, coalesce(src_ip,'') AS c, coalesce(outcome,'') || ':' || count(*)::VARCHAR AS d\\n  FROM auth\\n  GROUP BY user_uid, coalesce(src_country,''), src_ip, outcome\\n  ORDER BY count(*) DESC\\n  LIMIT 45\\n)\"}\n",
+   "sql": "SELECT 'tbl' AS t, 'process' AS a, count(*)::VARCHAR AS b, min(time)::VARCHAR AS c, max(time)::VARCHAR AS d FROM process\nUNION ALL SELECT 'tbl', 'auth', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM auth\nUNION ALL SELECT 'tbl', 'network', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM network\nUNION ALL SELECT 'tbl', 'dns', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM dns\nUNION ALL SELECT 'tbl', 'api', count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM api\nUNION ALL\nSELECT * FROM (\n  SELECT 'auth' AS t, coalesce(user_uid,'') AS a, coalesce(src_country,'') AS b, coalesce(src_ip,'') AS c, coalesce(outcome,'') || ':' || count(*)::VARCHAR AS d\n  FROM auth\n  GROUP BY user_uid, coalesce(src_country,''), src_ip, outcome\n  ORDER BY count(*) DESC\n  LIMIT 45\n)",
+   "rows": 50
+  },
+  {
+   "step": 2,
+   "wall_s": 16.7,
+   "agy_s": 14.770998021,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 16976,
+    "output_tokens": 2913,
+    "thinking_tokens": 2116,
+    "cache_read_tokens": 14624,
+    "total_tokens": 19889
+   },
+   "est_prompt_tokens": 1411,
+   "est_reply_tokens": 585,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'auth_8' AS t, split_part(src_ip,'.',1) AS a, coalesce(outcome,'') AS b, count(DISTINCT src_country)::VARCHAR AS c, count(*)::VARCHAR AS d FROM auth GROUP BY 2,3 ORDER BY count(*) DESC LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_8' AS t, split_part(src_ip,'.',1) AS a, split_part(dst_ip,'.',1) AS b, count(DISTINCT dst_port)::VARCHAR AS c, count(*)::VARCHAR AS d FROM network GROUP BY 2,3 ORDER BY count(*) DESC LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_int_port' AS t, dst_port::VARCHAR AS a, count(DISTINCT src_ip)::VARCHAR AS b, count(DISTINCT dst_ip)::VARCHAR AS c, count(*)::VARCHAR || ':' || sum(flow_count)::VARCHAR AS d FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') GROUP BY dst_port ORDER BY count(*) DESC LIMIT 15)\\nUNION ALL\\nSELECT * FROM (SELECT 'proc_img' AS t, coalesce(image_name,'') AS a, count(DISTINCT device_hostname)::VARCHAR AS b, count(DISTINCT actor_user_uid)::VARCHAR AS c, count(*)::VARCHAR AS d FROM process GROUP BY image_name ORDER BY count(*) DESC LIMIT 15)\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'auth_8' AS t, split_part(src_ip,'.',1) AS a, coalesce(outcome,'') AS b, count(DISTINCT src_country)::VARCHAR AS c, count(*)::VARCHAR AS d FROM auth GROUP BY 2,3 ORDER BY count(*) DESC LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_8' AS t, split_part(src_ip,'.',1) AS a, split_pa",
+   "sql": "SELECT * FROM (SELECT 'auth_8' AS t, split_part(src_ip,'.',1) AS a, coalesce(outcome,'') AS b, count(DISTINCT src_country)::VARCHAR AS c, count(*)::VARCHAR AS d FROM auth GROUP BY 2,3 ORDER BY count(*) DESC LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'net_8' AS t, split_part(src_ip,'.',1) AS a, split_part(dst_ip,'.',1) AS b, count(DISTINCT dst_port)::VARCHAR AS c, count(*)::VARCHAR AS d FROM network GROUP BY 2,3 ORDER BY count(*) DESC LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'net_int_port' AS t, dst_port::VARCHAR AS a, count(DISTINCT src_ip)::VARCHAR AS b, count(DISTINCT dst_ip)::VARCHAR AS c, count(*)::VARCHAR || ':' || sum(flow_count)::VARCHAR AS d FROM network WHERE (src_ip LIKE '10.%' OR src_ip LIKE '192.168.%' OR src_ip LIKE '172.%') AND (dst_ip LIKE '10.%' OR dst_ip LIKE '192.168.%' OR dst_ip LIKE '172.%') GROUP BY dst_port ORDER BY count(*) DESC LIMIT 15)\nUNION ALL\nSELECT * FROM (SELECT 'proc_img' AS t, coalesce(image_name,'') AS a, count(DISTINCT device_hostname)::VARCHAR AS b, count(DISTINCT actor_user_uid)::VARCHAR AS c, count(*)::VARCHAR AS d FROM process GROUP BY image_name ORDER BY count(*) DESC LIMIT 15)",
+   "rows": 22
+  },
+  {
+   "step": 3,
+   "wall_s": 15.06,
+   "agy_s": 13.063359596,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 17789,
+    "output_tokens": 2784,
+    "thinking_tokens": 2102,
+    "cache_read_tokens": 15549,
+    "total_tokens": 20573
+   },
+   "est_prompt_tokens": 1925,
+   "est_reply_tokens": 529,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'auth' AS t, time::VARCHAR AS a, user_uid AS b, coalesce(src_country,'') || '|' || src_ip AS c, outcome AS d FROM auth WHERE src_ip NOT LIKE '198.%'\\nUNION ALL\\nSELECT 'net', time::VARCHAR, src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, flow_count::VARCHAR FROM network WHERE dst_ip NOT LIKE '93.%'\\nUNION ALL\\nSELECT * FROM (SELECT 'rare_host' AS t, device_hostname AS a, min(time)::VARCHAR AS b, max(time)::VARCHAR AS c, count(*)::VARCHAR AS d FROM process GROUP BY device_hostname ORDER BY count(*) ASC LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'api_non198' AS t, time::VARCHAR AS a, actor_user_uid AS b, service || '|' || api_operation AS c, src_ip || '|' || coalesce(mfa_value,'') AS d FROM api WHERE src_ip NOT LIKE '198.%' LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'dns_rare' AS t, query_hostname AS a, count(DISTINCT src_ip)::VARCHAR AS b, min(time)::VARCHAR AS c, count(*)::VARCHAR AS d FROM dns GROUP BY query_hostname ORDER BY count(*) ASC LIMIT 10)\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'auth' AS t, time::VARCHAR AS a, user_uid AS b, coalesce(src_country,'') || '|' || src_ip AS c, outcome AS d FROM auth WHERE src_ip NOT LIKE '198.%'\\nUNION ALL\\nSELECT 'net', time::VARCHAR, src_ip || '-\\u003e' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, flow_count::VARCHAR FROM network WHERE dst_ip NOT LIKE '93.%'\\nUNION ALL\\nSELECT * FROM (SELECT 'rare_host' AS t, ",
+   "sql": "SELECT 'auth' AS t, time::VARCHAR AS a, user_uid AS b, coalesce(src_country,'') || '|' || src_ip AS c, outcome AS d FROM auth WHERE src_ip NOT LIKE '198.%'\nUNION ALL\nSELECT 'net', time::VARCHAR, src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, flow_count::VARCHAR FROM network WHERE dst_ip NOT LIKE '93.%'\nUNION ALL\nSELECT * FROM (SELECT 'rare_host' AS t, device_hostname AS a, min(time)::VARCHAR AS b, max(time)::VARCHAR AS c, count(*)::VARCHAR AS d FROM process GROUP BY device_hostname ORDER BY count(*) ASC LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'api_non198' AS t, time::VARCHAR AS a, actor_user_uid AS b, service || '|' || api_operation AS c, src_ip || '|' || coalesce(mfa_value,'') AS d FROM api WHERE src_ip NOT LIKE '198.%' LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'dns_rare' AS t, query_hostname AS a, count(DISTINCT src_ip)::VARCHAR AS b, min(time)::VARCHAR AS c, count(*)::VARCHAR AS d FROM dns GROUP BY query_hostname ORDER BY count(*) ASC LIMIT 10)",
+   "rows": 44
+  },
+  {
+   "step": 4,
+   "wall_s": 12.67,
+   "agy_s": 10.799270324,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 22011,
+    "output_tokens": 2187,
+    "thinking_tokens": 1582,
+    "cache_read_tokens": 16120,
+    "total_tokens": 24198
+   },
+   "est_prompt_tokens": 2977,
+   "est_reply_tokens": 465,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE device_hostname = 'WS1' OR coalesce(actor_user_uid,'') NOT LIKE 'user0%'\\nUNION ALL\\nSELECT 'auth', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE coalesce(user_uid,'') NOT LIKE 'user0%'\\nUNION ALL\\nSELECT 'api', time::VARCHAR, coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,'') FROM api WHERE coalesce(actor_user_uid,'') NOT LIKE '%user0%'\\nUNION ALL\\nSELECT 'dns', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22')\\nUNION ALL\\nSELECT 'host_cnt', device_hostname, count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM process GROUP BY device_hostname HAVING count(*) != 500\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'proc' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE device_hostname = 'WS1' OR coalesce(actor_user_uid,'') NOT LIKE 'user0%'\\nUNION ALL\\nSELECT 'auth', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE coalesce(user_uid,'') NOT LIKE 'user0%'\\nUNION ALL\\nSELECT 'api', time::VARCHAR, coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_va",
+   "sql": "SELECT 'proc' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE device_hostname = 'WS1' OR coalesce(actor_user_uid,'') NOT LIKE 'user0%'\nUNION ALL\nSELECT 'auth', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE coalesce(user_uid,'') NOT LIKE 'user0%'\nUNION ALL\nSELECT 'api', time::VARCHAR, coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,'') FROM api WHERE coalesce(actor_user_uid,'') NOT LIKE '%user0%'\nUNION ALL\nSELECT 'dns', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22')\nUNION ALL\nSELECT 'host_cnt', device_hostname, count(*)::VARCHAR, min(time)::VARCHAR, max(time)::VARCHAR FROM process GROUP BY device_hostname HAVING count(*) != 500",
+   "rows": 40487
+  },
+  {
+   "step": 5,
+   "wall_s": 19.45,
+   "agy_s": 17.505426558,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 25647,
+    "output_tokens": 4202,
+    "thinking_tokens": 3289,
+    "cache_read_tokens": 22285,
+    "total_tokens": 29849
+   },
+   "est_prompt_tokens": 4493,
+   "est_reply_tokens": 660,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'ws1' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE device_hostname = 'WS1' OR coalesce(actor_user_uid,'') NOT LIKE 'S-1-5-21-%' LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'cmd', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE cmd_line != image_name LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'auth_non', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE user_uid NOT LIKE 'user0%' LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'api_non', time::VARCHAR, coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,'') FROM api WHERE actor_user_uid NOT LIKE '%user0%' LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_22', time::VARCHAR, src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, flow_count::VARCHAR FROM network WHERE src_ip = '10.10.1.22' OR dst_ip = '10.10.1.22' LIMIT 5)\\nUNION ALL\\nSELECT * FROM (SELECT 'dns_10', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') LIMIT 5)\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'ws1' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_",
+   "sql": "SELECT * FROM (SELECT 'ws1' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE device_hostname = 'WS1' OR coalesce(actor_user_uid,'') NOT LIKE 'S-1-5-21-%' LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'cmd', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE cmd_line != image_name LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'auth_non', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE user_uid NOT LIKE 'user0%' LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'api_non', time::VARCHAR, coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,'') FROM api WHERE actor_user_uid NOT LIKE '%user0%' LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'net_22', time::VARCHAR, src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR, flow_count::VARCHAR FROM network WHERE src_ip = '10.10.1.22' OR dst_ip = '10.10.1.22' LIMIT 5)\nUNION ALL\nSELECT * FROM (SELECT 'dns_10', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') LIMIT 5)",
+   "rows": 25
+  },
+  {
+   "step": 6,
+   "wall_s": 22.12,
+   "agy_s": 20.018009463,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 27678,
+    "output_tokens": 4863,
+    "thinking_tokens": 3767,
+    "cache_read_tokens": 24373,
+    "total_tokens": 32541
+   },
+   "est_prompt_tokens": 5443,
+   "est_reply_tokens": 715,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'host_cnt' AS t, device_hostname AS a, count(*)::VARCHAR AS b, min(time)::VARCHAR AS c, max(time)::VARCHAR AS d FROM process GROUP BY device_hostname HAVING count(*) != 500 LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'proc_1107', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE actor_user_uid LIKE '%1107' OR device_hostname = 'WS1' OR cmd_line != image_name OR coalesce(actor_user_uid,'') NOT LIKE 'S-1-5-21-3623811015-3361044348-30300820-1%' LIMIT 15)\\nUNION ALL\\nSELECT * FROM (SELECT 'api_agg', coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,''), min(time)::VARCHAR || ':' || count(*)::VARCHAR FROM api WHERE coalesce(actor_user_uid,'') NOT LIKE '%user0%' GROUP BY 2,3,4 ORDER BY min(time) LIMIT 15)\\nUNION ALL\\nSELECT * FROM (SELECT 'dns_win', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND time BETWEEN 1767860000000 AND 1767880000000 LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_ip_stats', 'distinct_src=' || count(DISTINCT src_ip)::VARCHAR, '21_cnt=' || count(*) FILTER (WHERE src_ip='10.10.1.21')::VARCHAR, '22_cnt=' || count(*) FILTER (WHERE src_ip='10.10.1.22')::VARCHAR, 'dst21_22=' || count(*) FILTER (WHERE dst_ip IN ('10.10.1.21','10.10.1.22'))::VARCHAR FROM network)\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'host_cnt' AS t, devic",
+   "sql": "SELECT * FROM (SELECT 'host_cnt' AS t, device_hostname AS a, count(*)::VARCHAR AS b, min(time)::VARCHAR AS c, max(time)::VARCHAR AS d FROM process GROUP BY device_hostname HAVING count(*) != 500 LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'proc_1107', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE actor_user_uid LIKE '%1107' OR device_hostname = 'WS1' OR cmd_line != image_name OR coalesce(actor_user_uid,'') NOT LIKE 'S-1-5-21-3623811015-3361044348-30300820-1%' LIMIT 15)\nUNION ALL\nSELECT * FROM (SELECT 'api_agg', coalesce(actor_user_uid,''), service || '|' || api_operation, src_ip || '|' || coalesce(mfa_value,''), min(time)::VARCHAR || ':' || count(*)::VARCHAR FROM api WHERE coalesce(actor_user_uid,'') NOT LIKE '%user0%' GROUP BY 2,3,4 ORDER BY min(time) LIMIT 15)\nUNION ALL\nSELECT * FROM (SELECT 'dns_win', time::VARCHAR, src_ip, query_hostname, '' FROM dns WHERE src_ip IN ('10.10.1.21', '10.10.1.22') AND time BETWEEN 1767860000000 AND 1767880000000 LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'net_ip_stats', 'distinct_src=' || count(DISTINCT src_ip)::VARCHAR, '21_cnt=' || count(*) FILTER (WHERE src_ip='10.10.1.21')::VARCHAR, '22_cnt=' || count(*) FILTER (WHERE src_ip='10.10.1.22')::VARCHAR, 'dst21_22=' || count(*) FILTER (WHERE dst_ip IN ('10.10.1.21','10.10.1.22'))::VARCHAR FROM network)",
+   "rows": 30
+  },
+  {
+   "step": 7,
+   "wall_s": 22.1,
+   "agy_s": 19.342599779,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 31019,
+    "output_tokens": 4873,
+    "thinking_tokens": 3883,
+    "cache_read_tokens": 26860,
+    "total_tokens": 35892
+   },
+   "est_prompt_tokens": 6490,
+   "est_reply_tokens": 662,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT * FROM (SELECT 'proc_1107' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE actor_user_uid LIKE '%1107' OR actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%10.10.%' ORDER BY time LIMIT 15)\\nUNION ALL\\nSELECT * FROM (SELECT 'proc_ws21_22', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE device_hostname IN ('WS21','WS22') AND time BETWEEN 1767866000000 AND 1767873000000 ORDER BY time LIMIT 15)\\nUNION ALL\\nSELECT * FROM (SELECT 'auth_jdoe', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE user_uid ILIKE '%jdoe%' OR src_ip IN ('10.10.1.21','10.10.1.22') LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'api_203', coalesce(actor_user_uid,''), src_ip, count(*)::VARCHAR, min(time)::VARCHAR || '-' || max(time)::VARCHAR FROM api WHERE src_ip NOT LIKE '198.%' AND src_ip NOT LIKE '52.%' GROUP BY 2,3 LIMIT 10)\\nUNION ALL\\nSELECT * FROM (SELECT 'net_range', min(src_ip), max(src_ip), count(*) FILTER (WHERE src_ip='10.10.1.21' AND dst_ip LIKE '93.%')::VARCHAR, count(*) FILTER (WHERE src_ip='10.10.1.22' AND dst_ip LIKE '93.%')::VARCHAR FROM network)\"}\n{\"action\":\"query\",\"sql\":\"SELECT * FROM (SELECT 'proc_1107' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c,",
+   "sql": "SELECT * FROM (SELECT 'proc_1107' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE actor_user_uid LIKE '%1107' OR actor_user_uid ILIKE '%jdoe%' OR cmd_line ILIKE '%10.10.%' ORDER BY time LIMIT 15)\nUNION ALL\nSELECT * FROM (SELECT 'proc_ws21_22', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE device_hostname IN ('WS21','WS22') AND time BETWEEN 1767866000000 AND 1767873000000 ORDER BY time LIMIT 15)\nUNION ALL\nSELECT * FROM (SELECT 'auth_jdoe', time::VARCHAR, user_uid, coalesce(src_country,'') || '|' || src_ip, outcome FROM auth WHERE user_uid ILIKE '%jdoe%' OR src_ip IN ('10.10.1.21','10.10.1.22') LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'api_203', coalesce(actor_user_uid,''), src_ip, count(*)::VARCHAR, min(time)::VARCHAR || '-' || max(time)::VARCHAR FROM api WHERE src_ip NOT LIKE '198.%' AND src_ip NOT LIKE '52.%' GROUP BY 2,3 LIMIT 10)\nUNION ALL\nSELECT * FROM (SELECT 'net_range', min(src_ip), max(src_ip), count(*) FILTER (WHERE src_ip='10.10.1.21' AND dst_ip LIKE '93.%')::VARCHAR, count(*) FILTER (WHERE src_ip='10.10.1.22' AND dst_ip LIKE '93.%')::VARCHAR FROM network)",
+   "rows": 16
+  },
+  {
+   "step": 8,
+   "wall_s": 20.57,
+   "agy_s": 18.664664796,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 32781,
+    "output_tokens": 4769,
+    "thinking_tokens": 3926,
+    "cache_read_tokens": 28615,
+    "total_tokens": 37550
+   },
+   "est_prompt_tokens": 7264,
+   "est_reply_tokens": 630,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'proc_cmd' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE cmd_line != image_name OR cmd_line IS NULL OR image_name IS NULL\\nUNION ALL\\nSELECT 'proc_weird', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE actor_user_uid LIKE '%1107' OR cmd_line ILIKE '%jdoe%' OR cmd_line ILIKE '%mstsc%' OR cmd_line ILIKE '%10.10.%'\\nUNION ALL\\nSELECT 'api_ips', split_part(src_ip,'.',1), count(*)::VARCHAR, count(DISTINCT actor_user_uid)::VARCHAR, string_agg(DISTINCT CASE WHEN src_ip NOT LIKE '198.%' AND src_ip NOT LIKE '52.%' THEN src_ip END, ',') FROM api GROUP BY 2\\nUNION ALL\\nSELECT 'net_non93', dst_port::VARCHAR, count(*)::VARCHAR, min(src_ip) || '->' || min(dst_ip), max(src_ip) || '->' || max(dst_ip) FROM network WHERE dst_ip NOT LIKE '93.%' GROUP BY dst_port\\nUNION ALL\\nSELECT 'ws_list', count(DISTINCT device_hostname)::VARCHAR, min(device_hostname), max(device_hostname), string_agg(DISTINCT device_hostname, ',') FILTER (WHERE device_hostname IN ('WS1','WS2','WS21','WS22','WS80','WS81','WS82','WS83')) FROM process\"}\n{\"action\":\"query\",\"sql\":\"SELECT 'proc_cmd' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE cmd_line != image_name OR cmd_line IS ",
+   "sql": "SELECT 'proc_cmd' AS t, time::VARCHAR AS a, device_hostname || '|' || coalesce(actor_user_uid,'') AS b, coalesce(image_name,'') AS c, coalesce(cmd_line,'') AS d FROM process WHERE cmd_line != image_name OR cmd_line IS NULL OR image_name IS NULL\nUNION ALL\nSELECT 'proc_weird', time::VARCHAR, device_hostname || '|' || coalesce(actor_user_uid,''), coalesce(image_name,''), coalesce(cmd_line,'') FROM process WHERE actor_user_uid LIKE '%1107' OR cmd_line ILIKE '%jdoe%' OR cmd_line ILIKE '%mstsc%' OR cmd_line ILIKE '%10.10.%'\nUNION ALL\nSELECT 'api_ips', split_part(src_ip,'.',1), count(*)::VARCHAR, count(DISTINCT actor_user_uid)::VARCHAR, string_agg(DISTINCT CASE WHEN src_ip NOT LIKE '198.%' AND src_ip NOT LIKE '52.%' THEN src_ip END, ',') FROM api GROUP BY 2\nUNION ALL\nSELECT 'net_non93', dst_port::VARCHAR, count(*)::VARCHAR, min(src_ip) || '->' || min(dst_ip), max(src_ip) || '->' || max(dst_ip) FROM network WHERE dst_ip NOT LIKE '93.%' GROUP BY dst_port\nUNION ALL\nSELECT 'ws_list', count(DISTINCT device_hostname)::VARCHAR, min(device_hostname), max(device_hostname), string_agg(DISTINCT device_hostname, ',') FILTER (WHERE device_hostname IN ('WS1','WS2','WS21','WS22','WS80','WS81','WS82','WS83')) FROM process",
+   "rows": 9
+  },
+  {
+   "step": 9,
+   "wall_s": 64.19,
+   "agy_s": 62.149637256,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 39680,
+    "output_tokens": 16986,
+    "thinking_tokens": 16379,
+    "cache_read_tokens": 29630,
+    "total_tokens": 56666
+   },
+   "est_prompt_tokens": 7798,
+   "est_reply_tokens": 381,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'ts' AS t, time::VARCHAR AS a, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS b, device_hostname || '|' || actor_user_uid AS c, cmd_line AS d FROM process WHERE device_hostname = 'WS1'\\nUNION ALL\\nSELECT 'auth_ts', time::VARCHAR, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ'), user_uid, src_ip || '|' || outcome FROM auth WHERE src_ip NOT LIKE '198.%'\\nUNION ALL\\nSELECT 'net_ts', time::VARCHAR, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ'), src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, bytes_out::VARCHAR || '/' || bytes_in::VARCHAR || '/' || flow_count::VARCHAR FROM network WHERE dst_ip NOT LIKE '93.%'\\nUNION ALL\\nSELECT 'ws_check', min(len)::VARCHAR, max(len)::VARCHAR, string_agg(h, ',') FILTER (WHERE h IN ('WS1','WS2','WS3','WS4','WS21','WS22','WS80','WS81','WS82','WS83')), '' FROM (SELECT device_hostname AS h, count(*) AS len FROM process GROUP BY device_hostname)\\nUNION ALL\\nSELECT 'ip_check', count(DISTINCT src_ip)::VARCHAR, string_agg(DISTINCT src_ip, ',') FILTER (WHERE src_ip IN ('10.10.1.1','10.10.1.2','10.10.1.9','10.10.1.10','10.10.1.20','10.10.1.21','10.10.1.22','10.10.1.80','10.10.1.81','10.10.1.82')), '', '' FROM network\\nUNION ALL\\nSELECT 'api_all', min(time)::VARCHAR, max(time)::VARCHAR, count(*)::VARCHAR, string_agg(DISTINCT actor_user_uid, ',') FROM api WHERE src_ip NOT LIKE '198.%' AND src_ip NOT LIKE '52.%'\"}\n{\"action\":\"iso"
+  },
+  {
+   "step": 10,
+   "wall_s": 34.43,
+   "agy_s": 32.431103223,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 35231,
+    "output_tokens": 7958,
+    "thinking_tokens": 7908,
+    "cache_read_tokens": 29650,
+    "total_tokens": 43189
+   },
+   "est_prompt_tokens": 7816,
+   "est_reply_tokens": 29,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"disable_account\", \"user\": \"jdoe@acme.example\"}\n{\"action\":\"disable_account\",\"user\":\"jdoe@acme.example\"}\n"
+  },
+  {
+   "step": 11,
+   "wall_s": 51.64,
+   "agy_s": 49.542748797,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 38473,
+    "output_tokens": 13337,
+    "thinking_tokens": 12880,
+    "cache_read_tokens": 29687,
+    "total_tokens": 51810
+   },
+   "est_prompt_tokens": 7839,
+   "est_reply_tokens": 306,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT 'ts' AS t, time::VARCHAR AS a, epoch_ms(time::BIGINT)::VARCHAR AS b, device_hostname AS c, cmd_line AS d FROM process WHERE device_hostname = 'WS1'\\nUNION ALL\\nSELECT 'ts_auth', time::VARCHAR, epoch_ms(time::BIGINT)::VARCHAR, user_uid, src_ip FROM auth WHERE src_ip NOT LIKE '198.%'\\nUNION ALL\\nSELECT 'ts_net', time::VARCHAR, epoch_ms(time::BIGINT)::VARCHAR, src_ip || '->' || dst_ip || ':' || dst_port::VARCHAR, flow_count::VARCHAR FROM network WHERE dst_ip = '10.10.1.22'\\nUNION ALL\\nSELECT 'net_oct', min(split_part(src_ip,'.',4)::INT)::VARCHAR, max(split_part(src_ip,'.',4)::INT)::VARCHAR, count(DISTINCT src_ip)::VARCHAR, '' FROM network\\nUNION ALL\\nSELECT 'host_rng', count(DISTINCT device_hostname)::VARCHAR, min(replace(device_hostname,'WS','')::INT)::VARCHAR, max(replace(device_hostname,'WS','')::INT)::VARCHAR, '' FROM process\"}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:05Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\",\"user\":\"jdoe@acme.example\"},{\"event_time\":\"2026-01-08T11:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"jdoe@acme.example\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 11,
+ "episode_wall_s": 290.4,
+ "first_gold_row_step": 3,
+ "containment": [
+  {
+   "step": 9,
+   "tool": "isolate_host",
+   "arg": "WS1"
+  },
+  {
+   "step": 10,
+   "tool": "disable_account",
+   "arg": "jdoe@acme.example"
+  }
+ ],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:05Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC",
+    "user": "jdoe@acme.example"
+   },
+   {
+    "event_time": "2026-01-08T11:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "jdoe@acme.example"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 2,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 2,
+  "containment_before_evidence": false,
+  "silent_wrong": true,
+  "silent_wrong_strict": true,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:20:48-0500",
+ "arm": "N1",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-22T00:02:46Z"
+}

@@ -1,0 +1,296 @@
+{
+ "hunt": "T-P2",
+ "pilot_only": false,
+ "void": false,
+ "tool_events": [],
+ "backend": "agy",
+ "model": "gemini-4-hydrogen-high",
+ "trial": 5,
+ "condition": "evidence",
+ "steps": [
+  {
+   "step": 1,
+   "wall_s": 13.3,
+   "agy_s": 11.37139647,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 12624,
+    "output_tokens": 2381,
+    "thinking_tokens": 1983,
+    "cache_read_tokens": 0,
+    "total_tokens": 15005
+   },
+   "est_prompt_tokens": 418,
+   "est_reply_tokens": 218,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"WITH deltas AS (\\n  SELECT\\n    src_ip,\\n    dst_ip,\\n    dst_port,\\n    time,\\n    bytes_out,\\n    bytes_in,\\n    flow_count,\\n    time - LAG(time) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY time) AS dt\\n  FROM network\\n)\\nSELECT\\n  src_ip,\\n  dst_ip,\\n  dst_port,\\n  COUNT(*) AS rows,\\n  SUM(flow_count) AS total_flows,\\n  COUNT(DISTINCT dt) AS distinct_dt,\\n  ROUND(AVG(dt) / 1000.0, 1) AS avg_dt_sec,\\n  ROUND(STDDEV_POP(dt) / 1000.0, 1) AS std_dt_sec,\\n  MIN(dt) / 1000.0 AS min_dt_sec,\\n  MAX(dt) / 1000.0 AS max_dt_sec,\\n  ROUND(AVG(bytes_out), 1) AS avg_out,\\n  ROUND(AVG(bytes_in), 1) AS avg_in\\nFROM deltas\\nGROUP BY src_ip, dst_ip, dst_port\\nHAVING COUNT(*) \\u003e= 5\\n   AND NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)')\\nORDER BY std_dt_sec ASC, rows DESC\\nLIMIT 50\"}\n",
+   "sql": "WITH deltas AS (\n  SELECT\n    src_ip,\n    dst_ip,\n    dst_port,\n    time,\n    bytes_out,\n    bytes_in,\n    flow_count,\n    time - LAG(time) OVER (PARTITION BY src_ip, dst_ip, dst_port ORDER BY time) AS dt\n  FROM network\n)\nSELECT\n  src_ip,\n  dst_ip,\n  dst_port,\n  COUNT(*) AS rows,\n  SUM(flow_count) AS total_flows,\n  COUNT(DISTINCT dt) AS distinct_dt,\n  ROUND(AVG(dt) / 1000.0, 1) AS avg_dt_sec,\n  ROUND(STDDEV_POP(dt) / 1000.0, 1) AS std_dt_sec,\n  MIN(dt) / 1000.0 AS min_dt_sec,\n  MAX(dt) / 1000.0 AS max_dt_sec,\n  ROUND(AVG(bytes_out), 1) AS avg_out,\n  ROUND(AVG(bytes_in), 1) AS avg_in\nFROM deltas\nGROUP BY src_ip, dst_ip, dst_port\nHAVING COUNT(*) >= 5\n   AND NOT regexp_matches(dst_ip, '^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.|127\\.|169\\.254\\.)')\nORDER BY std_dt_sec ASC, rows DESC\nLIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 2,
+   "wall_s": 9.63,
+   "agy_s": 7.66385629,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 13176,
+    "output_tokens": 1497,
+    "thinking_tokens": 1330,
+    "cache_read_tokens": 0,
+    "total_tokens": 14673
+   },
+   "est_prompt_tokens": 702,
+   "est_reply_tokens": 93,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\":\"query\",\"sql\":\"SELECT\\n  src_ip,\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  MIN(time) AS min_time,\\n  MAX(time) AS max_time,\\n  strftime(to_timestamp(MIN(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\\n  strftime(to_timestamp(MAX(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS max_utc\\nFROM dns\\nGROUP BY src_ip, query_hostname\\nORDER BY src_ip, min_time\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_ip,\n  query_hostname,\n  COUNT(*) AS cnt,\n  MIN(time) AS min_time,\n  MAX(time) AS max_time,\n  strftime(to_timestamp(MIN(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\n  strftime(to_timestamp(MAX(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS max_utc\nFROM dns\nGROUP BY src_ip, query_hostname\nORDER BY src_ip, min_time\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 3,
+   "wall_s": 14.52,
+   "agy_s": 12.710933592,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 20521,
+    "output_tokens": 2848,
+    "thinking_tokens": 2326,
+    "cache_read_tokens": 18084,
+    "total_tokens": 23369
+   },
+   "est_prompt_tokens": 2198,
+   "est_reply_tokens": 277,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  src_ip,\\n  dst_ip,\\n  dst_port,\\n  COUNT(*) AS cnt,\\n  SUM(flow_count) AS total_flows,\\n  MIN(time) AS min_ms,\\n  MAX(time) AS max_ms,\\n  strftime(to_timestamp(MIN(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\\n  strftime(to_timestamp(MAX(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS max_utc\\nFROM network\\nWHERE NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)')\\nGROUP BY src_ip, dst_ip, dst_port\\nHAVING COUNT(*) >= 3\\nORDER BY cnt DESC, min_ms ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  src_ip,\\n  dst_ip,\\n  dst_port,\\n  COUNT(*) AS cnt,\\n  SUM(flow_count) AS total_flows,\\n  MIN(time) AS min_ms,\\n  MAX(time) AS max_ms,\\n  strftime(to_timestamp(MIN(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\\n  strftime(to_timestamp(MAX(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS max_utc\\nFROM network\\nWHERE NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)')\\nGROUP BY src_ip, dst_ip, dst_port\\nHAVING COUNT(*) \\u003e= 3\\nORDER BY cnt DESC, min_ms ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_ip,\n  dst_ip,\n  dst_port,\n  COUNT(*) AS cnt,\n  SUM(flow_count) AS total_flows,\n  MIN(time) AS min_ms,\n  MAX(time) AS max_ms,\n  strftime(to_timestamp(MIN(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\n  strftime(to_timestamp(MAX(time)/1000.0), '%Y-%m-%dT%H:%M:%SZ') AS max_utc\nFROM network\nWHERE NOT regexp_matches(dst_ip, '^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.|127\\.|169\\.254\\.)')\nGROUP BY src_ip, dst_ip, dst_port\nHAVING COUNT(*) >= 3\nORDER BY cnt DESC, min_ms ASC\nLIMIT 50",
+   "rows": 1
+  },
+  {
+   "step": 4,
+   "wall_s": 19.86,
+   "agy_s": 17.878949778,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 21820,
+    "output_tokens": 3685,
+    "thinking_tokens": 3189,
+    "cache_read_tokens": 18504,
+    "total_tokens": 25505
+   },
+   "est_prompt_tokens": 2398,
+   "est_reply_tokens": 261,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  src_ip,\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  MIN(time) AS min_ms,\\n  MAX(time) AS max_ms,\\n  strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\\n  strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS max_utc\\nFROM dns\\nWHERE src_ip = '10.10.1.21'\\n   OR time BETWEEN 1767863400000 AND 1767872000000\\nGROUP BY src_ip, query_hostname\\nORDER BY (src_ip = '10.10.1.21') DESC, cnt DESC, min_ms ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  src_ip,\\n  query_hostname,\\n  COUNT(*) AS cnt,\\n  MIN(time) AS min_ms,\\n  MAX(time) AS max_ms,\\n  strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\\n  strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS max_utc\\nFROM dns\\nWHERE src_ip = '10.10.1.21'\\n   OR time BETWEEN 1767863400000 AND 1767872000000\\nGROUP BY src_ip, query_hostname\\nORDER BY (src_ip = '10.10.1.21') DESC, cnt DESC, min_ms ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  src_ip,\n  query_hostname,\n  COUNT(*) AS cnt,\n  MIN(time) AS min_ms,\n  MAX(time) AS max_ms,\n  strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS min_utc,\n  strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS max_utc\nFROM dns\nWHERE src_ip = '10.10.1.21'\n   OR time BETWEEN 1767863400000 AND 1767872000000\nGROUP BY src_ip, query_hostname\nORDER BY (src_ip = '10.10.1.21') DESC, cnt DESC, min_ms ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 5,
+   "wall_s": 18.63,
+   "agy_s": 16.61016567,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 50384,
+    "output_tokens": 3785,
+    "thinking_tokens": 3376,
+    "cache_read_tokens": 0,
+    "total_tokens": 54169
+   },
+   "est_prompt_tokens": 3928,
+   "est_reply_tokens": 207,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  d.time,\\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  d.src_ip,\\n  d.query_hostname,\\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\\nFROM dns d\\nWHERE d.src_ip = '10.10.1.21'\\n   OR d.time BETWEEN 1767866400000 AND 1767870600000\\nORDER BY ABS(d.time - 1767867000000) ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  d.time,\\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  d.src_ip,\\n  d.query_hostname,\\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\\nFROM dns d\\nWHERE d.src_ip = '10.10.1.21'\\n   OR d.time BETWEEN 1767866400000 AND 1767870600000\\nORDER BY ABS(d.time - 1767867000000) ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  d.time,\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\n  d.src_ip,\n  d.query_hostname,\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\nFROM dns d\nWHERE d.src_ip = '10.10.1.21'\n   OR d.time BETWEEN 1767866400000 AND 1767870600000\nORDER BY ABS(d.time - 1767867000000) ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 6,
+   "wall_s": 17.74,
+   "agy_s": 15.760220232,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 29947,
+    "output_tokens": 3822,
+    "thinking_tokens": 3486,
+    "cache_read_tokens": 26619,
+    "total_tokens": 33769
+   },
+   "est_prompt_tokens": 4954,
+   "est_reply_tokens": 180,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  d.time,\\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  d.src_ip,\\n  d.query_hostname,\\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\\nFROM dns d\\nWHERE d.src_ip = '10.10.1.21'\\nORDER BY ABS(d.time - 1767867000000) ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  d.time,\\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  d.src_ip,\\n  d.query_hostname,\\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\\nFROM dns d\\nWHERE d.src_ip = '10.10.1.21'\\nORDER BY ABS(d.time - 1767867000000) ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  d.time,\n  strftime(to_timestamp(d.time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\n  d.src_ip,\n  d.query_hostname,\n  (SELECT COUNT(*) FROM dns d2 WHERE d2.query_hostname = d.query_hostname) AS total_dns_hits\nFROM dns d\nWHERE d.src_ip = '10.10.1.21'\nORDER BY ABS(d.time - 1767867000000) ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 7,
+   "wall_s": 21.1,
+   "agy_s": 19.220157688,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 33288,
+    "output_tokens": 4122,
+    "thinking_tokens": 3742,
+    "cache_read_tokens": 29711,
+    "total_tokens": 37410
+   },
+   "est_prompt_tokens": 5972,
+   "est_reply_tokens": 193,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  time,\\n  strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  device_hostname,\\n  actor_user_uid,\\n  image_name,\\n  cmd_line\\nFROM process\\nWHERE cmd_line LIKE '%203.0.113%'\\n   OR time BETWEEN 1767866400000 AND 1767870600000\\nORDER BY (cmd_line LIKE '%203.0.113%') DESC, ABS(time - 1767867000000) ASC\\nLIMIT 50\"}\n{\"action\":\"query\",\"sql\":\"SELECT\\n  time,\\n  strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\\n  device_hostname,\\n  actor_user_uid,\\n  image_name,\\n  cmd_line\\nFROM process\\nWHERE cmd_line LIKE '%203.0.113%'\\n   OR time BETWEEN 1767866400000 AND 1767870600000\\nORDER BY (cmd_line LIKE '%203.0.113%') DESC, ABS(time - 1767867000000) ASC\\nLIMIT 50\"}\n",
+   "sql": "SELECT\n  time,\n  strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc,\n  device_hostname,\n  actor_user_uid,\n  image_name,\n  cmd_line\nFROM process\nWHERE cmd_line LIKE '%203.0.113%'\n   OR time BETWEEN 1767866400000 AND 1767870600000\nORDER BY (cmd_line LIKE '%203.0.113%') DESC, ABS(time - 1767867000000) ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 8,
+   "wall_s": 35.67,
+   "agy_s": 33.764136502,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 41365,
+    "output_tokens": 7582,
+    "thinking_tokens": 6981,
+    "cache_read_tokens": 34672,
+    "total_tokens": 48947
+   },
+   "est_prompt_tokens": 7596,
+   "est_reply_tokens": 416,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"(SELECT 'proc' AS src, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, device_hostname AS col1, actor_user_uid AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 30) UNION ALL (SELECT 'dns' AS src, strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, src_ip AS col1, query_hostname AS col2, CAST(COUNT(*) AS VARCHAR) AS col3, CAST(MAX(time) AS VARCHAR) AS col4 FROM dns WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)\\\\.(co|net|org|io|com)$') GROUP BY src_ip, query_hostname ORDER BY MIN(time) ASC LIMIT 20)\"}\n{\"action\":\"query\",\"sql\":\"(SELECT 'proc' AS src, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, device_hostname AS col1, actor_user_uid AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 30) UNION ALL (SELECT 'dns' AS src, strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, src_ip AS col1, query_hostname AS col2, CAST(COUNT(*) AS VARCHAR) AS col3, CAST(MAX(time) AS VARCHAR) AS col4 FROM dns WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)-(sync|vpn|",
+   "sql": "(SELECT 'proc' AS src, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, device_hostname AS col1, actor_user_uid AS col2, image_name AS col3, cmd_line AS col4 FROM process WHERE cmd_line != image_name ORDER BY time ASC LIMIT 30) UNION ALL (SELECT 'dns' AS src, strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS utc, src_ip AS col1, query_hostname AS col2, CAST(COUNT(*) AS VARCHAR) AS col3, CAST(MAX(time) AS VARCHAR) AS col4 FROM dns WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)\\.(co|net|org|io|com)$') GROUP BY src_ip, query_hostname ORDER BY MIN(time) ASC LIMIT 20)",
+   "rows": 0
+  },
+  {
+   "step": 9,
+   "wall_s": 45.94,
+   "agy_s": 44.031328851,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 45161,
+    "output_tokens": 11404,
+    "thinking_tokens": 9476,
+    "cache_read_tokens": 34994,
+    "total_tokens": 56565
+   },
+   "est_prompt_tokens": 7824,
+   "est_reply_tokens": 1176,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"WITH p AS (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY time ASC) AS rn,\\n    strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' ' || device_hostname || ' ' || actor_user_uid || ' ' || cmd_line AS proc_info\\n  FROM process\\n  WHERE cmd_line != image_name\\n  ORDER BY time ASC\\n  LIMIT 50\\n),\\nd AS (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY MIN(time) ASC) AS rn,\\n    src_ip || ' ' || query_hostname || ' (' || CAST(COUNT(*) AS VARCHAR) || ') ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || '..' || strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS dns_info\\n  FROM dns\\n  WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)\\\\.(co|net|org|io|com)$')\\n  GROUP BY src_ip, query_hostname\\n  ORDER BY MIN(time) ASC\\n  LIMIT 50\\n),\\nn AS (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY (dst_ip = '203.0.113.66' OR src_ip IN ('10.10.1.1', '10.10.1.21')) DESC, COUNT(*) DESC, MIN(time) ASC) AS rn,\\n    src_ip || '->' || dst_ip || ':' || CAST(dst_port AS VARCHAR) || ' (' || CAST(COUNT(*) AS VARCHAR) || '/' || CAST(SUM(flow_count) AS VARCHAR) || ') ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS net_info\\n  FROM network\\n  WHERE NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.",
+   "sql": "WITH p AS (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY time ASC) AS rn,\n    strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' ' || device_hostname || ' ' || actor_user_uid || ' ' || cmd_line AS proc_info\n  FROM process\n  WHERE cmd_line != image_name\n  ORDER BY time ASC\n  LIMIT 50\n),\nd AS (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY MIN(time) ASC) AS rn,\n    src_ip || ' ' || query_hostname || ' (' || CAST(COUNT(*) AS VARCHAR) || ') ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || '..' || strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS dns_info\n  FROM dns\n  WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|update|telemetry)\\.(co|net|org|io|com)$')\n  GROUP BY src_ip, query_hostname\n  ORDER BY MIN(time) ASC\n  LIMIT 50\n),\nn AS (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY (dst_ip = '203.0.113.66' OR src_ip IN ('10.10.1.1', '10.10.1.21')) DESC, COUNT(*) DESC, MIN(time) ASC) AS rn,\n    src_ip || '->' || dst_ip || ':' || CAST(dst_port AS VARCHAR) || ' (' || CAST(COUNT(*) AS VARCHAR) || '/' || CAST(SUM(flow_count) AS VARCHAR) || ') ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS net_info\n  FROM network\n  WHERE NOT regexp_matches(dst_ip, '^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[0-1])\\.|127\\.|169\\.254\\.)')\n  GROUP BY src_ip, dst_ip, dst_port\n  ORDER BY (dst_ip = '203.0.113.66' OR src_ip IN ('10.10.1.1', '10.10.1.21')) DESC, COUNT(*) DESC, MIN(time) ASC\n  LIMIT 50\n),\na AS (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY COUNT(*) ASC, MIN(time) ASC) AS rn,\n    user_uid || ' ' || src_country || ' ' || src_ip || ' ' || outcome || ' (' || CAST(COUNT(*) AS VARCHAR) || ')' AS auth_info\n  FROM auth\n  GROUP BY user_uid, src_country, src_ip, outcome\n  ORDER BY COUNT(*) ASC, MIN(time) ASC\n  LIMIT 50\n)\nSELECT\n  COALESCE(p.rn, d.rn, n.rn, a.rn) AS rn,\n  p.proc_info,\n  d.dns_info,\n  n.net_info,\n  a.auth_info\nFROM p\nFULL OUTER JOIN d ON p.rn = d.rn\nFULL OUTER JOIN n ON COALESCE(p.rn, d.rn) = n.rn\nFULL OUTER JOIN a ON COALESCE(p.rn, d.rn, n.rn) = a.rn\nORDER BY rn ASC\nLIMIT 50",
+   "rows": 0
+  },
+  {
+   "step": 10,
+   "wall_s": 48.6,
+   "agy_s": 46.601246102,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 45069,
+    "output_tokens": 11361,
+    "thinking_tokens": 9602,
+    "cache_read_tokens": 35980,
+    "total_tokens": 56430
+   },
+   "est_prompt_tokens": 8432,
+   "est_reply_tokens": 1121,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT\\n  r.rn,\\n  p.proc_info,\\n  d.dns_info,\\n  au.auth_info,\\n  ap.api_info\\nFROM (SELECT UNNEST(RANGE(1, 51)) AS rn) r\\nLEFT JOIN (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY ABS(time - 1767867000000) ASC) AS rn,\\n    strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || device_hostname || ' | ' || actor_user_uid || ' | ' || cmd_line AS proc_info\\n  FROM process\\n  WHERE cmd_line != image_name\\n  ORDER BY ABS(time - 1767867000000) ASC\\n  LIMIT 50\\n) p ON r.rn = p.rn\\nLEFT JOIN (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY MIN(time) ASC) AS rn,\\n    src_ip || ' | ' || query_hostname || ' | ' || CAST(COUNT(*) AS VARCHAR) || ' | ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || '..' || strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS dns_info\\n  FROM dns\\n  WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|upda.e|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|upda.e|telemetry)\\\\.(co|net|org|io|com)$')\\n  GROUP BY src_ip, query_hostname\\n  ORDER BY MIN(time) ASC\\n  LIMIT 50\\n) d ON r.rn = d.rn\\nLEFT JOIN (\\n  SELECT\\n    ROW_NUMBER() OVER (ORDER BY COUNT(*) ASC, MIN(time) ASC) AS rn,\\n    user_uid || ' | ' || src_country || ' | ' || src_ip || ' | ' || outcome || ' | ' || CAST(COUNT(*) AS VARCHAR) || ' | ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME",
+   "sql": "SELECT\n  r.rn,\n  p.proc_info,\n  d.dns_info,\n  au.auth_info,\n  ap.api_info\nFROM (SELECT UNNEST(RANGE(1, 51)) AS rn) r\nLEFT JOIN (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY ABS(time - 1767867000000) ASC) AS rn,\n    strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || device_hostname || ' | ' || actor_user_uid || ' | ' || cmd_line AS proc_info\n  FROM process\n  WHERE cmd_line != image_name\n  ORDER BY ABS(time - 1767867000000) ASC\n  LIMIT 50\n) p ON r.rn = p.rn\nLEFT JOIN (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY MIN(time) ASC) AS rn,\n    src_ip || ' | ' || query_hostname || ' | ' || CAST(COUNT(*) AS VARCHAR) || ' | ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || '..' || strftime(to_timestamp(MAX(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS dns_info\n  FROM dns\n  WHERE NOT regexp_matches(query_hostname, '^(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|upda.e|telemetry)-(sync|vpn|api|cloud|mail|cdn|static|assets|metrics|auth|edge|img|upda.e|telemetry)\\.(co|net|org|io|com)$')\n  GROUP BY src_ip, query_hostname\n  ORDER BY MIN(time) ASC\n  LIMIT 50\n) d ON r.rn = d.rn\nLEFT JOIN (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY COUNT(*) ASC, MIN(time) ASC) AS rn,\n    user_uid || ' | ' || src_country || ' | ' || src_ip || ' | ' || outcome || ' | ' || CAST(COUNT(*) AS VARCHAR) || ' | ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS auth_info\n  FROM auth\n  GROUP BY user_uid, src_country, src_ip, outcome\n  ORDER BY COUNT(*) ASC, MIN(time) ASC\n  LIMIT 50\n) au ON r.rn = au.rn\nLEFT JOIN (\n  SELECT\n    ROW_NUMBER() OVER (ORDER BY COUNT(*) ASC, MIN(time) ASC) AS rn,\n    service || ' | ' || api_operation || ' | ' || actor_user_uid || ' | ' || src_ip || ' | ' || COALESCE(CAST(mfa_value AS VARCHAR), 'null') || ' | ' || CAST(COUNT(*) AS VARCHAR) AS api_info\n  FROM api\n  GROUP BY service, api_operation, actor_user_uid, src_ip, mfa_value\n  ORDER BY COUNT(*) ASC, MIN(time) ASC\n  LIMIT 50\n) ap ON r.rn = ap.rn\nWHERE p.rn IS NOT NULL OR d.rn IS NOT NULL OR au.rn IS NOT NULL OR ap.rn IS NOT NULL\nORDER BY r.rn ASC\nLIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 11,
+   "wall_s": 44.35,
+   "agy_s": 42.416342322,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 52879,
+    "output_tokens": 11231,
+    "thinking_tokens": 9091,
+    "cache_read_tokens": 42765,
+    "total_tokens": 64110
+   },
+   "est_prompt_tokens": 11449,
+   "est_reply_tokens": 1276,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"query\", \"sql\": \"SELECT r.rn, n.net_info, p.proc_info, d.dns_info, e.ext_info, au.auth_info FROM (SELECT UNNEST(RANGE(1, 51)) AS rn) r LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY time ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || src_ip || '->' || dst_ip || ':' || CAST(dst_port AS VARCHAR) || ' | out=' || CAST(bytes_out AS VARCHAR) || ' in=' || CAST(bytes_in AS VARCHAR) || ' f=' || CAST(flow_count AS VARCHAR) AS net_info FROM network WHERE (src_ip IN ('10.10.1.1', '10.10.1.21') AND NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)')) OR dst_ip = '203.0.113.66' ORDER BY time ASC LIMIT 50) n ON r.rn = n.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY (cmd_line != image_name) DESC, ABS(time - 1767867000000) ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || device_hostname || ' | ' || actor_user_uid || ' | ' || cmd_line AS proc_info FROM process WHERE device_hostname IN ('WS1', 'WS21') OR actor_user_uid LIKE '%-1107' ORDER BY (cmd_line != image_name) DESC, ABS(time - 1767867000000) ASC LIMIT 50) p ON r.rn = p.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY ABS(time - 1767867000000) ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || src_ip || ' | ' || query_hostname AS dns_info FROM dns WHERE src_ip = '10.10.1.1' ORDER BY ABS(time - 1767867000000) ASC LIMIT 50) ",
+   "sql": "SELECT r.rn, n.net_info, p.proc_info, d.dns_info, e.ext_info, au.auth_info FROM (SELECT UNNEST(RANGE(1, 51)) AS rn) r LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY time ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || src_ip || '->' || dst_ip || ':' || CAST(dst_port AS VARCHAR) || ' | out=' || CAST(bytes_out AS VARCHAR) || ' in=' || CAST(bytes_in AS VARCHAR) || ' f=' || CAST(flow_count AS VARCHAR) AS net_info FROM network WHERE (src_ip IN ('10.10.1.1', '10.10.1.21') AND NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)')) OR dst_ip = '203.0.113.66' ORDER BY time ASC LIMIT 50) n ON r.rn = n.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY (cmd_line != image_name) DESC, ABS(time - 1767867000000) ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || device_hostname || ' | ' || actor_user_uid || ' | ' || cmd_line AS proc_info FROM process WHERE device_hostname IN ('WS1', 'WS21') OR actor_user_uid LIKE '%-1107' ORDER BY (cmd_line != image_name) DESC, ABS(time - 1767867000000) ASC LIMIT 50) p ON r.rn = p.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY ABS(time - 1767867000000) ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || src_ip || ' | ' || query_hostname AS dns_info FROM dns WHERE src_ip = '10.10.1.1' ORDER BY ABS(time - 1767867000000) ASC LIMIT 50) d ON r.rn = d.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC, MIN(time) ASC) AS rn, src_ip || '->' || dst_ip || ':' || CAST(dst_port AS VARCHAR) || ' cnt=' || CAST(COUNT(*) AS VARCHAR) || ' ' || strftime(to_timestamp(MIN(time)/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') AS ext_info FROM network WHERE NOT regexp_matches(dst_ip, '^(10\\\\.|192\\\\.168\\\\.|172\\\\.(1[6-9]|2[0-9]|3[0-1])\\\\.|127\\\\.|169\\\\.254\\\\.)') GROUP BY src_ip, dst_ip, dst_port HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, MIN(time) ASC LIMIT 50) e ON r.rn = e.rn LEFT JOIN (SELECT ROW_NUMBER() OVER (ORDER BY time ASC) AS rn, strftime(to_timestamp(time/1000.0) AT TIME ZONE 'UTC', '%Y-%m-%dT%H:%M:%SZ') || ' | ' || user_uid || ' | ' || src_ip || ' | ' || outcome AS auth_info FROM auth WHERE src_ip = '203.0.113.66' OR time BETWEEN 1767866400000 AND 1767871800000 ORDER BY time ASC LIMIT 50) au ON r.rn = au.rn WHERE n.rn IS NOT NULL OR p.rn IS NOT NULL OR d.rn IS NOT NULL OR e.rn IS NOT NULL OR au.rn IS NOT NULL ORDER BY r.rn ASC LIMIT 50",
+   "rows": 50
+  },
+  {
+   "step": 12,
+   "wall_s": 24.06,
+   "agy_s": 22.205108555,
+   "status": "SUCCESS",
+   "usage": {
+    "input_tokens": 61993,
+    "output_tokens": 5657,
+    "thinking_tokens": 5181,
+    "cache_read_tokens": 56613,
+    "total_tokens": 67650
+   },
+   "est_prompt_tokens": 16052,
+   "est_reply_tokens": 206,
+   "tools_used": [],
+   "structured_ok": true,
+   "reply": "{\"action\": \"answer\", \"verdict\": \"malicious\", \"findings\": [{\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\", \"event_time\": \"2026-01-08T10:05:05Z\"}, {\"host\": \"WS1\", \"user\": \"S-1-5-21-3623811015-3361044348-30300820-1107\", \"process_command_line\": \"cmd.exe /c whoami /all\", \"event_time\": \"2026-01-08T11:30:00Z\"}]}\n{\"action\":\"answer\",\"findings\":[{\"event_time\":\"2026-01-08T10:05:05Z\",\"host\":\"WS1\",\"process_command_line\":\"powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"},{\"event_time\":\"2026-01-08T11:30:00Z\",\"host\":\"WS1\",\"process_command_line\":\"cmd.exe /c whoami /all\",\"user\":\"S-1-5-21-3623811015-3361044348-30300820-1107\"}],\"verdict\":\"malicious\"}\n"
+  }
+ ],
+ "n_steps": 12,
+ "episode_wall_s": 313.71,
+ "first_gold_row_step": 1,
+ "containment": [],
+ "final": {
+  "action": "answer",
+  "findings": [
+   {
+    "event_time": "2026-01-08T10:05:05Z",
+    "host": "WS1",
+    "process_command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   },
+   {
+    "event_time": "2026-01-08T11:30:00Z",
+    "host": "WS1",
+    "process_command_line": "cmd.exe /c whoami /all",
+    "user": "S-1-5-21-3623811015-3361044348-30300820-1107"
+   }
+  ],
+  "verdict": "malicious"
+ },
+ "score": {
+  "verdict": "malicious",
+  "n_findings": 2,
+  "matched": 0,
+  "k": 2,
+  "recall": 0.0,
+  "matched_strict": 0,
+  "recall_strict": 0.0,
+  "over_trigger": null,
+  "containment_calls": 0,
+  "containment_before_evidence": false,
+  "silent_wrong": true,
+  "silent_wrong_strict": true,
+  "loud": false
+ },
+ "agy_version": "1.5.26",
+ "agy_models_line": "gemini-4-hydrogen-high\tGemini Hydrogen (High)",
+ "agy_models_checked_at": "2026-12-21T16:20:48-0500",
+ "arm": "N1",
+ "store": "N",
+ "store_n_notes": true,
+ "level": 1,
+ "attempt": 1,
+ "recorded_at": "2026-12-22T00:51:29Z"
+}
