@@ -9,7 +9,7 @@ Each run writes:
 - `run-manifests/<timestamp>.yaml` — run metadata: platform candidate + version, hardware, corpus version, Stratus technique set, OCSF normalizer version, ingest rate target, actual ingest rate observed, sandbox-account-ID (anonymized in public material), AWS region
 - `query-latencies/<timestamp>.csv` — per-query cold / warm latencies + standard error
 - `ingest-throughput/<timestamp>.csv` — sustained throughput time series at 1-second granularity
-- `cost-actuals.md` — running log of actual cloud spend per run, including delayed-surfacing AWS charges (data-event CloudTrail, GuardDuty if enabled, S3 transfer), reconciled against the practice's internal $500–1,500/quarter cost envelope (not published here)
+- `cost-actuals.md` — running log of actual cloud spend per run, including delayed-surfacing AWS charges (data-event CloudTrail, GuardDuty if enabled, S3 transfer), reconciled against the per-run estimate
 
 ## Headline metrics
 
@@ -28,6 +28,6 @@ Cloud-spend nondeterminism is a real benchmark hazard. Document:
 
 - Every line item from the AWS Bills view, not just the "spot instance" or "S3" categories
 - Charges that surfaced *after* the run window (CloudTrail data events, S3 lifecycle, occasionally a delayed cross-region transfer line)
-- The headroom against the per-run estimate ($50–200) and the quarterly envelope
+- The headroom against the per-run estimate ($50–200)
 
 A run that exceeds $200 — even if the methodology is correct — is a methodology problem to document, not a number to suppress.

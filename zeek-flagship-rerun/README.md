@@ -1,4 +1,4 @@
-# zeek-flagship-rerun — the 145× flagship, re-measured under the methodology
+# zeek-flagship-rerun: the Zeek flagship re-measured, OpenSearch baseline against ClickHouse native and over Iceberg
 
 **PRE-REGISTRATION (2026-06-10, committed before any scored run).** This bench re-measures
 the program's most-cited number — the legacy "145× vs the schema-on-read SIEM" flagship from
@@ -115,7 +115,7 @@ refresh, the four website pages citing the legacy 145×.
 
 ## Layout and audit notes (added 2026-11-17)
 
-Everything above this line is the bench's pre-registration as committed in `05ddf47` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider); errata go here, below it.
+Everything above this line is the bench's pre-registration as committed in `05ddf47` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider and the title line, changed 2026-12-23; see Corrections); errata go here, below it.
 
 ### Erratum to the pre-registration
 
@@ -154,4 +154,5 @@ Tier B, one host, 10M synthetic Zeek connection rows, hot and warm cache only (n
 
 ### Corrections
 
+- 2026-12-23: title changed to describe the measurement. The committed title led with the retired legacy multiplier, which this run supersedes and which should not be cited; the per-query table under Result is the reading to cite. The plan text above the divider is otherwise unchanged.
 - 2026-11-17: erratum above (`precision_threshold`); dated notes added to `results/RESULTS.md` (engine-cold wording, the StarRocks and Trino file) and to `FLAGSHIP-TRIPLE-BAND-2026-06-14.md` (OpenSearch version labels).

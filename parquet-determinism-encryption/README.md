@@ -14,21 +14,28 @@ Five engines (DuckDB, pyarrow, Polars, DataFusion, chDB), bit-pattern comparison
   `ARROW_USER_SIMD_LEVEL` returns a **byte-identical** sum of 2,000,000 doubles at every level — the reduction
   doesn't change with vector width. (AVX-512 is absent on this CPU; the rung tested is none→SSE4.2→AVX2.)
 - **Arm A(b) — cross-engine float aggregates genuinely diverge.** The same float column summed by the five
-  engines lands on **three distinct** last-ULP results: DuckDB on its own, the pyarrow/Polars/DataFusion
-  cluster together (all on Arrow/parquet-rs reduction), chDB on its own. `mean` splits the same way. The
+  engines lands on **three different results in the low-order bits**: DuckDB on its own, the pyarrow/Polars/DataFusion
+  cluster together (all on Arrow/parquet-rs reduction), chDB on its own. chDB is 2 ULPs from the Arrow-family value
+  and DuckDB is 7,583 ULPs away *(corrected 2026-12-23: was "three distinct last-ULP results"; see Corrections)*. `mean` splits the same way. The
   controls hold — integer `sum`, `count`, `min`, and `max` are bit-identical across all five — which proves the
   divergence is the floating-point *reduction order/algorithm*, not a read bug.
-- **Arm B — Parquet Modular Encryption locks out every other engine.** pyarrow wrote a PME-encrypted file via
-  an in-memory KMS and reads it back with the key; **every other reader is locked out entirely** — DuckDB
-  detects the encryption but can't open it, Polars/DataFusion/chDB fail to parse, and even pyarrow without the
-  key can't read it.
+- **Arm B: whether an encrypted Parquet file opens in another engine depends on which engine wrote it and
+  how the reader was built.** Given the key, a pyarrow-written PME file opens in DuckDB and in Polars 2.1.0. A
+  DuckDB-written file opens only in DuckDB among the five, because DuckDB encrypts with an empty AAD. The
+  DataFusion Python wheel is built with Parquet encryption disabled and chDB exposes no decryption setting, so
+  neither reads either file. Readers without the key fail, which is what encryption is for. *(corrected
+  2026-12-23: the June bullet said PME "locks out every other engine"; that arm tested readers without the key
+  only. See Corrections.)*
 
 The two arms cut opposite ways, which is the point. Exact-typed answers (integer sum, count, min, max) are
 safe to compare for equality and to hash for chain-of-custody; a float-derived metric needs a stated tolerance
-and can't be hashed across engines. And turning on at-rest encryption *inside* the Parquet file silently
-revokes the open read contract the whole MOAR swap story depends on — so for regulated data that must be
-encrypted, either standardize on one PME-capable engine + KMS, or keep encryption at the storage layer
-(encrypted volume / SSE) so the file stays engine-portable. Full tables in [results/RESULTS.md](results/RESULTS.md).
+and can't be hashed across engines. Turning on encryption *inside* the Parquet file narrows the open read
+contract: on this run it holds in one direction only (pyarrow writes, DuckDB and Polars 2.1.0 read), and two of
+the five engines read no encrypted file at all. For regulated data that must be encrypted, either check that
+every engine you plan to read with can open what your writer produces, given the key, or keep encryption at
+the storage layer (encrypted volume / SSE) so the file stays engine-portable. Full tables in
+[results/RESULTS.md](results/RESULTS.md) (June) and
+[RESULTS-PME-WITH-KEYS-2026-11-16.md](RESULTS-PME-WITH-KEYS-2026-11-16.md) (with the key).
 
 Which result is current: for Arm A the June run stands, with the "last-ULP" wording corrected below. For
 Arm B the two 2026-11-16 follow-ups are current, because the June arm tested only readers without the key,
@@ -93,12 +100,17 @@ tested. AVX-512 was absent on the host, so the SIMD ladder stops at AVX2.
 ## Hypothesis mapping
 
 Advances **H-ENGINE-ANSWER-EQUIVALENCE-01**: the float-divergence arm establishes which answer
-types are safe to compare bit-for-bit across engines and which need a stated tolerance. The
-Arm-B PME lockout additionally feeds **H-ICEBERG-METADATA-INTEGRITY-01** — in-file encryption
-silently revokes the open multi-engine read contract. *(IDs recorded 2026-06-10 per the
-benchmark-alignment audit.)*
+types are safe to compare bit-for-bit across engines and which need a stated tolerance. Arm B
+additionally feeds **H-ICEBERG-METADATA-INTEGRITY-01**: in-file encryption narrows the open multi-engine
+read contract to the writer and reader pairs that interoperate. *(IDs recorded 2026-06-10 per the
+benchmark-alignment audit; Arm B wording corrected 2026-12-23 to the 2026-11-16 reading.)*
 
 ## Corrections
+
+*(2026-12-23: the Result section's Arm A(b) and Arm B bullets, its closing paragraph and the hypothesis
+mapping rewritten to the 2026-11-16 reading below. Until then the Result still carried the June wording in
+bold: "three distinct last-ULP results" and "Parquet Modular Encryption locks out every other engine", with the
+conclusion that in-file encryption "silently revokes the open read contract".)*
 
 *(2026-11-17: sections re-ordered to the lab's README layout and the current-result statement added; the
 2026-11-16 corrections below are unchanged, and the ULP figures re-derive from the bit patterns in

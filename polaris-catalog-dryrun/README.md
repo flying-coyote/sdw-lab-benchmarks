@@ -18,13 +18,18 @@ None.
 
 ## Reproduce
 
-The control-plane container, from `RESULTS-2026-06-15.md`:
+The control-plane container, adapted from `RESULTS-2026-06-15.md`. Pick any throwaway secret for the
+local root client:
 
 ```bash
+POLARIS_SECRET=change-me   # local test container only
 docker run -d --name polaris-dryrun -p 8181:8181 -p 8182:8182 \
-  -e POLARIS_BOOTSTRAP_CREDENTIALS=POLARIS,root,s3cr3t -e POLARIS_PERSISTENCE_TYPE=in-memory \
+  -e POLARIS_BOOTSTRAP_CREDENTIALS=POLARIS,root,$POLARIS_SECRET -e POLARIS_PERSISTENCE_TYPE=in-memory \
   -e quarkus.otel.sdk.disabled=true apache/polaris:latest
 ```
+
+`data_plane.py` reads the same root client from `POLARIS_ROOT` as `root:<secret>`, so set
+`export POLARIS_ROOT=root:$POLARIS_SECRET` before running it.
 
 The data plane needs MinIO, `AWS_ENDPOINT_URL_S3` and `AWS_ENDPOINT_URL_STS` pointed at it, `pathStyleAccess: true` and an explicit `TABLE_*_DATA` grant, then `python3 data_plane.py`. The audit leg needs `polaris.event-listener.type=persistence-in-memory-buffer`, `POLARIS_PERSISTENCE_TYPE=relational-jdbc` with a Postgres datasource, and a bootstrap through `apache/polaris-admin-tool:1.5.0`. The details are in each RESULTS file.
 
@@ -44,4 +49,5 @@ Tier B, one host, dev configuration (in-memory persistence for the first two leg
 
 ## Corrections
 
-None.
+- 2026-12-23: the reproduce block now takes the root client's secret from a variable you set, in place of a
+  fixed value, and says how to pass the same pair to `data_plane.py`. The recorded runs are unchanged.
