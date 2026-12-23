@@ -190,16 +190,18 @@ rm -f results/*.jsonl results/.stream_consumer_state.json
   at this corpus's density but not guaranteed. `gen_corpus.py` excludes the first
   window AND the last two (not just the last one) from burst/near-miss placement.
 
-## Deviations from the literal task brief (declared, not silent)
+## Implementation choices
 
-1. **Flink SQL via the SQL Client, not PyFlink.** The brief named both as acceptable
-   ("your call, pick what you can make WORK"). PyFlink's Python-Java bridge needs a
+These are choices made while building the harness, where the build plan left room or named a different
+file. None of them changes what the pre-registration fixes.
+
+1. **Flink SQL via the SQL Client, not PyFlink.** The build plan allowed either. PyFlink's Python-Java bridge needs a
    Python interpreter version matched to the Flink image's bundled UDF runner — a
    second moving part to pin and debug for a single-host smoke pass. SQL via
    `sql-client.sh -f flink_job.sql` needs nothing beyond the connector jar already
    baked into the image. `streaming/flink_job.sql` + `streaming/submit_flink_job.sh`
    stand in for the named `streaming/flink_job.py`.
-2. **`--limit` scales the corpus's SPAN, not just its event count.** The brief named
+2. **`--limit` scales the corpus's SPAN, not just its event count.** The build plan named
    `--limit` for the ~20k-event smoke corpus without fixing its semantics. Replay
    wall-clock time is governed by the corpus's event-TIME SPAN divided by the replay
    factor, not by event count — shrinking count alone over the full 7200s span
@@ -252,5 +254,7 @@ which bears on every latency figure from it.
 
 ## Corrections
 
+- 2026-12-23: the section on the three build choices renamed "Implementation choices" and its wording
+  addressed to the reader; the three choices are unchanged.
 - 2026-11-17: busybox pin and the later pre-registrations noted; the results table added; first-person
   narration recast in the four results files.

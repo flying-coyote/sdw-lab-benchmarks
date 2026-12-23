@@ -2,7 +2,7 @@
 
 **Status:** Spec only (2026-05-24) — workload scoped; full benchmark build gated on EDR archetype shipping first.
 
-**Confirmed:** Third platform-benchmark archetype after NDR/Zeek and EDR/Sysmon. Per the 2026-05-24 SDW market-readiness plan, A9 sequencing is gated on A1 (EDR) shipping; spec is parallel-track so it's ready when the build slot opens.
+**Chosen:** 2026-05-24, as the third platform-benchmark archetype after NDR/Zeek and EDR/Sysmon. The build waits for the EDR archetype to ship; the spec is written now so it is ready when the build starts.
 
 ## Workload archetype
 
@@ -43,13 +43,7 @@ Under the practice's benchmark-publication policy, public methodology does not n
 
 ## Cost-envelope note
 
-This is the most cloud-spend-intensive archetype. Per the practice's internal infrastructure cost envelope (not published here), the line item is:
-
-| Archetype | Est. $/run | Q3 2026 budget line |
-|---|---|---|
-| Cloud / VPC Flow | $50–200 | up to $800 (Q4) |
-
-Run-by-run actuals captured in `results/cost-actuals.md`. The cost envelope is committed to the *envelope* ($500–1,500/quarter), not to AWS specifically — Hetzner bare-metal as ingest-target host with AWS-sandbox-only for the Stratus generation is a viable cost-reduction posture.
+This is the most cloud-spend-intensive archetype, estimated at $50 to $200 per run. Run-by-run actuals go in `results/cost-actuals.md`. The estimate does not depend on AWS for every part: a Hetzner bare-metal host as the ingest target, with an AWS sandbox only for the Stratus generation, is one way to bring the cost down.
 
 ## Data generation plan
 

@@ -2,7 +2,7 @@
 
 **Status:** Spec only (2026-05-24) — workload scoped; full benchmark run not yet started.
 
-**Confirmed:** 2026-05-24 plan-mode decision selected EDR/Sysmon as the second platform-benchmark archetype after NDR/Zeek. Tracked under LAB Q4 2026.
+**Chosen:** 2026-05-24, as the second platform-benchmark archetype after NDR/Zeek.
 
 ## Workload archetype
 
@@ -57,4 +57,4 @@ When it is built, define the compose harness in this repo. EDR-specific services
 
 ## References
 
-The workload category brief, the cost envelope (EDR archetype line: ~$5–20 per run, up to $100 / quarter Q3 2026 budget line), the vendor-universe notes (telemetry sources, EDR / XDR) and the lab methodology principles are internal planning documents and are not published in this repo. The cross-cutting rules that are public live in [`../../BENCHMARKING-METHODOLOGY.md`](../../BENCHMARKING-METHODOLOGY.md).
+The workload category brief, the cost estimate (about $5 to $20 per run), the vendor-universe notes (telemetry sources, EDR / XDR) and the lab methodology principles are internal planning documents and are not published in this repo. The cross-cutting rules that are public live in [`../../BENCHMARKING-METHODOLOGY.md`](../../BENCHMARKING-METHODOLOGY.md).

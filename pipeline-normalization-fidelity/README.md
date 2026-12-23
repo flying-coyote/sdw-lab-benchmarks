@@ -4,8 +4,7 @@
 pre-registration; design, scoring, and predictions are committed ahead of the first
 scored pass and will not be edited after scoring starts (errata get appended, not
 rewritten). Scored runs happen in quiet machine windows only. Matrix home: Component 4
-(Ingestion / Route) — any scoring change routes through the karen-evaluator +
-hypothesis-validator gate.
+(Ingestion / Route); any scoring change goes through the lab's internal review step first.
 
 ## Why this bench
 
@@ -278,3 +277,5 @@ Tier B: one host, a seeded synthetic corpus, four sources.
 - 2026-11-15: errata in `FINDINGS-2026-06-14.md` and `results/RESULTS.md` (mechanism of the 17% and the
   "dropped" fields).
 - 2026-11-17: this section, the stale status noted, the floating image tags listed.
+- 2026-12-23: the opening status paragraph of the pre-registration now says "the lab's internal review
+  step" in place of the internal review tools' names. Design, scoring and predictions are unchanged.

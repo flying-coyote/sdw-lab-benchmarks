@@ -91,8 +91,8 @@ and quiet-window discipline carried from the interference pre-registration.
 
 `results/RESULTS.md` (hit rates, matched-freshness latency, staleness, refresh cost,
 answer-equality findings, P1–P5 scoring). Feeds: Matrix C3's semantic-layer/Reflections
-criterion and the new routability row's transparent-rewrite leg (through the karen +
-hypothesis gate), the interference bench's P5 interpretation, and the single-front-engine
+criterion and the new routability row's transparent-rewrite leg (through the lab's internal
+review step), the interference bench's P5 interpretation, and the single-front-engine
 essay's MV-layer section.
 
 Single host (Beelink 5800H, WSL2 48 GB/14t), Tier B. What travels is ordering and
@@ -102,7 +102,7 @@ shape; absolute coordinates ride with the caveat every time they appear.
 
 ## Layout and audit notes (added 2026-11-17)
 
-Everything above this line is the bench's pre-registration as committed in `fca81a1` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider); errata go here, below it.
+Everything above this line is the bench's pre-registration as committed in `fca81a1` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider and one phrase in Outputs, edited 2026-12-23; see Corrections); errata go here, below it.
 
 ### Result, and whether it is measured
 
@@ -130,4 +130,5 @@ Tier B, one host, one view, one append.
 
 ### Corrections
 
+- 2026-12-23: the Outputs paragraph of the pre-registration now says "the lab's internal review step" in place of the internal review tools' names. Design, thresholds and predictions are unchanged.
 - 2026-11-17: dated note added to `RESULTS-2026-06-15.md` stating that P1 to P5 were never scored and that the StarRocks half did not test transparent rewrite.

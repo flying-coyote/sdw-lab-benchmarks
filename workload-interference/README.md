@@ -3,9 +3,8 @@
 **Status: PRE-REGISTERED 2026-06-10, before any scored run.** This README is the
 pre-registration; the design, thresholds, stop rules, and predictions below are committed
 ahead of the first timed pass and will not be edited after scoring starts (errata get
-appended, not rewritten). Program home: the transition-point program
-(project1 `02-projects/securitydataworks/transition-point-program-2026-06-10.md`, §6 —
-approved by Jeremy 2026-06-10).
+appended, not rewritten). Program home: the transition-point program (an internal planning
+note dated 2026-06-10, §6).
 
 ## Why this axis
 
@@ -120,7 +119,7 @@ dimension 2 gap (the scheduled:ad-hoc mix axis) and the program's §7 navigation
 
 ## Layout and audit notes (added 2026-11-17)
 
-Everything above this line is the bench's pre-registration as committed in `f2b140c` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider); errata go here, below it.
+Everything above this line is the bench's pre-registration as committed in `f2b140c` and is left unchanged, including its wording (the text above the divider matches that commit apart from one blank line before the divider and the program-home line, edited 2026-12-23; see Corrections); errata go here, below it.
 
 ### Result, and whether it is measured
 
@@ -158,4 +157,5 @@ Tier B, one host with a 12/2 engine/client cpuset split, one engine at a time, o
 
 ### Corrections
 
+- 2026-12-23: the program-home line in the pre-registration now names the planning note without its private file path or the sign-off line. Design, thresholds, stop rules and predictions are unchanged; the committed wording is in `f2b140c`.
 - 2026-11-17: dated note added to `INTERFERENCE-FINDINGS-2026-06-14.md` on the post-hoc ladder, the coarse knee, clickhouse_native's stop reason and the calibration.
