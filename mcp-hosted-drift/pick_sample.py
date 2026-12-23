@@ -5,7 +5,7 @@ sha256(SEED + name), taking one per web host, one per site and one per publisher
 Well-known group: one server per company in _work/well-known.json, which must have listed tools in the last three files.
 The same files and seed give the same list. Run again at the freeze with the 14 files before it.
 
-Usage: python3 -I pick_sample.py OBS_DIR LAST_DAY _work/servers.json [--days 14] [--size 100]
+Usage: python3 -I pick_sample.py OBS_DIR LAST_DAY _work/servers.json [--days 14] [--size 200]
 """
 import argparse, csv, datetime as dt, glob, gzip, hashlib, json, re, collections as C
 from pathlib import Path
@@ -77,7 +77,7 @@ def pick(want, seen, latest, known, size):
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser(); a.add_argument('obs'); a.add_argument('last'); a.add_argument('out')
-    a.add_argument('--days', type=int, default=14); a.add_argument('--size', type=int, default=100); a = a.parse_args()
+    a.add_argument('--days', type=int, default=14); a.add_argument('--size', type=int, default=200); a = a.parse_args()
     want, seen, latest = load(a.obs, a.last, a.days)
     known = json.loads((Path(__file__).parent / '_work' / 'well-known.json').read_text())
     out, note = pick(want, seen, latest, known, a.size)

@@ -1,6 +1,6 @@
 """Part B capture for the hosted MCP drift plan (draft, not frozen, never run against a live server).
 
-Once a day, for each server on a frozen list, it asks for the tool list, saves the reply as received and records what
+Once a week, for each server on a frozen list, it asks for the tool list, saves the reply as received and records what
 happened. It can send five things and nothing else: initialize, notifications/initialized, tools/list, a session close,
 and one read-only registry query. It never calls a tool, signs in, follows a redirect or gets around a refusal.
 
@@ -8,10 +8,13 @@ and one read-only registry query. It never calls a tool, signs in, follows a red
   python3 -I capture.py run   --settings settings.json --servers _work/servers.json --out _work/data --live
 
 "run" refuses to start unless --live is given, every owner decision in settings.json is filled in and today is inside
-the capture window. Standard library only.
+the capture window. It can be scheduled every day: a read is due every read_every_days days from first_day, and on other
+days it stops without contacting anyone. If the machine was off, the read runs up to late_days later under the same label.
+Standard library only.
 
 servers.json: [{"id": registry name, "url": https address, "group": "random" or "well-known", "registry_version": "1.0.0"}]
-Output: visits/DAY.jsonl (one row per attempt), days/DAY.json (summary), raw/HASH.json.gz (replies), state.json.
+Output, where DAY is the day the read was due: visits/DAY.jsonl (one row per attempt), days/DAY.json (summary),
+raw/HASH.json.gz (replies), state.json.
 """
 import argparse, datetime as dt, gzip, hashlib, heapq, http.client, ipaddress, json, os, random, socket, sys, time
 import urllib.error, urllib.parse, urllib.request
@@ -191,18 +194,28 @@ def registry_versions(names, since, cfg, url=REGISTRY):
     raise OSError('registry listing did not end')
 
 
+def due(cfg, today):
+    """The read that is due today, named by its planned day, or None."""
+    first, last = dt.date.fromisoformat(cfg['first_day']), dt.date.fromisoformat(cfg['last_day'])
+    k, late = divmod((today - first).days, cfg['read_every_days']); planned = first + dt.timedelta(days=k * cfg['read_every_days'])
+    return planned if k >= 0 and planned <= last and late <= cfg['late_days'] else None
+
+
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + '.tmp'); tmp.write_text(json.dumps(obj, indent=1)); os.replace(tmp, path)
 
 
 class Day:
-    """Runs one capture day. The clock, addresses and registry are passed in so tests can replace them."""
+    """Runs one read of the whole list. The clock, addresses and registry are passed in so tests can replace them."""
     def __init__(self, cfg, servers, out, clock=None, registry=registry_versions, allow_local=False):
         self.cfg, self.out, self.clock, self.registry, self.local = cfg, Path(out), clock or Clock(), registry, allow_local
         self.servers = {s['id']: s for s in servers}
         if len(self.servers) != len(servers): raise SystemExit('servers.json lists an id twice')
-        self.start = self.clock.now(); self.day = self.start.date().isoformat(); self.queue, self.seq = [], 0
+        self.start = self.clock.now(); planned = due(cfg, self.start.date())
+        if planned is None: raise SystemExit('no read is due today')
+        self.day = planned.isoformat(); self.queue, self.seq = [], 0
+        self.number = (planned - dt.date.fromisoformat(cfg['first_day'])).days // cfg['read_every_days']
         f = self.out / 'state.json'; self.state = json.loads(f.read_text()) if f.exists() else {'servers': {}, 'registry_since': None}
         self.log = self.out / 'visits' / f'{self.day}.jsonl'
 
@@ -237,7 +250,7 @@ class Day:
             self.ended(kind, sid, e, c.requests); return
         except (RecursionError, ValueError, TypeError, KeyError, AttributeError) as e:   # a malformed reply must not end the day
             self.ended(kind, sid, Stop('bad_reply', error=type(e).__name__), c.requests); return
-        fp = info['fp']; st.update(era=NEW if info['protocol'] == NEW else OLD, refused_days=0)
+        fp = info['fp']; st.update(era=NEW if info['protocol'] == NEW else OLD, refused_reads=0)
         kw = info | {'raw': raw, 'requests': c.requests}
         if kind == 'second':
             verdict = ('steady' if fp == new else 'unstable') if new == was or was is None else \
@@ -246,7 +259,7 @@ class Day:
         was, gap = st.get('last_fp'), None
         if st.get('last_day'): gap = (dt.date.fromisoformat(self.day) - dt.date.fromisoformat(st['last_day'])).days
         changed = was is not None and fp != was
-        control = (dt.date.fromisoformat(self.day).toordinal() + int(sha(sid)[:8], 16)) % self.cfg['control_every_days'] == 0
+        control = (self.number + int(sha(sid)[:8], 16)) % self.cfg['control_every_reads'] == 0
         st.update(last_fp=fp, last_day=self.day, done=self.day)
         self.record(sid, kind, 'listed', changed=changed, days_since_last=gap, control=control and not changed, **kw)
         if changed or control: self.later(self.cfg['second_read_min'], 'second', sid, was=was, new=fp)
@@ -256,13 +269,12 @@ class Day:
         if out == 'retryable' and kind == 'first':
             self.record(sid, kind, out, requests=requests, will_retry=True, **e.info); self.later(self.cfg['retry_min'], 'retry', sid); return
         if out == 'refused' and kind != 'second':
-            st['refused_days'] = st.get('refused_days', 0) + 1
-            if st['refused_days'] >= self.cfg['stop_after_refused_days']: st['stopped'] = f'refused on {st["refused_days"]} days in a row'
-        elif kind != 'second': st['refused_days'] = 0
+            st['refused_reads'] = st.get('refused_reads', 0) + 1
+            if st['refused_reads'] >= self.cfg['stop_after_refused_reads']: st['stopped'] = f'refused on {st["refused_reads"]} reads in a row'
+        elif kind != 'second': st['refused_reads'] = 0
         if out == 'too_often':
-            today = dt.date.fromisoformat(self.day)
-            st['too_often'] = [d for d in st.get('too_often', []) if (today - dt.date.fromisoformat(d)).days < 7 and d != self.day] + [self.day]
-            if len(st['too_often']) >= 2: st['stopped'] = 'asked us to slow down twice in a week'
+            st['too_often'] = [d for d in st.get('too_often', []) if d != self.day] + [self.day]
+            if len(st['too_often']) >= 2: st['stopped'] = 'asked us to slow down twice'
         if kind != 'second': st['done'] = self.day
         self.record(sid, kind, 'failed' if out == 'retryable' else out, requests=requests, stopped=st.get('stopped'), **e.info)
 
@@ -272,7 +284,7 @@ class Day:
             for n, v in self.registry(set(self.servers), since, self.cfg).items(): self.st(n)['registry_version'] = v
             self.state['registry_since'] = (self.start - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ'); reg = 'ok'
         except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e: reg = 'failed: ' + type(e).__name__
-        rng = random.Random(self.day)                                    # a different, repeatable order each day
+        rng = random.Random(self.day)                                    # a different, repeatable order each time
         for sid in sorted(self.servers):
             st = self.st(sid)
             if self.opted_out(self.servers[sid]): st['stopped'] = 'owner opted out'
@@ -306,7 +318,7 @@ def problems(cfg, servers, today):
     w = cfg.get('identify_as')
     if w and w != 'generic' and not str(w).startswith('https://'): p.append('identify_as must be "generic" or an https address')
     try:
-        if not dt.date.fromisoformat(cfg['first_day']) <= today <= dt.date.fromisoformat(cfg['last_day']): p.append('today is outside the capture window')
+        if not dt.date.fromisoformat(cfg['first_day']) <= today <= dt.date.fromisoformat(cfg['last_day']) + dt.timedelta(days=cfg['late_days']): p.append('today is outside the capture window')
     except (TypeError, ValueError): p.append('capture dates are not set')
     if not cfg.get('registry_since'): p.append('registry_since is not set (use the freeze time)')
     if w and w != 'generic' and not cfg.get('identify_page_is_public'): p.append('the public page that requests link to is not up yet')
@@ -328,6 +340,7 @@ def main():
         if a.do == 'run' and not a.live: p.append('--live was not given')
         if a.do == 'run' and not a.out: p.append('--out was not given')
         print('Ready for a live run.' if not p else 'Not ready for a live run:\n- ' + '\n- '.join(p)); sys.exit(bool(p))
+    if due(cfg, dt.datetime.now(dt.timezone.utc).date()) is None: print('No read is due today. Nothing was contacted.'); return
     print(json.dumps(Day(cfg, servers, a.out).run(), indent=1))
 
 
