@@ -3,8 +3,7 @@
 Does an AI analyst lose findings, and does it notice, when the pipeline has dropped or coarsened fields? These
 arms rerun R3's testbed hunts on bench-a's Store N and add a field-retention task. The design and hypotheses are in
 [../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md](../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md).
-Status: first pass on 2026-12-21. Stores built, recoverability and field-retention baselines run, both
-arms dry-run with the stub backend. No model episode has run; those need the pinned agy binary on the Work hub.
+Status: Gemini runs (N1, N2, field retention) finished and scored 2026-12-22; results in ../RESULTS.md.
 
 | file | what it does |
 | --- | --- |
