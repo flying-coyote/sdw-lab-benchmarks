@@ -17,7 +17,7 @@ H = re.compile(r'[0-9a-f]{64}')
 
 
 def load(obs, days, need_all=True):
-    out = C.defaultdict(dict)
+    out, at = C.defaultdict(dict), {}
     have = {re.search(r'\d{4}-\d\d-\d\d', f)[0]: f for f in glob.glob(obs + '/*.gz')}
     miss = [d for d in days if d not in have]
     if miss and need_all: raise SystemExit(f'missing daily files: {miss}')
@@ -26,7 +26,8 @@ def load(obs, days, need_all=True):
         for r in csv.DictReader(gzip.open(have[d], 'rt', newline='')):
             if r['source'] != 'scanner' or r['reached_level'] != '2' or not r['target_id'].startswith('mcp:'): continue
             m = json.loads(r['metadata'] or '{}'); fp = tuple(m.get(k) or '' for k in ('schema_hash', 'desc_hash', 'names_hash'))
-            if all(H.fullmatch(x) for x in fp): out[(r['target_id'][4:], m.get('remote_url') or '')][i] = fp
+            k = (r['target_id'][4:], m.get('remote_url') or '')
+            if all(H.fullmatch(x) for x in fp) and at.get((k, i), '') <= r['observed_at']: out[k][i], at[(k, i)] = fp, r['observed_at']   # a day can hold two runs
     return out
 
 
