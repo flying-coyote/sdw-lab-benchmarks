@@ -163,7 +163,7 @@ base = json.loads((Path(__file__).parent / 'settings.json').read_text()); good =
 full = base | dict(where_it_runs='x', identify_as='generic', first_day='2027-01-11', last_day='2027-02-08', publish='x', live_approved_by_owner=True, registry_since='2027-01-08T00:00:00Z')
 D = dt.date(2027, 1, 20)
 seal = lambda c, l: c | {'servers_sha256': K.sha(K.canon(l))}
-full = seal(full, good); base = base | dict(where_it_runs=None, identify_as=None, first_day=None, last_day=None, publish=None)
+full = seal(full, good); base = base | dict(where_it_runs=None, identify_as=None, first_day=None, last_day=None, publish=None, live_approved_by_owner=False)
 check('live run needs every owner decision', not K.problems(full, good, D) and all(K.problems(full | {k: base[k]}, good, D) for k in K.OWNER))
 check('live run needs the right dates and one server per host', not K.problems(full, good, dt.date(2027, 2, 10)) and K.problems(full, good, dt.date(2027, 2, 11)) and K.problems(seal(full, two := good + [dict(good[0], id='c')]), two, D))
 check('live run needs the frozen server list and a public page', K.problems(full, [dict(good[0], id='x')], D) and K.problems(full | {'identify_as': 'https://x.example/', 'identify_page_is_public': False}, good, D) and not K.problems(full | {'identify_as': 'https://x.example/', 'identify_page_is_public': True}, good, D))

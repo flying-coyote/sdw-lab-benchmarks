@@ -194,6 +194,15 @@ def registry_versions(names, since, cfg, url=REGISTRY):
     raise OSError('registry listing did not end')
 
 
+def settings(path, servers_path):
+    """The frozen settings, plus two things that can change after the freeze and are kept beside the server list, out of git:
+    the owner's go-ahead for live runs, and owners who asked to be left out."""
+    cfg, f = json.loads(Path(path).read_text()), Path(servers_path).parent / 'local.json'
+    local = json.loads(f.read_text()) if f.exists() else {}
+    if set(local) - {'live_approved_by_owner', 'opted_out'}: raise SystemExit('local.json may only hold live_approved_by_owner and opted_out')
+    return cfg | {'live_approved_by_owner': local.get('live_approved_by_owner') is True, 'opted_out': cfg['opted_out'] + local.get('opted_out', [])}
+
+
 def due(cfg, today):
     """The read that is due today, named by its planned day, or None."""
     first, last = dt.date.fromisoformat(cfg['first_day']), dt.date.fromisoformat(cfg['last_day'])
@@ -334,7 +343,7 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument('do', choices=['check', 'run']); a.add_argument('--settings', required=True)
     a.add_argument('--servers', required=True); a.add_argument('--out'); a.add_argument('--live', action='store_true'); a = a.parse_args()
     if a.out and '_work' not in Path(a.out).resolve().parts: raise SystemExit('--out must be inside _work, which git ignores: this repository is public')
-    cfg = json.loads(Path(a.settings).read_text()); servers = json.loads(Path(a.servers).read_text()) if Path(a.servers).exists() else []
+    cfg = settings(a.settings, a.servers); servers = json.loads(Path(a.servers).read_text()) if Path(a.servers).exists() else []
     p = problems(cfg, servers, dt.datetime.now(dt.timezone.utc).date())
     if a.do == 'check' or p or not a.live or not a.out:
         if a.do == 'run' and not a.live: p.append('--live was not given')

@@ -39,7 +39,7 @@ The plan sets a threshold for each of five expectations before the first capture
 
 ## Pre-registration
 
-To be added at the freeze, with hashes of the plan, scripts, rules and server list.
+`PREREGISTRATION.md` is a draft. `freeze.py` fills in its blanks, picks the server list and writes `PREREGISTRATION.sha256`, planned for January 8, 2027. After that, `sha256sum -c PREREGISTRATION.sha256` checks the plan, scripts, settings and rules.
 
 ## What we publish
 
@@ -51,7 +51,7 @@ The scripts are here, and the plan and results will join them. The raw tool list
 
 ## Reproduce
 
-- `python3 test_capture.py FIXTURES` and `python3 test_score_part_b.py PACKAGE_TEST` need only this repository.
+- `python3 test_capture.py FIXTURES`, `python3 test_score_part_b.py PACKAGE_TEST`, `python3 test_score_part_a.py` and `python3 test_freeze.py` need only this repository.
 - `python3 -I cadence_check.py OBS 2026-10-30` rebuilds the schedule table above from the same public files.
 - `python3 -I reproduce_lowdown.py OBS RADAR` rebuilds Lowdown's November 2026 counts from its public files (CC BY 4.0).
 
