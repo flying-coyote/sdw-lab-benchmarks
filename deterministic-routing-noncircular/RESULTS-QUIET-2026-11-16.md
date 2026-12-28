@@ -278,3 +278,89 @@ reproduced every scored number, count and ratio and changed no hypothesis verdic
 - Not changed: the StarRocks timing p90 (0.801; another percentile method gives 0.808). `compare_quiet.py` was edited at
   08:06:58Z and is not in the frozen sidecar; every comparison it produces was recomputed independently and matches.
 
+
+## Join cliff statistics (post-hoc, 2026-12-28; writing review ruling 6)
+
+Not pre-registered. This section analyses trials already in this folder and ran no engine. Script:
+`posthoc_join_cliff_stats.py`; output: `results/posthoc_join_cliff_stats.json` (bootstrap seed 20261228, 20,000
+resamples). No earlier number in this file or in `RESULTS.md` was changed.
+
+**The question, from the ruling:** "Does one statistics command remove the join cliff that the routing essay builds a
+router around?" Its working assumption was that the cliff goes away and the routing essay becomes a short page.
+
+**What the folder can and cannot answer.** No run in this repository applies `MATERIALIZE STATISTICS` to any table (a
+search of every file finds no use of the command), so the recorded trials cannot say whether statistics remove the
+ClickHouse native cliff on these queries. They can say how large the cliff is, whether it is a slowdown or a failure,
+which queries carry it, and whether ClickHouse native is the only arm with one.
+
+**Method.** Timing trials are the 5 scored runs per query, arm and date (the warmup is dropped). Intervals are 95%
+percentile bootstrap intervals on the median, or on the ratio of two medians. Two-sample comparisons are exact
+two-sided Mann-Whitney tests with Cliff's delta as the effect size. With 5 trials against 5, the smallest p an exact
+test can give is 0.0079, so that value means complete separation and nothing finer. Failure rates carry 95%
+Clopper-Pearson intervals. The cliff shape is defined from the SQL: the four corpus join queries that carry
+`c.c_nationkey = s.s_nationkey` (`join_3to4_04`, `join_3to4_09`, `join_5to6_01`, `join_5to6_04`). The other 12 corpus
+join queries are the controls.
+
+**1. ClickHouse native on the cliff shape is a slowdown or a timeout, and it repeats on both dates.** Same engine and
+same data, native against Iceberg:
+
+| query | date | native median (95% interval) | Iceberg median (95% interval) | ratio (95% interval) | native outcome |
+|---|---|---|---|---|---|
+| `join_3to4_04` | 11-15 | 110.9 s (108.5 to 111.9) | 2.01 s (1.95 to 2.16) | 55.2x (51.5 to 57.0) | 6 of 6 complete |
+| `join_3to4_04` | 11-16 | 92.6 s (90.5 to 93.3) | 1.66 s (1.64 to 1.79) | 55.6x (51.7 to 56.4) | 6 of 6 complete |
+| `join_3to4_09` | 11-15 | 200.9 s (189.7 to 225.1) | 2.65 s (2.53 to 2.99) | 75.9x (67.2 to 85.1) | 6 of 6 complete |
+| `join_3to4_09` | 11-16 | 159.8 s (158.5 to 161.4) | 1.76 s (1.72 to 1.83) | 90.9x (87.3 to 92.8) | 6 of 6 complete |
+| `join_5to6_01` | both | none | 5.03 s, 3.17 s | at least 59.7x, 94.8x | 2 of 2 time out at 300 s on each date |
+| `join_5to6_04` | both | none | 2.82 s, 2.16 s | at least 106.2x, 138.8x | 2 of 2 time out at 300 s on each date |
+
+Each completed pair is fully separated (Cliff's delta 1.0, exact p = 0.0079, n = 5 and 5). Across queries, the
+native to Iceberg ratio on the four cliff shape queries (55x to 139x) does not overlap the ratio on the 12 controls
+(0.07x to 3.1x): exact Mann-Whitney p = 0.0011 on each date, Cliff's delta 1.0, n = 4 and 12 queries. The 4-table
+queries complete with the right answer; the 5 and 6-table ones and the `tpch_q5` anchor end in the 300 s timeout (q5: 2
+of 3 attempts on each date, after a warmup that completed in 176.6 s and 140.1 s). No native attempt on this shape
+ended in a memory error.
+
+**2. The cliff follows the join shape, not the table count.** Inside `join_3to4`, comparing per-query medians of the
+4-table queries against the 3-table ones gives no detectable difference for StarRocks (p = 0.35 quiet, 0.38 contended),
+ClickHouse over Iceberg (p = 0.35, 0.48) or Trino (p = 0.89 on both dates). These tests have 3 to 6 queries a side and
+could miss a moderate difference. ClickHouse native does separate (p = 0.0095 on both dates, delta 1.0, n = 6 and 4),
+and for two reasons: its two 4-table queries without the cliff predicate run 2.1x to 3.1x slower than the Iceberg arm
+(4.1 s to 6.1 s), and its two with the predicate run 55x to 91x slower.
+
+**3. StarRocks on `join_3to4_04` fails on memory limits; it does not slow down.** All 21 recorded attempts:
+
+| container state | attempts | failures | failure rate, 95% interval | successes | failures took |
+|---|---|---|---|---|---|
+| 11-15, freshly created, contended host (main pass) | 2 | 2 | 16% to 100% | none | 17.9 s, 48.7 s |
+| 11-15, same container restarted (post-hoc rerun) | 3 | 1 | 1% to 91% | 2.06 s, 2.71 s | 77.9 s |
+| 11-16, 11-15 container restarted, quiet host (main pass and probe) | 11 | 0 | 0% to 28% | 0.63 s to 0.80 s | none |
+| 11-16, freshly created, quiet host (post-hoc probe) | 5 | 5 | 48% to 100% | none | 13.9 s to 33.1 s |
+
+All 8 failures are StarRocks memory-limit errors (query pool or process), and every success returned the oracle answer
+in under 3 s. Fresh against warmed on the quiet host, 5 of 5 against 0 of 11, gives Fisher exact p = 0.0002. That p
+treats attempts as independent, and they are not: each row is one container, so the comparison is one fresh container
+against one warmed one, and the test shows only that the split is not attempt-level noise. `join_3to4_09`, the same
+shape with a wider date range, completed on StarRocks in all 13 recorded attempts, so the StarRocks failure is recorded
+on one query.
+
+**What this shows.** The ClickHouse native cliff on these routing queries is large (55x to 91x where it completes, a
+300 s timeout where it does not), limited to the one join shape, and stable across a contended and a quiet host.
+StarRocks has a separate failure on `join_3to4_04` with a different symptom (a memory-limit error after 14 s to 78 s)
+that tracks container state. On 11-15 and on the fresh 11-16 container, ClickHouse over Iceberg and Trino were the
+arms that answered `join_3to4_04` without a cliff.
+
+**What it does not show.** Whether materialized statistics remove the native cliff on these queries: no such arm
+exists here. The one related probe, `results/posthoc_ch_order.json`, turned join reordering off and took
+`join_3to4_04` from 212.8 s to 5.8 s and `join_3to4_09` from a 300 s timeout to 7.1 s, one execution each on the
+contended host. That is consistent with a plan-ordering cause that statistics could plausibly fix, and it is one
+execution. The data also does not establish the StarRocks mechanism (one fresh container on 11-16, and the statistics
+reading above is untested), and none of it speaks to other hosts, scales or versions.
+
+**On the ruling's assumption.** The assumption that the cliff goes away and the routing essay shrinks to a short page is
+not supported by the recorded trials. Even if a statistics arm removes the native cliff, a ClickHouse command does not
+touch the StarRocks failures (8 of 21 attempts, all on fresh or just-restarted containers), so the bench would still
+hold one join where the front engine can fail. The ruling's other half stands: the statistics arm has not been run and
+should be, on the quiet-host protocol. A run that would settle it: materialize statistics on the native tables, then
+time the four cliff shape queries, `tpch_q5` and the 12 control joins with the same warmup, 5 trials and oracle gate;
+and repeat the fresh-container StarRocks probe on at least three newly created containers so the container, not the
+attempt, is the unit.

@@ -142,6 +142,20 @@ this scale the join is not a reason to denormalize on the non-Trino arms.
    `icebergS3` table-function arm keeps the written join order, which is why it never saw
    the cliff. Same manageability lesson, sharper mechanism: the optimization engages
    stats-blind on the native path.
+
+   **Join cliff statistics (post-hoc, 2026-12-28; writing review ruling 6).** This run's raw
+   files hold no native q5 durations to test (both strikes timed out at 300 s, against 7
+   Iceberg trials with a 1.35 s median), so the statistics were run on the November routing
+   bench, which repeats the shape on four generated queries with 5 trials each on two dates.
+   There the native arm runs 55x to 91x slower than the same engine over Iceberg on the two
+   4-table queries that carry `c_nationkey = s_nationkey` (95% bootstrap intervals 51.5x to
+   57.0x and 67.2x to 92.8x across both dates; exact Mann-Whitney p = 0.0079, n = 5 and 5),
+   and times out at 300 s on the two 5 and 6-table ones and on q5. StarRocks has its own
+   failure on one of those queries, a memory-limit error on 8 of 21 attempts that tracks
+   container state. No run in this repository applies `MATERIALIZE STATISTICS`, so whether
+   statistics remove the native cliff on those queries is still untested here. Full tables and
+   limits: [`deterministic-routing-noncircular/RESULTS-QUIET-2026-11-16.md`](../../deterministic-routing-noncircular/RESULTS-QUIET-2026-11-16.md),
+   section "Join cliff statistics".
 3. **The join tax does not justify flattening on this hardware for StarRocks or either
    ClickHouse arm** (~1.8×, sub-second absolute), and Trino's 4.35× is the measured
    version of why federation engines get handed the pre-joined copies.
