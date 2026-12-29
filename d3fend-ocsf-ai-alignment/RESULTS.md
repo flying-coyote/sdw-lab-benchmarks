@@ -99,3 +99,33 @@ v1.9.0; `ai_capability` and `ai_status` are on main only. `ai_role_id = 6 Retrie
 v1.9.0.
 
 *(corrected 2026-11-17: one first-person phrase in Source notes recast in neutral words. The R8 brief and RESIDUAL.md named above live in the lab's private planning notes and are not part of this repository.)*
+
+## DigitalArtifact leaf recount (2026-12-29)
+
+A check of the site figures "14 of 608" (D3FEND 1.6.0) and "14 of 607" (1.4.0), run with rdflib over the release
+`d3fend.ttl` files.
+
+| Version | Named subclasses of `d3f:DigitalArtifact` (transitive) | Leaves (no named subclass) | Leaves with an OCSF link | Subclasses with an OCSF link |
+| --- | --- | --- | --- | --- |
+| 1.6.0 | 903 | 608 | 14 | 36 |
+| 1.4.0 | 896 | 607 | 14 | 36 |
+
+The link is `rdfs:seeAlso` to a `https://schema.ocsf.io/{objects,classes,categories}/...` URL, with one exception:
+`SessionCookie` uses `rdfs:isDefinedBy` to `objects/http_cookie`. The 14 leaves are the same in both versions:
+Certificate, CloudStorage, ContainerImage, ContainerProcess, Email, InboundInternetDNSResponseTraffic, Kernel,
+KernelModule, NetworkInterfaceCard, RemoteProcedureCall, ScheduledJob, SessionCookie, WindowsRegistryKey and
+WindowsRegistryValue. Both site figures are confirmed.
+
+```python
+from rdflib import Graph, URIRef, RDFS
+D = URIRef("http://d3fend.mitre.org/ontologies/d3fend.owl#DigitalArtifact")
+g = Graph(); g.parse("d3fend.ttl")
+sub = lambda c: {s for s in g.subjects(RDFS.subClassOf, c) if isinstance(s, URIRef)}
+seen, st = set(), [D]
+while st:
+    for s in sub(st.pop()):
+        if s not in seen: seen.add(s); st.append(s)
+leaves = {c for c in seen if not sub(c)}
+ocsf = lambda c: any(isinstance(o, URIRef) and "ocsf" in str(o).lower() for o in g.objects(c))
+print(len(seen), len(leaves), sum(map(ocsf, leaves)), sum(map(ocsf, seen)))
+```
