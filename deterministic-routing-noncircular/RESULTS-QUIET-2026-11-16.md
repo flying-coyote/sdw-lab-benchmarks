@@ -364,3 +364,73 @@ should be, on the quiet-host protocol. A run that would settle it: materialize s
 time the four cliff shape queries, `tpch_q5` and the 12 control joins with the same warmup, 5 trials and oracle gate;
 and repeat the fresh-container StarRocks probe on at least three newly created containers so the container, not the
 attempt, is the unit.
+
+## Statistics run (2026-12-28, writing review ruling 6; post-hoc, not pre-registered)
+
+The run the section above asked for. Host: the same Beelink/WSL2 box, capped at 7 threads, ClickHouse 26.5.1.882 and
+StarRocks `allin1-ubuntu:4.1-latest`. Each cell passed the load gate (`logs/ruling6-2026-12-28/stamps.log`, waits of 30 s
+to 195 s, no gate expired, chrony within 0.44 s of NTP). The order was ClickHouse over Iceberg, then ClickHouse
+native with no statistics, then `ADD STATISTICS` and `MATERIALIZE STATISTICS ALL` on every column of the 13 native
+tables (`results/ruling6-2026-12-28/statistics_materialize.json`, lineitem took 40 s), then ClickHouse native again.
+Each pass ran the 17 queries with one warmup, 5 scored trials, a 300 s timeout and the oracle gate. A query that
+timed out was stopped after the warmup and one trial, as on 11-16. Analysis is `analyze_ruling6.py` and its
+output is `results/ruling6-2026-12-28/analysis.json`, using the PR #10 methods: bootstrap seed 20261228 with 20,000
+resamples, exact Mann-Whitney U, Cliff's delta, Clopper-Pearson and Fisher.
+
+| Query | Native, no statistics (median) | Native, statistics (median) | Statistics / none | Over Iceberg (log median) |
+| --- | --- | --- | --- | --- |
+| `join_3to4_04` | 120.4 s | 0.66 s | 0.005 (MWU p = 0.008) | 3.25 s |
+| `join_3to4_09` | timeout, 2 of 2 | 0.72 s | at most 0.0024 (censored at 300 s) | 4.25 s |
+| `join_5to6_01` | timeout, 2 of 2 | 2.47 s | at most 0.0082 (censored) | 6.92 s |
+| `join_5to6_04` | timeout, 2 of 2 | 1.19 s | at most 0.0040 (censored) | 4.03 s |
+| `tpch_q5` (anchor) | timeout, 2 of 2 | 0.73 s | at most 0.0024 (censored) | 2.65 s |
+
+**The cliff is gone on this host and scale.** With statistics, all four cliff-shape queries finished in 0.66 s to
+2.47 s, matched the oracle, and ran faster than ClickHouse over Iceberg (native/Iceberg ratio 0.17 to 0.36, against
+37x to 75x without statistics). The cliff-against-control separation that defined the cliff disappears: without
+statistics the cliff ratios (37 to 75) sit entirely above the 12 controls (0.16 to 1.96; exact MWU p = 0.001, Cliff's
+delta 1.0), and with statistics they fall inside the control range (cliff 0.17 to 0.36, controls 0.12 to 0.64; p = 0.32,
+delta -0.375). Statistics also helped the controls: 11 of 12 got faster, 3.6x to 8x on `join_3to4_03`, `join_3to4_08`,
+`join_5to6_02` and `join_5to6_05`. The one slower control is `join_3to4_02`, 0.117 s to 0.133 s.
+
+**StarRocks `join_3to4_04` on three newly created containers.**
+
+| Container | Attempts | Failures | Failure rate, 95% Clopper-Pearson | Oracle mismatches |
+| --- | --- | --- | --- | --- |
+| c1 | 5 | 2 (attempts 1 and 2) | 5% to 85% | 0 |
+| c2 | 5 | 2 (attempts 1 and 2) | 5% to 85% | 0 |
+| c3 | 5 | 2 (attempts 1 and 2) | 5% to 85% | 0 |
+| pooled | 15 | 6 | 16% to 68% | 0 |
+
+Every failure was a StarRocks memory-limit error (query pool or process) after 19 s to 37 s. Every success returned
+the oracle answer in 1.5 s to 3.0 s. The pattern repeated in all three containers: the first two attempts on a new
+container failed, and later attempts succeeded. Against the 11-16 baselines, 6 of 15 differs from the warmed 0 of 11
+(Fisher p = 0.024) and from the fresh 5 of 5 (p = 0.038). Both p values treat attempts as independent, which the
+attempt-order pattern shows they are not. With the container as the unit, the reading is 3 of 3 fresh containers
+failing their first two attempts and then recovering. The 11-16 fresh probe stopped after 5 failed attempts, so it may
+simply not have reached the recovery point. The record, then, is a first-queries-after-start memory failure on
+StarRocks, not a persistent one.
+
+**Voids.** None on the statistics pass: 17 of 17 queries matched the oracle. The no-statistics pass has the 5 timeouts
+in the table above. These are censored values (DNF), not voids, but `analysis.json` lists them under `voids` because
+of how the script tags DNFs.
+
+**Deviations.**
+- The raw trial file for the ClickHouse-over-Iceberg pass was lost. `run_ruling6.run` copied `raw_<arm>.json` to
+  `raw_<tag>.json` and then unlinked the source. For this pass arm and tag were the same name, so the unlink deleted
+  the only copy. The per-query medians and CVs survive in `logs/ruling6-2026-12-28/run_clickhouse_iceberg.log`, so the
+  native/Iceberg ratios above are point estimates with no confidence intervals. The native before/after comparison,
+  which is what ruling 6 asked for, does not depend on that file. `run_ruling6.py` now skips the copy when tag equals
+  arm, and `analyze_ruling6.py` reads the Iceberg medians from the log.
+- The analysis ran under the system Python 3.12 with scipy 1.17.1, because the lab `.venv` has no scipy.
+- During the Iceberg and no-statistics passes, the host load average rose to between 5 and 8 at times. That was the
+  bench's own work under the 7-thread cap, and each cell passed its start gate. Treat the Iceberg medians and CVs (5.5%
+  to 32%) as noisier than the 11-16 quiet-host figures.
+- `tpch_q5` timed out without statistics, as it did on 11-16. It does not carry the cliff predicate, so the analysis
+  keeps it out of the cliff/control comparison.
+
+**What this changes.** On ClickHouse 26.5 at this scale, the routing case for `join_3to4_04`-shaped queries comes down
+to a missing `MATERIALIZE STATISTICS`. It is a configuration fix, not an engine-selection question, so the ruling's
+assumption holds for the ClickHouse half. The StarRocks half is smaller than 11-16 suggested: a failure on the first
+queries after container start that clears after two attempts, on one query. This is one host, one scale, one
+ClickHouse version and three containers.
