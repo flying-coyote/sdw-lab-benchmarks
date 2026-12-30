@@ -14,8 +14,8 @@ flatters zstd's ratio in a way real telemetry doesn't).
 > a single common engine over both — that is a native-reader confound. A fair settled comparison requires
 > a common engine (DuckDB 1.5+ once the Vortex extension builds against that line); until then
 > decode-to-Arrow is the fairest available variable but the confound is real and acknowledged. The
-> vendor's headline 10–100× speedup was **not replicated** — observed gains are single-digit× (1.7–2.6×
-> decode, ~3.3–4× needle). Run your own numbers before citing the launch post.
+> vendor's headline 10–100× speedup was **not replicated** — observed gains are single-digit× (1.65–2.6×
+> decode, ~3.4–4× needle). Run your own numbers before citing the launch post.
 
 ## Result (Tier B)
 
@@ -26,15 +26,13 @@ cascading encodings. Two scales, because the size conclusion turned out to be sc
 |---|---|--:|--:|--:|--:|
 | 100K | parquet | 1.6 MB | 43 ms | 6.4 ms | 6.0 ms |
 | 100K | **vortex** | **1.5 MB** | 57 ms | **2.5 ms** | **1.5 ms** |
-| 1M | parquet | **11.3 MB** | 192 ms | 33.2 ms | 34.7 ms |
-| 1M | **vortex** | 14.2 MB | 398 ms | **19.7 ms** | **10.4 ms** |
+| 1M | parquet | **11.3 MB** | 195 ms | 40.4 ms | 36.9 ms |
+| 1M | **vortex** | 14.2 MB | 414 ms | **24.5 ms** | **10.8 ms** |
 
-*(corrected 2026-11-17: the 1M timings above do not re-derive from `results/results.json`, which gives
-Parquet 195 ms write, 40.4 ms decode and 36.9 ms needle, and Vortex 414 ms, 24.5 ms and 10.8 ms; see
-Corrections.)*
+*(Updated 2026-12-30: 1M table cells reconciled directly to `results/results.json`; prior README table printed 192/33.2/34.7 and 398/19.7/10.4 from an earlier overwritten run. See Corrections.)*
 
-The trade is consistent and clear: **Vortex reads faster — decode ~1.7–2.6×, the needle ~3.3–4× — at a write
-cost (~1.3–2× slower) and a storage cost that depends on scale** (Vortex ~9% smaller at 100K, ~26% larger at
+The trade is consistent and clear: **Vortex reads faster — decode ~1.65–2.6×, the needle ~3.4–4× — at a write
+cost (~1.3–2.1× slower) and a storage cost that depends on scale** (Vortex ~9% smaller at 100K, ~26% larger at
 1M). Answers are identical across both formats at both scales — row count, the needle count, and a full
 logical fingerprint of the data all match — so the read speed comes with no correctness give. The read
 advantage is real but single-digit×, not the vendor's headline 10–100×, which is exactly why you run your own
@@ -107,10 +105,10 @@ recorded, so read absolute milliseconds under §7a.
 
 ## Corrections
 
-- *(corrected 2026-11-17: the 1M timings in the table above do not re-derive from `results/results.json`,
-  which holds a later 1M run: Parquet 40.4 ms decode, 36.9 ms needle, 195 ms write; Vortex 24.5 ms, 10.8 ms,
-  414 ms (sizes 11,847,345 and 14,916,824 bytes, 11.3 and 14.2 MiB, match). The ratios survive, decode 1.65×
-  and needle 3.42× in the JSON against 1.69× and 3.34× in the table, so the "~1.7–2.6× decode, ~3.3–4×
-  needle" ranges stand. The JSON write ratio is 2.1× (414 ms against 195 ms), just above the stated
-  "~1.3–2× slower" range. The 100K row, which sets the top of both ranges, has no results file in the repo.
+- *(corrected 2026-11-17; table cells synced 2026-12-30: the prior 1M table values — Parquet 192 ms write,
+  33.2 ms decode, 34.7 ms needle; Vortex 398 ms, 19.7 ms, 10.4 ms — did not re-derive from
+  `results/results.json`, which holds the latest 1M run: Parquet 40.4 ms decode, 36.9 ms needle, 195 ms write;
+  Vortex 24.5 ms, 10.8 ms, 414 ms (sizes 11,847,345 and 14,916,824 bytes, 11.3 and 14.2 MiB, match). The
+  table above now prints those JSON numbers directly (decode 1.65×, needle 3.42×, write 2.1× vs the earlier
+  1.69× / 3.34× / 2.07×). The 100K row, which sets the top of both read ranges, has no results file in the repo.
   Sizes in the table are MiB.)*
