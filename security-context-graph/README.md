@@ -11,7 +11,7 @@ hyperlink and a measured field map as the same kind of fact.
 This is the evidence behind the controls-layer essay
 ([securitydataworks.com/writing/ocsf/controls-layer-crosswalk](https://securitydataworks.com/writing/ocsf/controls-layer-crosswalk/)),
 not an owned product. It backs the essay and the control-consensus Sankey; per-vendor scoring
-stays in the paid Capability Matrix. It overlaps MITRE/CTID's Mappings Explorer by design —
+lives in the public Capability Matrix. It overlaps MITRE/CTID's Mappings Explorer by design —
 the contribution here is the `proxy_quality` transparency layer and the measured brittleness,
 not a rival mapping.
 
@@ -154,7 +154,7 @@ python3 test_scg_mcp.py            # offline smoke test (no MCP client needed)
 ## What this is not
 
 - not a telemetry graph (no events; record→defense runtime annotation does not exist today);
-- not a product (the map + thesis are public; per-vendor scoring is the paid Matrix);
+- not a product (the map, thesis, and per-vendor Capability Matrix scoring are all public);
 - not a rival to D3FEND/OCSF/CTID — it points at the upstream commons and contributes findings.
 
 ## Results
