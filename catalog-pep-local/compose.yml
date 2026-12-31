@@ -1,0 +1,153 @@
+# CATALOG-PEP local arm — digest-pinned per PREREGISTRATION-2026-12-06.md
+# Hard stop rule: cpuset "0-6" on EVERY container; host ports 8281 (OPA), 18181 (Polaris API), 18182 (Polaris mgmt).
+# Do NOT publish 8181 or 8182 (reserved by moar-* stack).
+# MinIO image digest is already on local disk (Docker Hub repo 404); pull_policy: never.
+
+services:
+  postgres:
+    image: postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    cpuset: "0-6"
+    environment:
+      POSTGRES_USER: polaris
+      POSTGRES_PASSWORD: ${POLARIS_DB_PASSWORD:-polaris_local_bench_pw}
+      POSTGRES_DB: polaris
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-polaris-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polaris -d polaris"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - catalog_pep
+
+  audit-sink:
+    image: python:3.12-slim
+    pull_policy: never
+    cpuset: "0-6"
+    command: ["python3", "/app/audit_sink.py"]
+    volumes:
+      - ./audit_sink.py:/app/audit_sink.py:ro
+      - ./_work/minio-audit:/var/log/minio-audit
+    networks:
+      - catalog_pep
+
+  minio:
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    pull_policy: never
+    cpuset: "0-6"
+    depends_on:
+      - audit-sink
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin_local_bench}
+      MINIO_AUDIT_WEBHOOK_ENABLE_bench: "on"
+      MINIO_AUDIT_WEBHOOK_ENDPOINT_bench: http://audit-sink:8080/minio-audit
+    ports:
+      - "127.0.0.1:19000:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - catalog_pep
+
+  opa:
+    image: openpolicyagent/opa:1.22.4@sha256:ff50f50332ff9e722ffafe2658c195ced1f9b6d4f3064000c2ecfa8cdf7acccf
+    cpuset: "0-6"
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--set=decision_logs.console=true"
+      - "/policies/polaris_authz.rego"
+      - "/policies/data.json"
+    volumes:
+      - ./policy:/policies:ro
+    ports:
+      - "127.0.0.1:8281:8181"
+    networks:
+      - catalog_pep
+
+  polaris-bootstrap:
+    image: apache/polaris-admin-tool:1.9.0@sha256:9ec2467615132f6a837b13fcbb8be23d770c0ffa5a8bb90faf8ebdf513ab14a0
+    cpuset: "0-6"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/polaris
+      QUARKUS_DATASOURCE_USERNAME: polaris
+      QUARKUS_DATASOURCE_PASSWORD: ${POLARIS_DB_PASSWORD:-polaris_local_bench_pw}
+      POLARIS_PERSISTENCE_TYPE: relational-jdbc
+      POLARIS_BOOTSTRAP_CREDENTIALS: POLARIS,root,${POLARIS_ROOT_SECRET:-polaris_root_local_bench}
+    command: ["bootstrap", "-r", "POLARIS", "-c", "POLARIS,root,${POLARIS_ROOT_SECRET:-polaris_root_local_bench}"]
+    restart: "no"
+    networks:
+      - catalog_pep
+
+  polaris:
+    image: apache/polaris:1.9.0@sha256:bc548500f5ba8e798b7f8e107ad0b8fbd5b5c6d0c5437f56c5ca101219b796d0
+    cpuset: "0-6"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      opa:
+        condition: service_started
+      polaris-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      POLARIS_PERSISTENCE_TYPE: relational-jdbc
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/polaris
+      QUARKUS_DATASOURCE_USERNAME: polaris
+      QUARKUS_DATASOURCE_PASSWORD: ${POLARIS_DB_PASSWORD:-polaris_local_bench_pw}
+      POLARIS_AUTHORIZATION_TYPE: opa
+      POLARIS_AUTHORIZATION_OPA_POLICY_URI: http://opa:8181/v1/data/polaris/authz
+      POLARIS_AUTHORIZATION_OPA_HTTP_TIMEOUT: PT2S
+      POLARIS_EVENT_LISTENER_TYPE: persistence-in-memory-buffer
+      POLARIS_EVENT_LISTENER_PERSISTENCE_IN_MEMORY_BUFFER_MAX_BUFFER_SIZE: "5"
+      POLARIS_EVENT_LISTENER_PERSISTENCE_IN_MEMORY_BUFFER_BUFFER_TIME: PT1S
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin_local_bench}
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL_S3: http://minio:9000
+      AWS_ENDPOINT_URL_STS: http://minio:9000
+      QUARKUS_OTEL_SDK_DISABLED: "true"
+    ports:
+      - "127.0.0.1:18181:8181"
+      - "127.0.0.1:18182:8182"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8182/q/health/ready || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+    networks:
+      - catalog_pep
+
+  trino:
+    image: trinodb/trino:484@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1
+    cpuset: "0-6"
+    profiles: ["engines"]
+    depends_on:
+      polaris:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:8080"
+    networks:
+      - catalog_pep
+
+  spark:
+    image: apache/spark:4.1.4-scala2.13-java21-python3-ubuntu@sha256:847f91f8bb2f28d632064dfe632d423020f8fd60b27c7704c0e5bf5b0c6432c7
+    cpuset: "0-6"
+    profiles: ["engines"]
+    command: ["sleep", "infinity"]
+    networks:
+      - catalog_pep
+
+networks:
+  catalog_pep:
+    driver: bridge

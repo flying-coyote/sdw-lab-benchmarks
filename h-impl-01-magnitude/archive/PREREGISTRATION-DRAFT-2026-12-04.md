@@ -1,3 +1,5 @@
+> **Superseded (archived 2026-12-30):** Superseded by `../PREREGISTRATION-2026-12-06.md` (frozen at commit `4601667`). Kept for historical audit trail only; do not run or edit.
+
 ---
 type: benchmark-spec
 title: "PRE-REG DRAFT: H-IMPL-01 magnitude bench, redundancy and on-call proxy (stream-complexity v4-HA)"

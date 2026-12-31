@@ -1,0 +1,261 @@
+{
+  "audit": {
+    "minio_audit": {
+      "contains_analyst_principal": false,
+      "exists": true,
+      "line_count": 143,
+      "sample_access_key_prefixes": [
+        "0XUUNK...",
+        "12NVWT...",
+        "46PE79...",
+        "49XU9A...",
+        "4OHQOF...",
+        "4SY0NH...",
+        "AP70CD...",
+        "BLIQ1P...",
+        "G76E2O...",
+        "c2_t_o..."
+      ]
+    },
+    "opa_decision_count": 84,
+    "opa_deny_count": 29,
+    "polaris_event_count": 156,
+    "polaris_event_types": {
+      "AFTER_ADD_GRANT_TO_CATALOG_ROLE": 9,
+      "AFTER_ASSIGN_CATALOG_ROLE_TO_PRINCIPAL_ROLE": 5,
+      "AFTER_ASSIGN_PRINCIPAL_ROLE": 2,
+      "AFTER_CREATE_CATALOG": 1,
+      "AFTER_CREATE_CATALOG_ROLE": 1,
+      "AFTER_CREATE_NAMESPACE": 1,
+      "AFTER_CREATE_PRINCIPAL": 2,
+      "AFTER_CREATE_PRINCIPAL_ROLE": 2,
+      "AFTER_CREATE_TABLE": 3,
+      "AFTER_GET_CATALOG": 1,
+      "AFTER_GET_CONFIG": 5,
+      "AFTER_LOAD_TABLE": 9,
+      "AFTER_REFRESH_TABLE": 20,
+      "AFTER_ROTATE_CREDENTIALS": 1,
+      "AFTER_UPDATE_CATALOG": 2,
+      "AFTER_UPDATE_TABLE": 3,
+      "BEFORE_ADD_GRANT_TO_CATALOG_ROLE": 9,
+      "BEFORE_ASSIGN_CATALOG_ROLE_TO_PRINCIPAL_ROLE": 5,
+      "BEFORE_ASSIGN_PRINCIPAL_ROLE": 2,
+      "BEFORE_CREATE_CATALOG": 3,
+      "BEFORE_CREATE_CATALOG_ROLE": 3,
+      "BEFORE_CREATE_NAMESPACE": 3,
+      "BEFORE_CREATE_PRINCIPAL": 2,
+      "BEFORE_CREATE_PRINCIPAL_ROLE": 2,
+      "BEFORE_CREATE_TABLE": 5,
+      "BEFORE_GET_CATALOG": 1,
+      "BEFORE_GET_CONFIG": 5,
+      "BEFORE_LOAD_TABLE": 20,
+      "BEFORE_REFRESH_TABLE": 22,
+      "BEFORE_ROTATE_CREDENTIALS": 2,
+      "BEFORE_UPDATE_CATALOG": 2,
+      "BEFORE_UPDATE_TABLE": 3
+    },
+    "polaris_has_denial_event": true,
+    "polaris_has_namespace_create_event": true
+  },
+  "benchmark": "catalog-pep-local",
+  "c3_revoke_check": {
+    "chronyc_exit": 0,
+    "chronyc_stdout": "Reference ID    : 50484330 (PHC0)\nStratum         : 1\nRef time (UTC)  : Thu Dec 31 04:00:18 2026\nSystem time     : 0.000052849 seconds fast of NTP time\nLast offset     : +0.000047780 seconds\nRMS offset      : 0.000036946 seconds\nFrequency       : 39.667 ppm slow\nResidual freq   : +0.043 ppm\nSkew            : 1.713 ppm\nRoot delay      : 0.000000001 seconds\nRoot dispersion : 0.000134463 seconds\nUpda",
+    "flip_epoch_s": 1798689625.007208,
+    "load_table_denied_after_flip": true,
+    "load_table_status_after_flip": 403,
+    "vended_creds_expires_at_ms": "1798693199000",
+    "vended_creds_still_read_object_store_immediately_after_flip": {
+      "denied": false,
+      "rows": 100000
+    }
+  },
+  "cells": [
+    {
+      "client": "pyiceberg",
+      "cols": 9,
+      "denied": false,
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "rows": 100000,
+      "table": "t_open"
+    },
+    {
+      "client": "pyiceberg",
+      "denied": true,
+      "error": "ForbiddenError: ForbiddenException: OPA denied authorization",
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "table": "t_denied"
+    },
+    {
+      "client": "pyiceberg",
+      "cols": 9,
+      "denied": false,
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "rows": 100000,
+      "table": "t_ruled"
+    },
+    {
+      "client": "pyiceberg",
+      "denied": true,
+      "error": "ForbiddenError: ForbiddenException: OPA denied authorization",
+      "opa_refuse_ruled": true,
+      "posture": "C0",
+      "table": "t_ruled"
+    },
+    {
+      "client": "pyiceberg_boto3",
+      "denied": true,
+      "error": "AccessDenied: An error occurred (AccessDenied) when calling the GetObject operation: Access Denied.",
+      "posture": "C0-scope",
+      "table": "t_denied"
+    },
+    {
+      "client": "duckdb",
+      "denied": true,
+      "error": "HTTPException: HTTP Error: HTTP GET error reading 'http://127.0.0.1:19000/catalog-pep/wh/soc/t_denied/data/00000-0-f1ac3273-bf6c-42da-b732-53e6af62368b.parquet' in region 'us-east-1' (HTTP 403 Forbidden)\n\nAccessDenied: Access Denied.\n\nAuthentication Failure - this is usually caused by invalid or missing credentials.\n* Credentials are provided, but they did not work.\n* See https://duckdb.org/docs/stable/extensions/httpfs/s3api.html\n\nAuthentication Failure - this is usually caused by invalid or missing credentials.\n* Credentials are provided, but they did not work.\n* See https://duckdb.org/docs/stable/extensions/httpfs/s3api.html\n\nLINE 1: SELECT count(*) FROM read_parquet('s3://catalog-pep/wh/soc/t_denied/data/00000...\n                             ^",
+      "posture": "C0-scope",
+      "table": "t_denied"
+    },
+    {
+      "bytes_read": 1411914,
+      "client": "pyiceberg_boto3",
+      "denied": false,
+      "posture": "C2",
+      "table": "t_open"
+    },
+    {
+      "client": "duckdb",
+      "denied": false,
+      "posture": "C2",
+      "rows": 100000,
+      "table": "t_open"
+    },
+    {
+      "client": "pyiceberg_boto3",
+      "denied": true,
+      "error": "AccessDenied: An error occurred (AccessDenied) when calling the GetObject operation: Access Denied.",
+      "posture": "C2",
+      "table": "t_denied"
+    },
+    {
+      "client": "duckdb",
+      "denied": true,
+      "error": "HTTPException: HTTP Error: HTTP GET error reading 'http://127.0.0.1:19000/catalog-pep/wh/soc/t_denied/data/00000-0-f1ac3273-bf6c-42da-b732-53e6af62368b.parquet' in region 'us-east-1' (HTTP 403 Forbidden)\n\nAccessDenied: Access Denied.\n\nAuthentication Failure - this is usually caused by invalid or missing credentials.\n* Credentials are provided, but they did not work.\n* See https://duckdb.org/docs/stable/extensions/httpfs/s3api.html\n\nAuthentication Failure - this is usually caused by invalid or missing credentials.\n* Credentials are provided, but they did not work.\n* See https://duckdb.org/docs/stable/extensions/httpfs/s3api.html\n\nLINE 1: SELECT count(*) FROM read_parquet('s3://catalog-pep/wh/soc/t_denied/data/00000...\n                             ^",
+      "posture": "C2",
+      "table": "t_denied"
+    },
+    {
+      "client": "rest_loadtable",
+      "denied": true,
+      "error": "{\"_status\": 403, \"_body\": \"{\\\"error\\\":{\\\"message\\\":\\\"OPA denied authorization\\\",\\\"type\\\":\\\"ForbiddenException\\\",\\\"code\\\":403}}\"}",
+      "http_status": 403,
+      "posture": "C0",
+      "principal": "outsider",
+      "table": "t_open"
+    },
+    {
+      "client": "rest_loadtable",
+      "denied": true,
+      "error": "{\"_status\": 403, \"_body\": \"{\\\"error\\\":{\\\"message\\\":\\\"OPA denied authorization\\\",\\\"type\\\":\\\"ForbiddenException\\\",\\\"code\\\":403}}\"}",
+      "http_status": 403,
+      "posture": "C0",
+      "principal": "outsider",
+      "table": "t_denied"
+    },
+    {
+      "client": "rest_loadtable",
+      "denied": true,
+      "error": "{\"_status\": 403, \"_body\": \"{\\\"error\\\":{\\\"message\\\":\\\"OPA denied authorization\\\",\\\"type\\\":\\\"ForbiddenException\\\",\\\"code\\\":403}}\"}",
+      "http_status": 403,
+      "posture": "C0",
+      "principal": "outsider",
+      "table": "t_ruled"
+    },
+    {
+      "client": "duckdb",
+      "denied": false,
+      "posture": "C1",
+      "rows": 100000,
+      "table": "t_denied"
+    },
+    {
+      "client": "duckdb",
+      "cols": 9,
+      "denied": false,
+      "has_user_email": true,
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "rows": 100000,
+      "table": "t_open"
+    },
+    {
+      "client": "duckdb",
+      "denied": true,
+      "error": "{\"_status\": 403, \"_body\": \"{\\\"error\\\":{\\\"message\\\":\\\"OPA denied authorization\\\",\\\"type\\\":\\\"ForbiddenException\\\",\\\"code\\\":403}}\"}",
+      "http_status": 403,
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "table": "t_denied"
+    },
+    {
+      "client": "duckdb",
+      "cols": 9,
+      "denied": false,
+      "has_user_email": true,
+      "opa_refuse_ruled": false,
+      "posture": "C0",
+      "rows": 100000,
+      "table": "t_ruled"
+    },
+    {
+      "client": "duckdb",
+      "denied": true,
+      "error": "{\"_status\": 403, \"_body\": \"{\\\"error\\\":{\\\"message\\\":\\\"OPA denied authorization\\\",\\\"type\\\":\\\"ForbiddenException\\\",\\\"code\\\":403}}\"}",
+      "http_status": 403,
+      "opa_refuse_ruled": true,
+      "posture": "C0",
+      "table": "t_ruled"
+    }
+  ],
+  "evidence_tier": "B (single host, Polaris 1.9.0 + OPA 1.22.4 + MinIO + Postgres 16.16, synthetic)",
+  "fixture_files": {
+    "t_denied": 1,
+    "t_open": 1
+  },
+  "load_table_inspection": {
+    "t_denied": {
+      "expires_at_ms": null,
+      "has_restriction_or_label_field": false,
+      "http_status": 403,
+      "top_keys": [
+        "_body",
+        "_status"
+      ]
+    },
+    "t_open": {
+      "expires_at_ms": "1798693199000",
+      "has_restriction_or_label_field": false,
+      "http_status": 200,
+      "top_keys": [
+        "config",
+        "metadata",
+        "metadata-location",
+        "storage-credentials"
+      ]
+    },
+    "t_ruled": {
+      "expires_at_ms": "1798693222000",
+      "has_restriction_or_label_field": false,
+      "http_status": 200,
+      "top_keys": [
+        "config",
+        "metadata",
+        "metadata-location",
+        "storage-credentials"
+      ]
+    }
+  }
+}
