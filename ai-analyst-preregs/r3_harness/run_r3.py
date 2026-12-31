@@ -100,6 +100,52 @@ class RealEnv:
         return H.call_agy
 
 
+class OllamaEnv:
+    """Local Ollama backend for R3 Option G / local arms. Checks ollama --version and model digest via
+    /api/tags; skips agy quota and binary-sha checks; pacing is unlimited (local CPU)."""
+    name = "ollama"
+
+    def __init__(self, man):
+        self.num_ctx = int(man.get("num_ctx", 16384))
+        self.num_thread = int(man.get("num_thread", 7))
+        self.timeout = int(man.get("timeout", 3000))
+
+    def version(self):
+        try:
+            out = subprocess.run(["ollama", "--version"], capture_output=True, text=True, timeout=20).stdout.strip()
+            return out.split()[-1] if out else "ERR"
+        except Exception as e:  # noqa: BLE001
+            return f"ERR {str(e)[:60]}"
+
+    def models_line(self, model):
+        try:
+            import requests
+            tags = requests.get("http://localhost:11434/api/tags", timeout=20).json().get("models", [])
+            m = next((x for x in tags if x.get("name") == model), None)
+            return m.get("digest", "")[:12] if m else None
+        except Exception:  # noqa: BLE001
+            return None
+
+    def binary_sha(self):
+        return ""
+
+    def quota(self):
+        return {"local": 1.0}
+
+    def chrony(self):
+        try:
+            out = subprocess.run(["chronyc", "tracking"], capture_output=True, text=True, timeout=20).stdout
+            return next((ln.strip() for ln in out.splitlines() if ln.startswith("System time")), "n/a")
+        except Exception:  # noqa: BLE001
+            return "n/a"
+
+    def call(self):
+        def _call(model, prompt, schema, timeout=None):
+            return H.call_ollama(model, prompt, schema, timeout=timeout or self.timeout,
+                                 num_ctx=self.num_ctx, num_thread=self.num_thread)
+        return _call
+
+
 class StubEnv:
     """Dry run. No agy call anywhere. Version, models line and quota come from files in --stub-dir so a test can
     change them while the driver runs. Replies are canned: query on step 1, answer on step 2 (no-data: answer)."""
@@ -215,7 +261,9 @@ class Driver:
         return f"{hid}|{lv}|{cond}|{t}"
 
     def base(self, hid, lv, cond, t):
-        return f"agy__{self.model}__{hid}__{lv}x__{cond}__t{t}"
+        model_slug = self.model.replace(":", "_")
+        prefix = "ollama" if self.env.name == "ollama" else "agy"
+        return f"{prefix}__{model_slug}__{hid}__{lv}x__{cond}__t{t}"
 
     def reconcile(self):
         """Disk is the truth: a final episode file marks done even if state.json lagged a crash."""
@@ -269,11 +317,33 @@ class Driver:
 
     def quick_check(self):
         v = self.env.version()
+        if self.env.name == "ollama":
+            if v != self.pin["ollama_version"]:
+                raise Exit(4, f"ollama --version is {v!r}, pinned {self.pin['ollama_version']!r}")
+            return
+        if self.env.name == "stub" and "ollama_version" in self.pin:
+            return
         if v != self.pin["agy_version"]:
             raise Exit(4, f"agy --version is {v!r}, pinned {self.pin['agy_version']!r}")
 
     def full_check(self, why):
         self.quick_check()
+        if self.env.name == "ollama":
+            dig = self.env.models_line(self.model)
+            if dig != self.pin["model_digest"]:
+                raise Exit(4, f"ollama model digest {dig!r}, pinned {self.pin['model_digest']!r}")
+            self.log(f"CHECK ({why}) ollama={self.pin['ollama_version']} model={self.model} digest={dig} "
+                     f"num_ctx={self.env.num_ctx} num_thread={self.env.num_thread} compact_last_n={self.man.get('compact_last_n')} "
+                     f"chrony='{self.env.chrony()}'")
+            self.state["episodes_since_check"] = 0
+            self.state["last_full_check"] = now()
+            return
+        if self.env.name == "stub" and "ollama_version" in self.pin:
+            self.log(f"CHECK ({why}) stub-ollama={self.pin['ollama_version']} model={self.model} "
+                     f"digest={self.pin['model_digest']} compact_last_n={self.man.get('compact_last_n')}")
+            self.state["episodes_since_check"] = 0
+            self.state["last_full_check"] = now()
+            return
         ml = self.env.models_line(self.model)
         if ml != self.pin["agy_models_line"]:
             raise Exit(4, f"agy models line {ml!r}, pinned {self.pin['agy_models_line']!r}")
@@ -314,7 +384,11 @@ class Driver:
         for attempt in (first, 2):
             if attempt > 2:
                 break
-            if self.pace(need) or self.state["episodes_since_check"] >= 25 or now() - self.state["last_full_check"] >= self.a.window_seconds \
+            if self.env.name == "ollama":
+                paced = False
+            else:
+                paced = self.pace(need)
+            if paced or self.state["episodes_since_check"] >= 25 or now() - self.state["last_full_check"] >= self.a.window_seconds \
                     or not self.state["last_full_check"]:
                 self.full_check("start/window/25-episodes")
             else:
@@ -325,7 +399,7 @@ class Driver:
                 self.env.ctx.update(key=k, attempt=attempt, condition=cond)
             t0 = now()
             ep = H.episode(self.env.name, self.model, hid, {"task": h["task"]}, t, cond, con, tables, pilot=False,
-                           gold_items=self.gold[hid]["items"])
+                           gold_items=self.gold[hid]["items"], compact_last_n=self.man.get("compact_last_n"))
             ep.update(stratum=h["stratum"], kind=h["kind"], level=lv, attempt=attempt, seed=self.man["seed"],
                       manifest_sha256=self.man_sha, seq=seq, started_at=stamp(t0))
             self.state["episodes_since_check"] += 1
@@ -409,6 +483,7 @@ def main():
     ap.add_argument("--max-episodes", type=int, default=0, help="stop cleanly after N episodes this run (0 = no limit)")
     ap.add_argument("--call-budget", type=int, default=0, help="stop cleanly after N agy calls this run (0 = no limit)")
     ap.add_argument("--order-only", action="store_true", help="print the schedule and exit")
+    ap.add_argument("--backend", choices=["agy", "ollama"], default="agy", help="real backend (default: agy)")
     ap.add_argument("--stub", action="store_true", help="dry run: no agy calls")
     ap.add_argument("--stub-dir", default="")
     ap.add_argument("--stub-sleep", type=float, default=0.0)
@@ -417,9 +492,13 @@ def main():
     ap.add_argument("--stub-infra", default="", help="keys whose agy calls all fail")
     a = ap.parse_args()
     split = lambda s: [x for x in s.split(",") if x]  # noqa: E731
-    env = (StubEnv(a.stub_dir or os.path.join(a.out, "_stub"), a.stub_sleep, split(a.stub_void), split(a.stub_void_final), split(a.stub_infra))
-           if a.stub else RealEnv())
-    if not a.stub and (a.window_calls != 800 or a.window_seconds != 5 * 3600 or a.quota_floor != 0.20):
+    if a.stub:
+        env = StubEnv(a.stub_dir or os.path.join(a.out, "_stub"), a.stub_sleep, split(a.stub_void), split(a.stub_void_final), split(a.stub_infra))
+    elif a.backend == "ollama":
+        env = OllamaEnv(json.load(open(a.manifest)))
+    else:
+        env = RealEnv()
+    if not a.stub and a.backend == "agy" and (a.window_calls != 800 or a.window_seconds != 5 * 3600 or a.quota_floor != 0.20):
         print("refusing: pacing and quota floor overrides are for --stub only", file=sys.stderr)
         return 6
     try:

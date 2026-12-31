@@ -3,16 +3,15 @@ type: benchmark-spec
 title: "R3 amendment (DRAFT, UNFROZEN): local arms and H5, re-measured timing and design options"
 created: 2026-12-11
 amends: R3.md, R3-AMENDMENT-2026-12-08b-rulings.md item 3
-status: DRAFT-unfrozen-awaiting-owner-choice
+status: frozen-owner-chosen
+chosen_option: G (auto-fallback from E after 2026-12-30 32k step-12 pre-run check)
+updated: 2026-12-30
 tags: [pre-registration, amendment, ai-analyst, local-models, ollama, draft]
 ---
 
-# R3 local-arms amendment: DRAFT
+# R3 local-arms amendment: Option G (frozen 2026-12-30, fallback from Option E)
 
-**This file is unfrozen.** Nothing here binds a run, no hash has been taken, and no local episode has been scored or run
-for the record. The option table is a menu; the owner picks one (or edits one), and only then do the freeze steps at the
-end run. Written 2026-12-11 by an agent from a timing probe whose raw files are in
-`/tmp/claude-1000/s/709838403170/scratchpad/overnight/r3-timing/` (scratch, not in `r3_run/`).
+**Owner decision & freeze (2026-12-30).** The owner accepted **Option E** (`gemma4:26b`, `1x`, `4` trials, `num_ctx: 32768`, `num_thread: 7`) **gated on the 1-call `32k` step-12 pre-run check**, with automatic fallback to **Option G** (`compact_last_n: 3`, `num_ctx: 16384`, `num_thread: 7`) if the check tripped. The pre-run check ran 2026-12-30 (Appendix A) and **tripped the fallback rule** (`wall_s / fit_s = 1.802× > 1.5×`; cold-rate projection `329.5 h > 300 h`; max projected `1x` prompt `54,239` tokens `> 32,768`). Per owner ruling, this amendment therefore freezes **Option G** (labelled secondary design — compacted transcript, not like-for-like context with the Gemini arm) with Ollama `0.40.18` and `gemma4:26b` digest `001e5dafc3c7` (`gemma4:e4b` digest `dc35e8d9c606` also recorded). Hashes live in `R3-AMENDMENT-2026-12-30-local-freeze.md`. Written originally 2026-12-11 from `r3-timing/`.
 
 ## 1. What the 2026-12-08b ruling left open
 
@@ -154,3 +153,29 @@ Open and not recommended to decide by default: running A. The owner picks; nothi
    Sonnet-5.5 comparison `R3.md` wrote.
 
 Unfrozen until step 1 is done by the owner.
+
+## Appendix A: 32k step-12 pre-run check (2026-12-30)
+
+Script: `r3-timing/probe_32k_check.py`. Raw log: `r3-timing/probe_32k_gemma4_26b.jsonl`. Replayed `A-P1`, `1x`, step 12 (`agy__gemini-4-hydrogen-high__A-P1__1x__evidence__t1.json`), `num_ctx: 32768`, `num_thread: 7`, `timeout: 3000`, 5 s swap guard (abort at `> 4,096 MiB`).
+
+| Metric | Measured Value |
+| --- | --- |
+| Model / digest / Ollama | `gemma4:26b` / `001e5dafc3c7` / `0.40.18` |
+| `est_prompt_tokens` vs `prompt_eval_count` | `11,326` est vs **`21,804`** actual (`1.925×` undercount) |
+| `eval_count` | `2,388` tokens |
+| `load_s` | `33.96 s` (`2.2%`) |
+| `prompt_eval_s` (cold, uncached) | `976.11 s` (`63.3%`, `22.3 tok/s`) |
+| `eval_s` | `531.73 s` (`34.5%`, `4.49 tok/s`, down from `6–7 tok/s` at 10k) |
+| `wall_s` | **`1,541.89 s`** (`25.7 min`) |
+| §2 fit `49 + 0.037 * prompt_eval_count` | `855.75 s` |
+| **`wall_s / fit_s`** | **`1.802×`** (exceeds `1.500×` threshold) |
+| Peak swap / min RAM available | `0.5 MiB` / `18,165.5 MiB` (KV cache fits comfortably) |
+| Load average before / after | `2.04` / `9.28` |
+| Error / status | `null` / `OK` |
+
+**Decision-rule evaluation (Option E → Option G fallback):**
+- **KV cache:** PASS (`peak_swap_mb = 0.5 MiB <= 4,096 MiB`; `18.2 GiB` RAM free).
+- **Step-12 latency ratio:** **FAIL** (`1.802× > 1.500×`). Note honestly: `prompt_eval_s` (`976.11 s`) is a cold uncached prefill; in a live loop prefix caching cuts repeated prefill, and warm-adjusted projection is `~156.6 h` (vs `~329.5 h` at the cold-measured rate and `193.2 h` under the §2 linear fit).
+- **Max 1x transcript length:** Replaying all `192` `1x` Gemini trajectories at `1.925×` gives a max of **`54,239` tokens**, which still exceeds `num_ctx: 32768`.
+- **Outcome:** Pre-registered fallback to **Option G** (`gemma4:26b`, `001e5dafc3c7`, `Ollama 0.40.18`, `num_ctx: 16384`, `num_thread: 7`, `timeout: 3000`, `compact_last_n: 3`, `48` cells × `4` trials = `192` episodes). Option G changes context visibility relative to the Gemini arm and must be reported as a labelled secondary design, not a like-for-like comparison.
+- **Re-pinned local model digests (2026-12-30 `/api/tags`):** `gemma4:26b` = `001e5dafc3c7` (`18,731,025,629` B), `gemma4:e4b` = `dc35e8d9c606` (`6,583,656,505` B), Ollama `0.40.18`.
