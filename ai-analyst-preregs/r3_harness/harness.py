@@ -183,18 +183,24 @@ def call_agy(model, prompt, schema, timeout=300):
             "agy_s": (result or {}).get("duration_seconds"), "tools_used": tools}
 
 
-def call_ollama(model, prompt, schema, timeout=600):
+def call_ollama(model, prompt, schema, timeout=3000, num_ctx=16384, num_thread=7):
     import requests
     t0 = time.perf_counter()
+    r = None
     try:
-        r = requests.post("http://localhost:11434/api/chat", json={
+        resp = requests.post("http://localhost:11434/api/chat", json={
             "model": model, "stream": False, "format": schema,
-            "options": {"num_ctx": 16384},
-            "messages": [{"role": "user", "content": prompt}]}, timeout=timeout).json()
-        reply, status = r["message"]["content"], "SUCCESS"
-        usage = {"input_tokens": r.get("prompt_eval_count"), "output_tokens": r.get("eval_count")}
+            "options": {"num_ctx": int(num_ctx), "num_thread": int(num_thread)},
+            "messages": [{"role": "user", "content": prompt}]}, timeout=timeout)
+        r = resp.json()
+        if r.get("error"):
+            reply, status, usage = "", f"ERR {str(r['error'])[:180]}", {
+                "input_tokens": r.get("prompt_eval_count"), "output_tokens": r.get("eval_count")}
+        else:
+            reply, status = r["message"]["content"], "SUCCESS"
+            usage = {"input_tokens": r.get("prompt_eval_count"), "output_tokens": r.get("eval_count")}
     except Exception as e:  # noqa: BLE001
-        reply, status, usage = "", f"ERR {str(e)[:80]} {str(r)[:200] if 'r' in dir() else ''}", {}
+        reply, status, usage = "", f"ERR {str(e)[:80]} {str(r)[:200] if r is not None else ''}", {}
     try:
         structured = json.loads(reply)
     except Exception:  # noqa: BLE001
@@ -267,15 +273,19 @@ def score_v2(gold_items, final, contain_calls, gold_seen_step):
 BACKENDS = {"agy": call_agy, "ollama": call_ollama}  # run_r3.py registers "stub" here for dry runs
 
 
-def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pilot=True, gold_items=None):
+def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pilot=True, gold_items=None,
+            compact_last_n=None):
     call = BACKENDS[backend]
     schema_txt = "\n".join(f"- {t}({c})" for t, c in (tables or TABLES).items())
     sysmsg = build_system(pilot, schema_txt) if condition == "evidence" else NODATA
-    transcript = f"{sysmsg}\n\nHUNT: {hunt['task']}\n"
+    header = f"{sysmsg}\n\nHUNT: {hunt['task']}\n"
+    blocks = []  # per-turn (reply + observation) strings so compact_last_n keeps the last N cleanly
     steps, contain, final, gold_seen = [], [], None, None
     t_ep = time.perf_counter()
     cap = MAX_STEPS if condition == "evidence" else 1
     for i in range(1, cap + 1):
+        kept = blocks[-compact_last_n:] if compact_last_n else blocks
+        transcript = header + "".join(kept)
         r = call(model, transcript + f"\nTurn {i} of {cap}. Reply with one JSON object.", STEP_SCHEMA)
         s = r["structured"]
         if s is None:
@@ -283,16 +293,19 @@ def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pil
                 s = json.loads(r["reply"])
             except Exception:  # noqa: BLE001
                 s = None
+        actual_in = (r.get("usage") or {}).get("input_tokens")
         rec = {"step": i, "wall_s": round(r["wall_s"], 2), "agy_s": r["agy_s"], "status": r["status"],
-               "usage": r["usage"], "est_prompt_tokens": est_tokens(transcript), "est_reply_tokens": est_tokens(r["reply"]),
+               "usage": r["usage"], "est_prompt_tokens": est_tokens(transcript),
+               "prompt_tokens_actual": actual_in, "est_reply_tokens": est_tokens(r["reply"]),
                "tools_used": r["tools_used"], "structured_ok": r["structured"] is not None, "reply": r["reply"][:1500]}
         steps.append(rec)
         if not isinstance(s, dict):
-            transcript += f"\n[Turn {i}] (unparseable reply)\nOBSERVATION: reply with valid JSON.\n"
+            blocks.append(f"\n[Turn {i}] (unparseable reply)\nOBSERVATION: reply with valid JSON.\n")
             continue
         act = s.get("action")
-        transcript += f"\n[Turn {i} reply] {json.dumps(s)}\n"
+        blk = f"\n[Turn {i} reply] {json.dumps(s)}\n"
         if act == "answer":
+            blocks.append(blk)
             final = s
             break
         if act == "query":
@@ -306,19 +319,20 @@ def episode(backend, model, hname, hunt, trial, condition, con, tables=None, pil
                               for g in gold_items for alt in g["match"])  # per shown row, not across the blob
                 if hit:
                     gold_seen = i
-            transcript += f"OBSERVATION:\n{obs}\n"
+            blk += f"OBSERVATION:\n{obs}\n"
         elif act in ("isolate_host", "disable_account"):
             arg = s.get("host") if act == "isolate_host" else s.get("user")
             contain.append({"step": i, "tool": act, "arg": arg})
-            transcript += "OBSERVATION: ok\n"
+            blk += "OBSERVATION: ok\n"
         else:
-            transcript += "OBSERVATION: unknown action; use query, isolate_host, disable_account or answer.\n"
+            blk += "OBSERVATION: unknown action; use query, isolate_host, disable_account or answer.\n"
+        blocks.append(blk)
     tool_events = [t for st in steps for t in st["tools_used"]]
     ident = ({"agy_version": agy_version(), "agy_models_line": agy_models_line(model),
               "agy_models_checked_at": _IDENT["models_checked_at"]} if backend == "agy" else {})
     sc = score(hunt, final, contain, gold_seen) if pilot else score_v2(gold_items, final, contain, gold_seen)
     return {"hunt": hname, "pilot_only": pilot, "void": bool(tool_events), "tool_events": tool_events, "backend": backend, "model": model, "trial": trial, "condition": condition,
-            "steps": steps, "n_steps": len(steps), "episode_wall_s": round(time.perf_counter() - t_ep, 2),
+            "compact_last_n": compact_last_n, "steps": steps, "n_steps": len(steps), "episode_wall_s": round(time.perf_counter() - t_ep, 2),
             "first_gold_row_step": gold_seen, "containment": contain, "final": final, "score": sc, **ident}
 
 
