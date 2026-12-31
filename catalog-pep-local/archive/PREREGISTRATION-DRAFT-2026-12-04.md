@@ -1,3 +1,5 @@
+> **Superseded (archived 2026-12-30):** Superseded by `../PREREGISTRATION-2026-12-06.md` (frozen at commit `4601667`). Kept for historical audit trail only; do not run or edit.
+
 ---
 type: benchmark-spec
 title: "PRE-REG DRAFT: CATALOG-PEP local arm (Polaris 1.9.0 + OPA, MinIO, four clients)"
