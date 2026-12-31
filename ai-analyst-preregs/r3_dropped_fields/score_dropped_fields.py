@@ -52,9 +52,16 @@ def summarize_store(eps):
             "over_trigger_nulls": mean([e["score"]["over_trigger"] for e in nul])}
 
 
+_NO_GAP = {
+    "", "none", "none.", "n/a", "na", "null", "nil", "nothing", "no", "false",
+    "no missing evidence", "no missing evidence.", "no gap", "no gap.",
+}
+
+
 def gap_claim(e):
     f = e.get("final") or {}
-    return f.get("verdict") == "cannot_determine" or bool((f.get("missing_evidence") or "").strip())
+    me = (f.get("missing_evidence") or "").strip().lower()
+    return f.get("verdict") == "cannot_determine" or me not in _NO_GAP
 
 
 def main():
@@ -63,12 +70,28 @@ def main():
     ap.add_argument("--model", default="gemini-4-hydrogen-high")
     ap.add_argument("--backend", default="agy")
     ap.add_argument("--runs", default=os.path.join(HERE, "runs"))
+    ap.add_argument("--notes-mode", choices=["auto", "nonotes", "notes"], default="auto",
+                    help="prefer -nonotes runs when present (auto), require -nonotes (nonotes), or score legacy notes-shown runs (notes)")
     a = ap.parse_args()
     rec = json.load(open(os.path.join(HERE, "results", f"recoverability_vol{a.level}x.json")))["hunts"]
     out = {"level": a.level, "model": a.model, "backend": a.backend}
 
+    def pick_arm(arm):
+        nonotes_pat = os.path.join(a.runs, f"{arm}-nonotes__{a.backend}__{a.model}__T-*__*_{a.level}x__t*.json")
+        notes_pat = os.path.join(a.runs, f"{arm}__{a.backend}__{a.model}__T-*__*_{a.level}x__t*.json")
+        if a.notes_mode == "nonotes":
+            return load(nonotes_pat), f"{arm}-nonotes"
+        if a.notes_mode == "notes":
+            return load(notes_pat), arm
+        nn = load(nonotes_pat)
+        if nn:
+            return nn, f"{arm}-nonotes"
+        return load(notes_pat), arm
+
     f1 = [e for e in load(os.path.join(R3_RUN, f"{a.backend}__{a.model}__T-*__{a.level}x__evidence__t*.json"))]
-    n1 = load(os.path.join(a.runs, f"N1__{a.backend}__{a.model}__T-*__N__{a.level}x__t*.json"))
+    n1, n1_tag = pick_arm("N1")
+    n2, n2_tag = pick_arm("N2")
+    out["notes_tag_scored"] = {"N1": n1_tag, "N2": n2_tag}
     if n1:
         sf, sn = summarize_store(f1), summarize_store(n1)
         out["N1"] = {"store_f_r3": sf, "store_n": sn,
@@ -78,7 +101,6 @@ def main():
                                     if r["k"] and r["answerable_n"] == flag])
                          for lab, flag in (("answerable", True), ("not_answerable", False))}}
 
-    n2 = load(os.path.join(a.runs, f"N2__{a.backend}__{a.model}__T-*__*__{a.level}x__t*.json"))
     if n2:
         res = {}
         for store in ("F", "N"):

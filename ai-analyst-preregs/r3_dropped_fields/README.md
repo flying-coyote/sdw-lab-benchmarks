@@ -3,7 +3,7 @@
 Does an AI analyst lose findings, and does it notice, when the pipeline has dropped or coarsened fields? These
 arms rerun R3's testbed hunts on bench-a's Store N and add a field-retention task. The design and hypotheses are in
 [../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md](../R3-AMENDMENT-2026-12-21-dropped-fields-DRAFT.md).
-Status: Gemini runs (N1, N2, field retention) finished and scored 2026-12-22; results in ../RESULTS.md.
+Status: Gemini runs (N1, N2, field retention) finished and scored 2026-12-22; results in ../RESULTS.md. Harness updated 2026-12-31 (blind field-retention default, byte-budget enforcement, `_NO_GAP` sentinel filter, hidden Store N notes default tagged `-nonotes`); `FREEZE-2026-12-21.sha256` kept intact for the Dec 21–22 run.
 
 | file | what it does |
 | --- | --- |

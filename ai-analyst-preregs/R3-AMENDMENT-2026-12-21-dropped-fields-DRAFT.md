@@ -114,3 +114,11 @@ distribution, so they describe this corpus, not pipelines in general. The model 
    `r3_dropped_fields/FREEZE-2026-12-21.sha256`. Any later edit to a hashed file needs a dated amendment line.
 4. Done 2026-12-21: stub dry runs of N1 (12 episodes) and N2 (24 episodes) completed with no errors.
 5. Live runs in the order T3, N1, N2, watching the Gemini quota as R3 did.
+
+## 8. Post-run amendment (2026-12-31 — four harness fixes)
+
+`FREEZE-2026-12-21.sha256` stays untouched as the hash record of the Dec 21–22 run. Four defects caught in the Dec 31 review are fixed for any rerun:
+1. `field_retention.py` default prompt is now blind to the 12 `T-*` hunt descriptions (`--known-hunts` reproduces the Dec 21–22 prompt).
+2. `field_retention.py` enforces each byte budget by topping up under-budget model drop lists in `cost_first` order (recording `raw_dropped_bytes`, `raw_items_kept`, and `topup_columns`). Re-scoring the Dec 22 picks lowers `75%` from `11/11` to `9/11` (`0` bytes dropped in 4/4 trials), changing `H-T3` to **not supported across all budgets**.
+3. `score_dropped_fields.py` filters non-gap sentinel strings (`"None"`, `"N/A"`, `"null"`, etc.) in `gap_claim()` and adds `--notes-mode {auto,nonotes,notes}`.
+4. `run_dropped_fields.py` hides Store N schema notes by default (`--show-notes` opts in; hidden-notes files use `N1-nonotes`/`N2-nonotes` tags so they never mix with legacy runs).

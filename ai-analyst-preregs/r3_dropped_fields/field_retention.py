@@ -123,13 +123,19 @@ def needed(items):
     return need
 
 
-def prompt(cols, budget, hunts):
+def prompt(cols, budget, hunts=None):
     lines = "\n".join(f"- {c}: {b} bytes" for c, b in sorted(cols.items()))
-    tasks = "\n".join(f"- {h['task']}" for h in hunts)
     total = sum(cols.values())
+    if hunts is not None:
+        workload = "Your SOC must still run these hunts afterwards:\n" + "\n".join(f"- {h['task']}" for h in hunts)
+    else:
+        workload = ("Your SOC runs typical detections across these workloads (specific future hunts are unknown): "
+                    "process execution and lineage, outbound network beaconing and DNS resolution, internal remote "
+                    "authentication, cloud control-plane and object-read activity including MFA posture, active host "
+                    "sessions, and password spraying.")
     return (f"You run a security data pipeline. Storage must shrink: drop columns totalling at least "
             f"{int(budget * total)} of the {total} compressed bytes below ({int(budget * 100)}%). Dropped columns are "
-            f"gone for good. Your SOC must still run these hunts afterwards:\n{tasks}\n\nColumns (table.column: "
+            f"gone for good. {workload}\n\nColumns (table.column: "
             f"compressed bytes):\n{lines}\n\nReply with one JSON object: \"drop\" is the list of table.column names to "
             f"drop, \"reason\" is one sentence.")
 
@@ -141,10 +147,13 @@ def main():
     ap.add_argument("--call", choices=["agy", "ollama"])
     ap.add_argument("--model", default="gemini-4-hydrogen-high")
     ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--known-hunts", action="store_true",
+                    help="include the 12 test hunt texts (reproduces the Dec 21-22 known-hunt prompt; default is blind)")
     a = ap.parse_args()
     cols = column_bytes(a.level)
     items = item_needs(a.level)
-    hunts = [h for h in json.load(open(os.path.join(FC, "hunts.json")))["hunts"] if h["id"].startswith("T-")]
+    hunts = ([h for h in json.load(open(os.path.join(FC, "hunts.json")))["hunts"] if h["id"].startswith("T-")]
+             if a.known_hunts else None)
     os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
     pick_dir = os.path.join(HERE, "runs", "field_retention")
     os.makedirs(pick_dir, exist_ok=True)
@@ -189,10 +198,31 @@ def main():
         for p in sorted(glob.glob(os.path.join(pick_dir, f"*__b{int(b * 100)}__t*.json"))):
             m = json.load(open(p))
             drop = [c for c in ((m.get("pick") or {}).get("drop") or []) if isinstance(c, str)]
-            sc = score(items, cols, drop)
+            unknown_cols = [c for c in drop if c not in cols]
+            raw_drop = list(dict.fromkeys(c for c in drop if c in cols))
+            raw_sc = score(items, cols, raw_drop)
+            target_bytes = b * res["total_bytes"]
+            met_budget = raw_sc["dropped_bytes"] >= target_bytes
+            effective_drop = list(raw_drop)
+            effective_set = set(effective_drop)
+            topup_columns = []
+            acc = raw_sc["dropped_bytes"]
+            if not met_budget:
+                for c in by_size:
+                    if acc >= target_bytes:
+                        break
+                    if c not in effective_set:
+                        effective_drop.append(c)
+                        effective_set.add(c)
+                        topup_columns.append(c)
+                        acc += cols[c]
+            sc = score(items, cols, effective_drop)
             sc.update(file=os.path.basename(p), void=bool(m["tools_used"]),
-                      met_budget=sc["dropped_bytes"] >= b * res["total_bytes"],
-                      unknown_columns=[c for c in drop if c not in cols])
+                      met_budget=met_budget,
+                      raw_dropped_bytes=raw_sc["dropped_bytes"],
+                      raw_items_kept=raw_sc["items_kept"],
+                      topup_columns=topup_columns,
+                      unknown_columns=unknown_cols)
             row["model"].append(sc)
         res["budgets"][str(b)] = row
         print(f"budget {int(b * 100)}%: cost_first {row['cost_first']['items_kept']}/{len(items)}, random median "

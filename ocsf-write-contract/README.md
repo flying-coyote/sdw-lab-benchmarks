@@ -81,8 +81,8 @@ Tier B: single machine, synthetic OCSF ingest, two of three contracts. The write
 differentiation and the read-contract-coherence verdict are real measured findings at this
 tier; the latencies are this host's medians. The never-write (ISK) arm is unmeasured
 (vendor-blocked). The integrating "tiering beats one backend" claim and the Iceberg-V4
-efficient-materialization null both need the third arm and a production-volume run, and a
-named reviewer (Jake Thomas) on whether this resembles a real tiered build.
+efficient-materialization null both need the third arm and a production-volume run, and an
+outside reviewer on whether this resembles a real tiered build.
 
 Storage bytes are not counted the same way for the two arms: DuckLake's figure includes its catalog
 database file, and Iceberg's excludes its SQLite catalog, which sits outside the warehouse directory the
